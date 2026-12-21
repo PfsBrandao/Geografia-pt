@@ -2,7 +2,8 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" id="vp" content="width=device-width,initial-scale=1">
+<script>if(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.getElementById("vp").content="width=device-width,initial-scale=1,viewport-fit=cover"</script>
 <meta name="theme-color" content="#1546a0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a1226" media="(prefers-color-scheme: dark)">
 <title>Geografia de Portugal</title>
@@ -307,7 +308,9 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .qc .ft{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
 .qc .ft span{flex:1}
 .qc .btn{flex:none;min-height:40px;padding:6px 14px}
-.agrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.agrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));align-content:start}
+.ahd{grid-column:1/-1;font:600 17px var(--fh);padding:6px 2px 0}.ahd small{display:block;font:700 12.5px var(--fb);color:var(--mute)}
+.ac .bx{color:var(--ok);font-weight:800;font-size:12.5px}
 .ac{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
 .ac .med{width:42px;height:48px;position:relative;display:grid;place-items:center;font:600 14px var(--fh)}
 .ac .med svg{position:absolute;inset:0;width:100%;height:100%}.ac .med span{position:relative;color:#fff}
@@ -332,7 +335,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 </section>
 <section class="scr" id="ach">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Conquistas</h2></div></header>
- <div class="agrid" id="aGrid"></div>
+ <div class="agrid scroll" id="aGrid"></div>
 </section>
 <section class="scr" id="shop">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Loja</h2></div></header>
@@ -930,9 +933,18 @@ const ACH=[
  {id:'tes',t:'Caçador de tesouros',d:'Baús abertos',v:()=>S.st.chests,th:[1,10,50,150,500]},
  {id:'ass',t:'Assistente',d:'Pistas usadas',v:()=>S.st.hints,th:[5,50,200,500,1500]}
 ];
-function checkAch(){for(const a of ACH){const v=a.v();let t=S.ach[a.id]||0;while(t<5&&v>=a.th[t]){t++;addHints(t);toast(`Conquista: ${a.t} ${TIERS[t-1]}! +${t} pistas`)}S.ach[a.id]=t}save()}
+const TTH=[25,100,300,800,2000],TBON=[10,20,35,50,75];
+const tCorrect=id=>(S.tc&&S.tc[id])||0;
+const tTier=id=>{let t=0;while(t<5&&tCorrect(id)>=TTH[t])t++;return t};
+const tBonus=id=>{const t=tTier(id);return t?TBON[t-1]:0};
+function checkAch(){
+  if(!S.tc)S.tc={};if(!S.tach)S.tach={};
+  for(const tp of T){const t=tTier(tp.id),old=S.tach[tp.id]||0;if(t>old){S.tach[tp.id]=t;toast(`${tp.t}: medalha ${TIERS[t-1]}! XP do tema +${TBON[t-1]}%`)}}
+for(const a of ACH){const v=a.v();let t=S.ach[a.id]||0;while(t<5&&v>=a.th[t]){t++;addHints(t);toast(`Conquista: ${a.t} ${TIERS[t-1]}! +${t} pistas`)}S.ach[a.id]=t}save()}
 function renderAch(){
-  $('#aGrid').innerHTML=ACH.map(a=>{const t=S.ach[a.id]||0,v=a.v(),nx=a.th[Math.min(t,4)];
+  const med=t=>`<div class="med">${SHIELD('',t?TCOL[t-1]:'var(--track)').replace('<b></b>','')}<span>${t?'★'.repeat(Math.min(t,3)):''}</span></div>`;
+  $('#aGrid').innerHTML='<div class="ahd">Temas<small>Respostas certas em cada tema dão medalhas que aumentam o XP ganho por pergunta desse tema.</small></div>'+T.map(tp=>{const t=tTier(tp.id),v=tCorrect(tp.id),nx=TTH[Math.min(t,4)];
+    return `<div class="ac tile">${med(t)}<b>${tp.t}</b><small>${t?TIERS[t-1]:'Ainda sem medalha'} · ${fmt(v)}${t<5?' / '+fmt(nx):''} certas</small><span class="bx">${t?'+'+TBON[t-1]+'% XP':'+'+TBON[0]+'% XP aos '+TTH[0]}</span><div class="pbar"><i style="width:${t>=5?100:Math.min(100,v/nx*100)}%"></i></div></div>`}).join('')+'<div class="ahd">Gerais<small>Cada nova medalha dá pistas.</small></div>'+ACH.map(a=>{const t=S.ach[a.id]||0,v=a.v(),nx=a.th[Math.min(t,4)];
     return `<div class="ac tile"><div class="med">${SHIELD('',t?TCOL[t-1]:'var(--track)').replace('<b></b>','')}<span>${t?'★'.repeat(Math.min(t,3)):''}</span></div><b>${a.t}</b><small>${t?TIERS[t-1]:'Ainda sem medalha'}</small><small>${a.d}: ${fmt(v)}${t<5?' / '+fmt(nx):''}</small><div class="pbar"><i style="width:${t>=5?100:Math.min(100,v/nx*100)}%"></i></div></div>`}).join('');
 }
 // loja
@@ -1022,8 +1034,8 @@ let swX=null;$('#tList').addEventListener('touchstart',e=>{swX=e.touches[0].clie
 $('#tList').addEventListener('touchend',e=>{if(swX==null||exp)return;const dx=e.changedTouches[0].clientX-swX;swX=null;if(Math.abs(dx)>60){if(dx<0)$('#tNext').click();else $('#tPrev').click()}},{passive:true});
 function chooseLen(tid,g,L){
   const t=TP[tid];const v=S.g[gk(tid,g,L)];
-  modal(`<h2>${t.t} ${groups(t).length>1?g+1:''}</h2><p><b>Nível ${L}</b> · ${LVN[L-1]}</p>${v?`<p class="muted">Melhor: ${'★'.repeat(v.s)} · ${fmt(v.b)} XP</p>`:''}<p>Quantas perguntas?</p><div class="big3"><button class="btn" data-m="10">10</button><button class="btn" data-m="25">25</button><button class="btn" data-m="50">50</button></div><button class="btn alt" data-m="x">Cancelar</button>`,
-    k=>{closeModal();if(k!=='x')startGame(tid,g,L,+k)});
+  modal(`<h2>${t.t} ${groups(t).length>1?g+1:''}</h2><p><b>Nível ${L}</b> · ${LVN[L-1]}</p>${tBonus(tid)?`<p class="pill" style="align-self:center">Medalha do tema: +${tBonus(tid)}% XP</p>`:''}${v?`<p class="muted">Melhor: ${'★'.repeat(v.s)} · ${fmt(v.b)} XP</p>`:''}<p>Quantas perguntas?</p><div class="big3"><button class="btn" data-m="10">10</button><button class="btn" data-m="25">25</button><button class="btn" data-m="50">50</button></div><button class="btn alt" data-m="x">Cancelar</button>`,
+    k=>{closeModal();if(k!=='x')setTimeout(()=>startGame(tid,g,L,+k),0)});
 }
 
 // ================= JOGO =================
@@ -1036,7 +1048,10 @@ function buildQs(t,g,L,N){
   return qs;
 }
 function startGame(tid,g,L,N){
-  const t=TP[tid];const qs=buildQs(t,g,L,N);if(!qs.length)return;
+  try{startGame0(tid,g,L,N)}catch(e){toast('Erro ao começar: '+e.message);console.error(e)}
+}
+function startGame0(tid,g,L,N){
+  const t=TP[tid];const qs=buildQs(t,g,L,N);if(!qs.length){toast('Não foi possível criar perguntas para este grupo.');return}
   G={mode:'play',tid,g,L,N:qs.length,qs,i:0,ok:0,xp:0,miss:[],trained:false};
   preload(qs);go('quiz');showQ();
 }
@@ -1103,7 +1118,7 @@ function answer(v,btn){
   const fb=$('#qFb');
   if(good){
     G.ok++;
-    if(G.mode==='play'){const x=XPL[(q.L||1)-1]+Math.floor(Math.max(0,G.left||0)/6);G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++}
+    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;const x=Math.round((XPL[(q.L||1)-1]+Math.floor(Math.max(0,G.left||0)/6))*(1+tBonus(q.tid)/100));G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++}
     if(G.mode!=='play'||G.mode==='saved')S.err=S.err.filter(x=>x.k!==q.k);
     save();
     setTimeout(()=>{if(cur==='quiz'&&G&&G.qs[G.i]===q)next()},q.info?1100:650);
@@ -1289,6 +1304,7 @@ $('#vC').onclick=()=>{vK='c';vPage=0;$('#vC').classList.add('on');$('#vF').class
 $('#vNext').onclick=()=>{vPage++;if(vPage*8>=vList.filter(m=>WD[m.id][vK]).length)vPage=0;renderVerif()};
 $('#bVerif').onclick=()=>{go('verif');renderVerif()};
 
+window.addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
 ensureQuests();checkAch();renderMenu();
 if(S.nick)submitScore();
 window.__T={T,TP,groups,S:()=>S,startGame,startTrain,startBonus,go,buildQs,answer:v=>answer(v),G:()=>G,lvlInfo};
