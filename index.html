@@ -153,7 +153,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
   </div>
  </header>
  <div class="hubbody">
-  <div class="ngrow"><button class="newgame" data-act="quick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span>Novo jogo<small id="hNext"></small></span></button><button class="tpick tile" data-act="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Temas</button></div>
+  <div class="ngrow"><button class="newgame" data-act="quick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span>Novo jogo<small id="hNext"></small></span></button><button class="tpick tile" data-act="topics" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Conjuntos<span class="badge" id="hUnl" style="display:none"></span></button></div>
   <div class="hubgrid">
    <button class="hb tile" data-act="enc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM19 19v2H6"/></svg>Enciclopédia</button>
    <button class="hb tile" data-act="quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Missões<span class="badge" id="hQb" style="display:none"></span></button>
@@ -168,15 +168,15 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 
 <!-- ===== TEMAS ===== -->
 <style>
-.colh{display:grid;grid-template-columns:1fr repeat(4,44px) 30px;gap:6px;align-items:center;padding:8px 14px 0;font-size:12px;color:var(--mute);font-weight:800;text-align:center;flex:none}
+.colh{display:grid;grid-template-columns:1fr repeat(4,40px) 40px;gap:6px;align-items:center;padding:8px 14px 0;font-size:12px;color:var(--mute);font-weight:800;text-align:center;flex:none}
 .colh span:first-child{text-align:left}
 .tlist{flex:1;min-height:0;padding:6px 14px;display:flex;flex-direction:column;gap:8px}
-.trow{display:grid;grid-template-columns:1fr repeat(4,44px) 30px;gap:6px;align-items:center;padding:8px 8px 8px 10px;flex:none}
+.trow{display:grid;grid-template-columns:1fr repeat(4,40px) 40px;gap:6px;align-items:center;padding:8px 8px 8px 10px;flex:none}
 .trow .nm{display:flex;align-items:center;gap:8px;min-width:0}
 .trow .nm svg{width:24px;height:24px;color:var(--ticon);flex:none}
 .trow .nm b{display:block;font-family:var(--fh);font-weight:600;font-size:15px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
 .trow .nm small{display:block;font-size:11.5px;color:var(--mute)}
-.cell{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:12px;position:relative}
+.cell{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:12px;position:relative}
 .cell.next{background:var(--ok);color:#fff;box-shadow:0 0 0 3px rgba(26,158,92,.25)}
 .cell.next::after{content:'';width:12px;height:12px;border-radius:50%;background:#fff}
 .cell.open{background:var(--pri);color:var(--onpri)}
@@ -190,14 +190,19 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--track)}.dots i.on{background:var(--pri)}
 .gtitle{padding:10px 14px 0;flex:none;display:flex;align-items:center;gap:10px}
 .gtitle b{font:600 18px var(--fh)}
+#tGt{flex-wrap:wrap;gap:8px}#tGt .seg{margin-left:auto}
+.seg{display:flex;gap:4px}.seg button{min-height:36px;padding:0 12px;border-radius:10px;border:var(--tbd);background:var(--tile);font-weight:800;font-size:14px}.seg button.on{background:var(--pri);color:var(--onpri)}
+.trow button.nm{text-align:left}.trow.off{opacity:.5}
+.tog{width:34px;height:34px;border-radius:10px;border:var(--tbd);background:var(--tile);font-weight:800;color:var(--onpri)}.tog.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.cell.next{background:conic-gradient(var(--ok) calc(var(--p,0)*360deg),rgba(26,158,92,.35) 0)}
 </style>
 <section class="scr" id="topics">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg>
-  <div class="bar"><button class="ib" id="tBack" aria-label="Voltar">‹</button><h2 id="tHead">Novo jogo</h2></div></header>
+  <div class="bar"><button class="ib" id="tBack" aria-label="Voltar">‹</button><h2 id="tHead">Conjuntos de perguntas</h2></div></header>
  <div class="gtitle" id="tGt" style="display:none"></div>
- <div class="colh"><span id="tColL">Tema</span><span>1</span><span>2</span><span>3</span><span>4</span><span></span></div>
+ <div class="colh"><span>Conjunto</span><span>1</span><span>2</span><span>3</span><span>4</span><span>Ligado</span></div>
  <div class="tlist scroll" id="tList"></div>
- <div class="pager" id="tPager"><button id="tPrev" aria-label="Anterior">‹</button><div class="dots" id="tDots"></div><button id="tNext" aria-label="Seguinte">›</button></div>
+ <div class="pager" id="tPager" style="display:none"><button id="tPrev" aria-label="Anterior">‹</button><div class="dots" id="tDots"></div><button id="tNext" aria-label="Seguinte">›</button></div>
 </section>
 
 <!-- ===== JOGO ===== -->
@@ -431,9 +436,10 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="hpBack" aria-label="Voltar">‹</button><h2>Ajuda</h2></div></header>
  <div class="set">
   <div class="help tile scroll">
-   <p><b>Novo jogo:</b> cada tema está dividido em grupos. Em cada grupo há 4 níveis: <b>1</b> com 4 opções, <b>2</b> com 6, <b>3</b> com 8 e <b>4</b> em que escreves a resposta (aparecem previsões).</p>
-   <p>A luz <b style="color:var(--ok)">verde</b> mostra o que podes jogar a seguir; o cinzento já está feito. Acaba um nível para abrir o seguinte e o mesmo nível do grupo seguinte.</p>
-   <p>Escolhes 10, 25 ou 50 perguntas. Tens 60 segundos por pergunta; quanto mais rápido, mais XP.</p>
+   <p><b>Conjuntos:</b> as perguntas estão divididas em conjuntos (Bandeiras 1, Bandeiras 2, Rios 1…). Começas com 3 e, cada vez que sobes de nível, escolhes um conjunto novo.</p>
+   <p><b>Novo jogo</b> mistura perguntas de todos os conjuntos ligados. Em <b>Conjuntos</b> ligas ou desligas cada um e escolhes 10, 25 ou 50 perguntas.</p>
+   <p>Cada conjunto tem 4 níveis: <b>1</b> com 4 opções, <b>2</b> com 6, <b>3</b> com 8 e <b>4</b> em que escreves a resposta (aparecem previsões). Com 8 respostas certas o conjunto passa ao nível seguinte (cada erro tira uma).</p>
+   <p>Tens 60 segundos por pergunta; quanto mais rápido, mais XP.</p>
    <p><b>Pistas (?):</b> tiram metade das opções erradas ou mostram as primeiras letras. Ganham-se no bónus, nos baús, nas missões, nas conquistas e na loja. No treino são grátis.</p>
    <p><b>Treino:</b> no fim do jogo repetes as que erraste até acertares todas. Treinar dá mais uma escolha no bónus.</p>
    <p><b>Bónus:</b> escolhe caixas e ganha XP, pistas, baús ou peças do puzzle. Com <b>Bónus ×3</b> (das missões) tudo vale o triplo.</p>
@@ -786,16 +792,27 @@ const TP={};T.forEach(t=>{TP[t.id]=t});
 const groups=t=>t.G||(t.G=t.groupsFn?t.groupsFn().map(g=>g.length?g:null).filter(Boolean):chunk(t.items(),t.size));
 const unwrap=g=>g.map(x=>x.isl||x.mun?x:x);
 const gk=(t,g,L)=>t+'|'+g+'|'+L;
-const cellDone=(t,g,L)=>{const v=S.g[gk(t,g,L)];return!!(v&&v.s>=1)};
-const cellOpen=(t,g,L)=>(L===1||cellDone(t,g,L-1))&&(g===0||cellDone(t,g-1,L));
-function curGroup(t){const G=groups(t);for(let g=0;g<G.length;g++)for(let L=1;L<=4;L++)if(cellOpen(t.id,g,L)&&!cellDone(t.id,g,L))return g;return G.length-1}
-// próximo nível por fazer: primeiro no último tema jogado, depois pela ordem dos temas
-function nextCell(){
-  const order=S.lastT&&TP[S.lastT]?[TP[S.lastT]].concat(T.filter(t=>t.id!==S.lastT)):T;
-  for(const t of order){const G=groups(t);for(let g=0;g<G.length;g++)for(let L=1;L<=4;L++)if(cellOpen(t.id,g,L)&&!cellDone(t.id,g,L))return{t,g,L}}
-  return{t:order[0],g:0,L:1};
+const sk=(t,g)=>t+'|'+g;
+const NEED=8; // respostas certas para um conjunto passar de nível
+const START=[['band',0],['mapa',0],['dist',0]];
+function ensureSets(){
+  if(S.sets)return;S.sets={};
+  START.forEach(([t,g])=>{S.sets[sk(t,g)]={lv:1,p:0,on:1}});
+  // migração: níveis já feitos na versão anterior abrem esse conjunto no nível seguinte
+  for(const k in S.g){const[t,g,L]=k.split('|');if(!TP[t]||!groups(TP[t])[+g])continue;const key=sk(t,g);const st=S.sets[key]||(S.sets[key]={lv:1,p:0,on:1});if(S.g[k].s>=1)st.lv=Math.max(st.lv,+L+1)}
+  const extra=Object.keys(S.sets).length-START.length;S.unl=Math.max(0,lvlInfo(S.xp).L-1-extra);
 }
-const totalStars=()=>Object.values(S.g).reduce((a,v)=>a+(v.s||0),0);
+const setLv=st=>Math.min(st.lv,4);
+const setName=key=>{const[t,g]=key.split('|');const tp=TP[t];return tp.t+(groups(tp).length>1?' '+(+g+1):'')};
+const onKeys=()=>Object.keys(S.sets).filter(k=>S.sets[k].on);
+function unlockOptions(){const out=[];for(const t of T){const G=groups(t);let g=0;while(g<G.length&&S.sets[sk(t.id,g)])g++;if(g<G.length)out.push(sk(t.id,g))}return out}
+function setProgress(key,good){
+  const st=S.sets[key];if(!st||st.lv>4)return;
+  if(good)st.p++;else st.p=Math.max(0,st.p-1);
+  if(st.p>=NEED){const L=st.lv;S.g[gk(...key.split('|'),L)]={s:1,b:0};S.st.groups++;if(L===4)S.st.l4++;st.lv++;st.p=0;
+    const msg=setName(key)+(st.lv<=4?' passou ao nível '+st.lv:' está dominado');if(G)G.adv.push(msg);toast(msg+'!')}
+}
+const totalStars=()=>Object.values(S.sets||{}).reduce((a,v)=>a+(v.lv-1),0);
 
 // ================= DESENHO =================
 const munPath=(m,cls)=>`<path d="${m.p}" class="${cls||''}"/>`;
@@ -893,7 +910,7 @@ window.__inGame=()=>cur==='quiz'||cur==='bonus';
 
 // ================= XP, RECURSOS, MISSÕES, CONQUISTAS =================
 function addXP(n){
-  if(!n)return;S.xp+=n;S.xpw+=n;const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};S.wk.xp+=n;
+  if(!n)return;const before=lvlInfo(S.xp).L;S.xp+=n;const after=lvlInfo(S.xp).L;if(after>before){S.unl=(S.unl||0)+(after-before);toast('Subiste ao nível '+after+'! Podes abrir um conjunto novo.')}S.xpw+=n;const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};S.wk.xp+=n;
   ensureQuests();S.q.xp.got+=n;
 }
 function addHints(n){S.hints+=n}
@@ -982,12 +999,13 @@ function renderHub(){
   $('#hHints').textContent=S.hints;$('#hChest').textContent=S.chests;$('#hPiece').textContent=S.pz.n+'/9';$('#hStar').textContent=totalStars();
   $('#hX3').style.display=S.x3?'':'none';$('#hX3').textContent='Bónus ×3'+(S.x3>1?' ('+S.x3+')':'');
   const c=claimable();$('#hQb').style.display=c?'':'none';$('#hQb').textContent=c;
-  {const n=nextCell();$('#hNext').textContent=`${n.t.t}${groups(n.t).length>1?' '+(n.g+1):''} · nível ${n.L} · ${S.len||10} perguntas`}
+  {const n=onKeys().length;$('#hNext').textContent=`${n} ${n===1?'conjunto ligado':'conjuntos ligados'} · ${S.len||10} perguntas`}
+  $('#hUnl').style.display=S.unl>0?'':'none';$('#hUnl').textContent=S.unl;
   $('#hTrain').textContent=S.err.length?`Treinar erros (${S.err.length})`:'Treinar erros';
   dailyBonus();
 }
 function dailyBonus(){
-  const d=today();if(S.day.last===d||$('#modal').classList.contains('on'))return;
+  const d=today();if($('#modal').classList.contains('on'))return;if(S.day.last===d){if(S.unl>0)askUnlock();return}
   S.day.streak=S.day.last===yesterday()?S.day.streak+1:1;S.day.last=d;const h=Math.min(S.day.streak,5);addHints(h);let extra='';
   if(S.day.streak%7===0){S.chests++;extra=' e 1 baú'}
   let wel='';if(S.welcome===2){wel='<p>A app foi renovada. O teu progresso foi mantido e recebeste 10 pistas e 2 baús de boas-vindas.</p>'}
@@ -998,8 +1016,8 @@ function dailyBonus(){
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){clearInterval(timer);go(g.dataset.go);return}
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
-  if(act==='quick'){const n=nextCell();startGame(n.t.id,n.g,n.L,S.len||10)}
-  else if(act==='topics'){exp=null;go('topics');renderTopics()}
+  if(act==='quick'){let k=onKeys();if(!k.length){Object.values(S.sets).forEach(x=>x.on=1);k=onKeys()}startGame(k,S.len||10)}
+  else if(act==='topics'){go('topics');renderTopics()}
   else if(act==='enc'){renderList();go('enc')}
   else if(act==='quests'){renderQuests();go('quests')}
   else if(act==='ach'){renderAch();go('ach')}
@@ -1012,59 +1030,49 @@ document.addEventListener('click',e=>{
 });
 $('#mPlay').onclick=()=>go('hub');
 
-// ================= ECRÃ DE TEMAS =================
-let page=0,exp=null;const PER=5;
-const cellHtml=(t,g,L)=>{const v=S.g[gk(t,g,L)];const d=cellDone(t,g,L),o=cellOpen(t,g,L);
-  if(d)return `<button class="cell done" data-c="${t}|${g}|${L}" aria-label="Nível ${L} feito">${L}<span class="stx">${'★'.repeat(v.s)}</span></button>`;
-  if(o)return `<button class="cell next" data-c="${t}|${g}|${L}" aria-label="Jogar nível ${L}"></button>`;
+// ================= ECRÃ DE CONJUNTOS =================
+function askUnlock(){
+  if(!(S.unl>0))return;const opts=unlockOptions();if(!opts.length){S.unl=0;save();return}
+  modal(`<h2>Conjunto novo</h2><p>Subiste de nível! Escolhe que perguntas queres juntar ao jogo${S.unl>1?' ('+S.unl+' por abrir)':''}.</p><div class="col" style="text-align:left">${opts.map(k=>{const[t,g]=k.split('|');const n=groups(TP[t])[+g].length;return `<button class="it tile" data-m="${k}">${icon(t,26)}<div><b>${esc(setName(k))}</b><span>${n} perguntas · ${esc(groups(TP[t])[+g].slice(0,3).map(itemName).join(', '))}…</span></div></button>`}).join('')}</div><button class="btn alt" data-m="x">Depois</button>`,
+  k=>{closeModal();if(k==='x')return;S.sets[k]={lv:1,p:0,on:1};S.unl--;save();toast(setName(k)+' aberto!');if(cur==='topics')renderTopics();else renderHub()});
+  $('#modal').dataset.lock=1;
+}
+const cellHtml=(key,L)=>{const st=S.sets[key];
+  if(L<st.lv)return `<span class="cell done" aria-label="Nível ${L} feito">✓</span>`;
+  if(L===st.lv)return `<span class="cell next" aria-label="Nível ${L} em curso" style="--p:${st.p/NEED}"></span>`;
   return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`};
-function renderTopics(){
-  const pages=Math.ceil(T.length/PER);
-  if(exp){const t=TP[exp];const G=groups(t);
-    $('#tHead').textContent=t.t;$('#tColL').textContent='Grupo';$('#tGt').style.display='none';
-    $('#tList').innerHTML=G.map((g,i)=>{const lock=!cellOpen(t.id,i,1)&&!cellDone(t.id,i,1);const ex=g.slice(0,3).map(itemName).join(', ');
-      return `<div class="trow tile"${lock?' style="opacity:.6"':''}><div class="nm"><div><b>${t.t} ${i+1}</b><small>${esc(lock?g.length+' perguntas':ex+(g.length>3?'…':''))}</small></div></div>${[1,2,3,4].map(L=>cellHtml(t.id,i,L)).join('')}<span></span></div>`}).join('');
-    $('#tPager').style.visibility='hidden';
-    const cg=curGroup(t);setTimeout(()=>{const r=$('#tList').children[cg];if(r)r.scrollIntoView({block:'nearest'})},0);
-    return}
-  $('#tHead').textContent='Novo jogo';$('#tColL').textContent='Tema';$('#tPager').style.visibility='';
-  $('#tList').innerHTML=T.slice(page*PER,page*PER+PER).map(t=>{const G=groups(t),g=curGroup(t);
-    return `<div class="trow tile"><div class="nm">${icon(t.id)}<div><b>${t.t}</b><small>${G.length>1?'Grupo '+(g+1)+' de '+G.length:'1 grupo'}</small></div></div>${[1,2,3,4].map(L=>cellHtml(t.id,g,L)).join('')}<button class="exp" data-exp="${t.id}" aria-label="Ver grupos">▼</button></div>`}).join('');
-  $('#tDots').innerHTML=Array.from({length:pages},(_,i)=>`<i class="${i===page?'on':''}"></i>`).join('');
-  $('#tPrev').disabled=page===0;$('#tNext').disabled=page>=pages-1;
-}
 function itemName(x){if(x.isl)return x.isl.n;if(x.mun)return x.mun.n;return typeof x==='string'?x:x.n}
-$('#tPrev').onclick=()=>{if(page>0){page--;renderTopics()}};
-$('#tNext').onclick=()=>{if(page<Math.ceil(T.length/PER)-1){page++;renderTopics()}};
-$('#tBack').onclick=()=>{if(exp){exp=null;renderTopics()}else go('hub')};
-$('#tList').onclick=e=>{
-  const x=e.target.closest('[data-exp]');if(x){exp=x.dataset.exp;renderTopics();return}
-  const c=e.target.closest('[data-c]');if(!c)return;const[t,g,L]=c.dataset.c.split('|');chooseLen(t,+g,+L);
-};
-let swX=null;$('#tList').addEventListener('touchstart',e=>{swX=e.touches[0].clientX},{passive:true});
-$('#tList').addEventListener('touchend',e=>{if(swX==null||exp)return;const dx=e.changedTouches[0].clientX-swX;swX=null;if(Math.abs(dx)>60){if(dx<0)$('#tNext').click();else $('#tPrev').click()}},{passive:true});
-function chooseLen(tid,g,L){
-  const t=TP[tid];const v=S.g[gk(tid,g,L)];
-  modal(`<h2>${t.t} ${groups(t).length>1?g+1:''}</h2><p><b>Nível ${L}</b> · ${LVN[L-1]}</p>${tBonus(tid)?`<p class="pill" style="align-self:center">Medalha do tema: +${tBonus(tid)}% XP</p>`:''}${v?`<p class="muted">Melhor: ${'★'.repeat(v.s)} · ${fmt(v.b)} XP</p>`:''}<p>Quantas perguntas?</p><div class="big3"><button class="btn" data-m="10">10</button><button class="btn" data-m="25">25</button><button class="btn" data-m="50">50</button></div><button class="btn alt" data-m="x">Cancelar</button>`,
-    k=>{closeModal();if(k!=='x'){S.len=+k;save();setTimeout(()=>startGame(tid,g,L,+k),0)}});
+function renderTopics(){
+  const L=S.len||10;
+  $('#tGt').style.display='';
+  $('#tGt').innerHTML=`<span style="font-weight:800;font-size:14px">Perguntas por jogo</span><div class="seg" id="tLen">${[10,25,50].map(n=>`<button data-len="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div>`+(S.unl>0?`<button class="btn" style="flex:none;min-height:38px;padding:4px 12px;font-size:14px" id="tUnl">Abrir novo (${S.unl})</button>`:'');
+  const keys=Object.keys(S.sets).sort((a,b)=>{const[ta,ga]=a.split('|'),[tb,gb]=b.split('|');return T.indexOf(TP[ta])-T.indexOf(TP[tb])||ga-gb});
+  const left=T.reduce((a,t)=>a+groups(t).length,0)-keys.length;
+  $('#tList').innerHTML=keys.map(k=>{const st=S.sets[k];const[t]=k.split('|');
+    return `<div class="trow tile${st.on?'':' off'}"><button class="nm" data-solo="${k}">${icon(t)}<div><b>${esc(setName(k))}</b><small>${st.lv>4?'Dominado':'Nível '+st.lv+' · '+st.p+'/'+NEED}</small></div></button>${[1,2,3,4].map(L=>cellHtml(k,L)).join('')}<button class="tog${st.on?' on':''}" data-tog="${k}" aria-label="${st.on?'Desligar':'Ligar'}">${st.on?'✓':''}</button></div>`}).join('')+
+    `<p class="muted" style="font-size:13px;padding:4px 2px">Liga ou desliga os conjuntos que entram no jogo. Toca no nome para jogar só esse conjunto. Sobe de nível para abrir mais (${left} por abrir).</p>`;
 }
+$('#tGt').onclick=e=>{const b=e.target.closest('[data-len]');if(b){S.len=+b.dataset.len;save();renderTopics();return}if(e.target.closest('#tUnl'))askUnlock()};
+$('#tBack').onclick=()=>go('hub');
+$('#tList').onclick=e=>{
+  const tg=e.target.closest('[data-tog]');if(tg){const st=S.sets[tg.dataset.tog];if(st.on&&onKeys().length<=1){toast('Tem de ficar pelo menos um conjunto ligado.');return}st.on=st.on?0:1;save();renderTopics();return}
+  const so=e.target.closest('[data-solo]');if(so)startGame([so.dataset.solo],S.len||10);
+};
 
 // ================= JOGO =================
 let G=null,timer=null;
-function buildQs(t,g,L,N){
-  const grp=groups(t)[g];const qs=[];const seen=new Set();let bag=[],guard=0;
-  while(qs.length<N&&guard<N*30){guard++;if(!bag.length)bag=shuf(grp);const it=bag.pop();let q;try{q=t.gen(it,L,grp)}catch(e){q=null}
-    if(!q)continue;if(seen.has(q.k)&&guard<N*12)continue;if(qs.length&&qs[qs.length-1].k===q.k&&grp.length>1)continue;
-    seen.add(q.k);q.L=L;q.tid=t.id;qs.push(q)}
+function buildQs(keys,N){
+  const qs=[],seen=new Set(),bags={};let guard=0;
+  while(qs.length<N&&guard<N*40){guard++;const key=rnd(keys);const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
+    if(!bags[key]||!bags[key].length)bags[key]=shuf(grp);const it=bags[key].pop();let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}
+    if(!q)continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
+    seen.add(q.k);q.L=L;q.tid=t;q.sk=key;qs.push(q)}
   return qs;
 }
-function startGame(tid,g,L,N){
-  try{startGame0(tid,g,L,N)}catch(e){toast('Erro ao começar: '+e.message);console.error(e)}
-}
-function startGame0(tid,g,L,N){
-  const t=TP[tid];const qs=buildQs(t,g,L,N);if(!qs.length){toast('Não foi possível criar perguntas para este grupo.');return}
-  S.lastT=tid;save();G={mode:'play',tid,g,L,N:qs.length,qs,i:0,ok:0,xp:0,miss:[],trained:false};
-  preload(qs);go('quiz');showQ();
+function startGame(keys,N){
+  try{const qs=buildQs(keys,N);if(!qs.length){toast('Não foi possível criar perguntas.');return}
+    G={mode:'play',keys,N:qs.length,qs,i:0,ok:0,xp:0,miss:[],adv:[]};preload(qs);go('quiz');showQ()}
+  catch(e){toast('Erro ao começar: '+e.message);console.error(e)}
 }
 function startTrain(qs,mode){
   // treino: repete as erradas até acertar todas; pistas grátis
@@ -1129,7 +1137,7 @@ function answer(v,btn){
   const fb=$('#qFb');
   if(good){
     G.ok++;
-    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;const x=Math.round((XPL[(q.L||1)-1]+Math.floor(Math.max(0,G.left||0)/6))*(1+tBonus(q.tid)/100));G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++}
+    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;const x=Math.round((XPL[(q.L||1)-1]+Math.floor(Math.max(0,G.left||0)/6))*(1+tBonus(q.tid)/100));G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++;setProgress(q.sk,true)}
     if(G.mode!=='play'||G.mode==='saved')S.err=S.err.filter(x=>x.k!==q.k);
     save();
     setTimeout(()=>{if(cur==='quiz'&&G&&G.qs[G.i]===q)next()},q.info?1100:650);
@@ -1137,7 +1145,7 @@ function answer(v,btn){
   }else{
     const ans=q.acc&&q.acc.length>1?q.acc.join(' ou '):label(q,q.a);
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?'Tempo esgotado':'Errado')+' · '+ans;$('#qFbI').textContent=q.info||'';$('#qNext').style.display='';
-    if(G.mode==='play'){G.miss.push({q,given:v==null?'(sem resposta)':label(q,v)});if(!S.err.some(x=>x.k===q.k)){S.err.unshift(q);S.err=S.err.slice(0,120)}}
+    if(G.mode==='play'){setProgress(q.sk,false);G.miss.push({q,given:v==null?'(sem resposta)':label(q,v)});if(!S.err.some(x=>x.k===q.k)){S.err.unshift(q);S.err=S.err.slice(0,120)}}
     else G.qs.push(q); // treino: volta ao fim da fila
     save();$('#qNext').focus({preventScroll:true});
   }
@@ -1153,7 +1161,7 @@ $('#qHint').onclick=()=>{
   $('#qHintN').textContent=free?'∞':S.hints;$('#qHint').disabled=!free&&!S.hints;
 };
 $('#qQuit').onclick=()=>{clearInterval(timer);
-  if(G.mode==='play'){go('topics');renderTopics()}
+  if(G.mode==='play'){save();go('hub')}
   else if(G.mode==='train'){const p=G.from;G=p;startBonus(bonusPicks(false))}
   else go('hub')};
 const starsOf=(ok,n)=>ok>=n?3:ok>=n*.8?2:ok>=n*.6?1:0;
@@ -1165,16 +1173,12 @@ function finish(){
     const was=G.mode;const p=G.from;if(was==='train'){G=p;toast('Treino concluído! +1 escolha no bónus');startBonus(bonusPicks(true))}else{toast('Treino concluído!');G=null;startBonus(1)}
     return}
   const n=G.qs.length;const stars=starsOf(G.ok,n);G.stars=stars;
-  const k=gk(G.tid,G.g,G.L);const v=S.g[k];
-  if(stars>=1&&!(v&&v.s>=1)){S.st.groups++;if(G.L===4)S.st.l4++}
-  if(stars>=1||v)S.g[k]={s:Math.max(v?v.s:0,stars),b:Math.max(v?v.b:0,G.xp)};
   S.st.games++;if(G.ok===n)S.st.perfect++;
   addXP(G.xp);save();checkAch();submitScore();
-  const t=TP[G.tid];
   $('#rTitle').textContent='Jogo terminado';
   $('#rScore').textContent=G.ok+' / '+n;
   $('#rStars').innerHTML='★'.repeat(stars)+'<span style="opacity:.35">'+'★'.repeat(3-stars)+'</span>';
-  $('#rMsg').textContent=`${t.t} ${groups(t).length>1?G.g+1:''} · nível ${G.L} · +${fmt(G.xp)} XP`+(stars?'':' · precisas de 60% para passar');
+  $('#rMsg').innerHTML=`+${fmt(G.xp)} XP`+(G.adv.length?'<br>'+G.adv.map(esc).join('<br>'):'');
   $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class="c">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(' ou '):label(m.q,m.q.a))}</span> <span class="w">${esc(m.given)}</span></li>`).join('')}</ul><p class="muted" style="font-size:13px">No treino as pistas são grátis e ganhas mais uma escolha no bónus.</p>`:'<h3>Sem erros. Excelente!</h3>';
   $('#rRow1').style.display=G.miss.length?'':'none';$('#rRow2').style.display=G.miss.length?'none':'';
   go('result');
@@ -1259,7 +1263,7 @@ $('#stTheme').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;try
 $('#stNickB').onclick=()=>askNick(renderSettings);
 $('#stBack').onclick=()=>go(prevScr==='settings'?'menu':prevScr);
 $('#hpBack').onclick=()=>go(prevScr==='help'?'menu':prevScr);
-$('#bReset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){const keep={uid:S.uid,sec:S.sec,nick:S.nick};S=fresh();Object.assign(S,keep);delete S.welcome;save();b.textContent='Progresso apagado';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Toca outra vez para apagar'}};
+$('#bReset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){const keep={uid:S.uid,sec:S.sec,nick:S.nick};S=fresh();Object.assign(S,keep);delete S.welcome;ensureSets();save();b.textContent='Progresso apagado';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Toca outra vez para apagar'}};
 $('#hpFb').onclick=()=>{
   modal(`<h2>Sugestão ou erro</h2><p class="muted">Diz o que encontraste (ex.: uma bandeira errada ou uma pergunta confusa).</p><textarea id="fbIn" maxlength="1000"></textarea><p id="fbErr" style="min-height:1.2em"></p><button class="btn" data-m="ok">Enviar</button><button class="btn alt" data-m="x">Cancelar</button>`,async k=>{
     if(k==='x'){closeModal();return}const v=$('#fbIn').value.trim();if(!v)return;$('#fbErr').textContent='A enviar…';
@@ -1316,7 +1320,7 @@ $('#vNext').onclick=()=>{vPage++;if(vPage*8>=vList.filter(m=>WD[m.id][vK]).lengt
 $('#bVerif').onclick=()=>{go('verif');renderVerif()};
 
 window.addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
-ensureQuests();checkAch();renderMenu();
+ensureSets();save();ensureQuests();checkAch();renderMenu();
 if(S.nick)submitScore();
 window.__T={T,TP,groups,S:()=>S,startGame,startTrain,startBonus,go,buildQs,answer:v=>answer(v),G:()=>G,lvlInfo};
 }
