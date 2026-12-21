@@ -317,10 +317,10 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .qc .ft{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
 .qc .ft span{flex:1}
 .qc .btn{flex:none;min-height:40px;padding:6px 14px}
-.agrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));align-content:start}
+.agrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));align-content:start}
 .ahd{grid-column:1/-1;font:600 17px var(--fh);padding:6px 2px 0}.ahd small{display:block;font:700 12.5px var(--fb);color:var(--mute)}
 .ac .bx{color:var(--ok);font-weight:800;font-size:12.5px}
-.ac{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
+.ac{min-height:140px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
 .ac .med{width:42px;height:48px;position:relative;display:grid;place-items:center;font:600 14px var(--fh)}
 .ac .med svg{position:absolute;inset:0;width:100%;height:100%}.ac .med span{position:relative;color:#fff}
 .ac b{font:600 15px var(--fh)}.ac small{font-size:11.5px;color:var(--mute);line-height:1.15}
@@ -440,8 +440,9 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
    <p><b>Conjuntos:</b> as perguntas estão divididas em conjuntos (Bandeiras 1, Bandeiras 2, Rios 1…). Começas com Distritos e Municípios no mapa 1. Cada vez que sobes de nível escolhes entre 5 opções: abrir um conjunto novo ou subir a dificuldade de um que já tens.</p>
    <p><b>Novo jogo</b> mistura perguntas de todos os conjuntos ligados. Em <b>Conjuntos</b> ligas ou desligas cada um e escolhes 10, 25 ou 50 perguntas.</p>
    <p>Cada conjunto tem 4 níveis: <b>1</b> com 4 opções, <b>2</b> com 6, <b>3</b> com 8 e <b>4</b> em que escreves a resposta (aparecem previsões).</p>
-   <p><b>XP:</b> cada resposta certa vale entre 600 e 1 200 XP no nível 1 (900–1 800 no 2, 1 200–2 400 no 3, 1 800–3 600 no 4). Tens 60 segundos e cada décimo de segundo poupado conta. As medalhas dos temas aumentam o XP desse tema. Errar dá 0.</p>
-   <p><b>Nível do jogador:</b> o nível 2 custa 6 000 XP e cada nível seguinte custa mais 1 500 (7 500, 9 000…).</p>
+   <p><b>XP:</b> cada resposta certa vale entre 600 e 1 200 XP no nível 1 (900–1 800 no 2, 1 200–2 400 no 3, 1 800–3 600 no 4). Tens 60 segundos e cada décimo de segundo poupado conta. As conquistas aumentam o XP. Errar dá 0.</p>
+   <p><b>Nível do jogador:</b> o nível 2 custa 37 000 XP e cada nível seguinte custa mais 3,5% do que o anterior (como na Atom).</p>
+   <p><b>Conquistas:</b> cada nível de uma conquista dá +0,25% de XP. As dos temas contam só nas perguntas desses temas; as gerais em todas.</p>
    <p><b>Pistas (?):</b> tiram metade das opções erradas ou mostram as primeiras letras. Ganham-se no bónus, nos baús, nas missões, nas conquistas e na loja. No treino são grátis.</p>
    <p><b>Treino:</b> no fim do jogo repetes as que erraste até acertares todas. Treinar dá mais uma escolha no bónus.</p>
    <p><b>Bónus:</b> escolhe caixas e ganha XP, pistas, baús ou peças do puzzle. Com <b>Bónus ×3</b> (das missões) tudo vale o triplo.</p>
@@ -643,7 +644,7 @@ const rhex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(1
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const yesterday=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function isoWeek(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+String(w).padStart(2,'0')}
-function fresh(){return{v:2,xps:60,lv:{},err:[],pts:0,g:{},xp:0,xpw:0,hints:5,chests:1,pz:{id:null,n:0},st:{games:0,correct:0,trains:0,perfect:0,quests:0,chests:0,hints:0,groups:0,l4:0,puzzles:0,bonus:0},ach:{},q:null,day:{last:'',streak:0},x3:0,wk:{w:'',xp:0},nick:'',uid:uuid(),sec:rhex(16),welcome:1}}
+function fresh(){return{v:2,xps:60,lc:2,lv:{},err:[],pts:0,g:{},xp:0,xpw:0,hints:5,chests:1,pz:{id:null,n:0},st:{games:0,correct:0,trains:0,perfect:0,quests:0,chests:0,hints:0,groups:0,l4:0,puzzles:0,bonus:0},ach:{},q:null,day:{last:'',streak:0},x3:0,wk:{w:'',xp:0},nick:'',uid:uuid(),sec:rhex(16),welcome:1}}
 let S=store.get('gp_save',null);
 function migrate(){
   if(!S){S=fresh();return}
@@ -658,13 +659,19 @@ function migrate(){
   S=N;
 }
 migrate();
-// escala nova do XP: multiplicar o que já existia por 60, sem perder nada
-if(S.xps!==60){const f=60/(S.xps||1);const oldL=(x=>{let L=1,n=100;while(x>=n){x-=n;L++;n=100+50*(L-1)}return L})(S.xp);S.xp=Math.round(S.xp*f);if(S.sets&&S.sv===3)S.unl=(S.unl||0)+Math.max(0,lvlInfo(S.xp).L-oldL);S.xpw=Math.round(S.xpw*f);if(S.wk)S.wk.xp=Math.round(S.wk.xp*f);if(S.q&&S.q.xp)S.q.xp.got=Math.round(S.q.xp.got*f);S.xps=60}
+// curva de níveis como na Atom: o nível 1→2 custa 37 000 XP e cada nível custa mais 3,5% que o anterior
+const LN=L=>Math.round(37000*Math.pow(1.035,L-1));
+function lvlInfo(xp){let L=1,x=xp;while(x>=LN(L)){x-=LN(L);L++}return{L,cur:x,need:LN(L)}}
+const xpAt=(L,fr)=>{let t=0;for(let i=1;i<L;i++)t+=LN(i);return Math.round(t+fr*LN(L))};
+// converter o XP de versões anteriores mantendo o nível e a parte já feita do nível
+if(S.lc!==3){
+  const old=(x,a,b)=>{let L=1,n=a;while(x>=n){x-=n;L++;n=a+b*(L-1)}return[L,x/n]};
+  const v60=S.xps===60;const[L,fr]=v60?old(S.xp,6000,1500):old(S.xp,100,50);
+  const nx=S.xp>0?xpAt(L,fr):0;S.xpw=v60?Math.max(0,(S.xpw||0)+nx-S.xp):Math.round((S.xpw||0)*60);S.xp=nx;
+  if(!v60&&S.wk)S.wk.xp=0;if(!v60&&S.q&&S.q.xp)S.q.xp.got=Math.round(S.q.xp.got*60);S.xps=60;S.lc=3;
+}
 const save=()=>store.set('gp_save',S);
 save();
-// nível a partir do XP total
-// nível: 1→2 custa 6 000 XP e cada nível seguinte custa mais 1 500
-function lvlInfo(xp){let L=1,need=6000,x=xp;while(x>=need){x-=need;L++;need=6000+1500*(L-1)}return{L,cur:x,need}}
 
 // ================= TEMAS E GRUPOS =================
 const IC={
@@ -916,9 +923,10 @@ function addXP(n){
   ensureQuests();S.q.xp.got+=n;
 }
 function addHints(n){S.hints+=n}
+function gainChest(n){S.chests+=n;S.st.chE=(S.st.chE||0)+n}
 function addPieces(n){
   for(let i=0;i<n;i++){if(!S.pz.id)S.pz={id:rnd(RANK.filter(m=>hasImg(m,'f'))).id,n:0};S.pz.n++;
-    if(S.pz.n>=9){const m=byId[S.pz.id];S.st.puzzles++;addHints(5);S.chests++;toast('Puzzle completo: '+m.n+'! +5 pistas e 1 baú');S.pz={id:null,n:0}}}
+    if(S.pz.n>=9){const m=byId[S.pz.id];S.st.puzzles++;addHints(5);gainChest(1);toast('Puzzle completo: '+m.n+'! +5 pistas e 1 baú');S.pz={id:null,n:0}}}
 }
 function openChest(){
   if(S.chests<1)return null;S.chests--;S.st.chests++;ensureQuests();S.q.ch.got++;
@@ -947,34 +955,48 @@ function renderQuests(){
   $('#qList').innerHTML=h;
 }
 $('#qList').onclick=e=>{const b=e.target.closest('[data-claim]');if(!b)return;const k=b.dataset.claim;ensureQuests();
-  if(k==='d'){const d=S.q.d;if(d.done||d.got<d.need)return;d.done=1;S.chests++;addHints(2);toast('Missão diária: +1 baú e +2 pistas')}
+  if(k==='d'){const d=S.q.d;if(d.done||d.got<d.need)return;d.done=1;gainChest(1);addHints(2);toast('Missão diária: +1 baú e +2 pistas')}
   else{const q=S.q[k],D=QDEF[k];if(q.got<D.need(q))return;q.got-=D.need(q);q.t++;D.give();toast(D.t+': '+D.rw)}
   S.st.quests++;save();checkAch();renderQuests()};
-const TIERS=['Bronze','Prata','Ouro','Platina','Diamante'],TCOL=['#b36b2c','#8d99a8','#d4a017','#3fb6b2','#6c7cff'];
-const ACH=[
- {id:'exp',t:'Explorador',d:'Conjuntos abertos',v:()=>Object.keys(S.sets||{}).length,th:[5,20,50,100,200]},
- {id:'via',t:'Viajante',d:'Respostas certas',v:()=>S.st.correct,th:[50,250,1000,3000,10000]},
- {id:'tre',t:'Treinador',d:'Treinos completos',v:()=>S.st.trains,th:[1,10,50,150,500]},
- {id:'pro',t:'Professor',d:'Conjuntos no nível 4',v:()=>Object.values(S.sets||{}).filter(x=>x.lv>=4).length,th:[1,5,15,40,80]},
- {id:'des',t:'Desafiante',d:'Jogos sem erros',v:()=>S.st.perfect,th:[1,10,50,150,500]},
- {id:'ave',t:'Aventureiro',d:'Missões cumpridas',v:()=>S.st.quests,th:[1,10,30,100,300]},
- {id:'tes',t:'Caçador de tesouros',d:'Baús abertos',v:()=>S.st.chests,th:[1,10,50,150,500]},
- {id:'ass',t:'Assistente',d:'Pistas usadas',v:()=>S.st.hints,th:[5,50,200,500,1500]}
+// Conquistas como na Atom: cada nível dá +0,25% de XP.
+// As dos temas aplicam-se só às perguntas desses temas; as gerais a todas.
+// Subir do nível k para k+1 custa unidade × (k+1) (ex.: 100, 200, 300…).
+const ACHP=0.25;
+const ACHT=[
+ {id:'vex',t:'Vexilologista',tp:['band','bras'],d:'bandeiras e brasões'},
+ {id:'cid',t:'Cidadão',tp:['mapa','cont','mdis'],d:'municípios no mapa, contornos, município e distrito'},
+ {id:'car',t:'Cartógrafo',tp:['dist','ilha'],d:'distritos e ilhas'},
+ {id:'mar',t:'Marinheiro',tp:['rios','lago','cabo'],d:'rios, albufeiras e lagoas, cabos, praias e penínsulas'},
+ {id:'mon',t:'Montanhista',tp:['serr','alti'],d:'serras e altitude'},
+ {id:'dem',t:'Demógrafo',tp:['popu','area'],d:'população e área'},
+ {id:'arq',t:'Arquiteto',tp:['unes'],d:'Património UNESCO'}
+].map(a=>({...a,u:100,v:()=>a.tp.reduce((s,t)=>s+((S.tc&&S.tc[t])||0),0),how:'+1 por resposta certa em: '+a.d}));
+const ACHG=[
+ {id:'exp',t:'Explorador',u:100,v:()=>S.st.ans||0,how:'+1 por cada resposta'},
+ {id:'via',t:'Viajante',u:100,v:()=>S.st.correct||0,how:'+1 por resposta certa'},
+ {id:'tre',t:'Treinador',u:100,v:()=>S.st.trc||0,how:'+1 por resposta certa no treino'},
+ {id:'pro',t:'Professor',u:100,v:()=>S.st.l4c||0,how:'+1 por resposta certa no nível 4'},
+ {id:'des',t:'Desafiante',u:5,flat:1,v:()=>lvlInfo(S.xp).L,how:'+1 por cada nível do jogador'},
+ {id:'ave',t:'Aventureiro',u:10,flat:1,v:()=>S.st.quests||0,how:'+1 por missão cumprida'},
+ {id:'tes',t:'Caçador de tesouros',u:25,v:()=>S.st.chE||0,how:'+1 por cada baú ganho'},
+ {id:'ass',t:'Assistente',u:25,v:()=>S.st.hints||0,how:'+1 por pista usada'}
 ];
-const TTH=[25,100,300,800,2000],TBON=[10,20,35,50,75];
-const tCorrect=id=>(S.tc&&S.tc[id])||0;
-const tTier=id=>{let t=0;while(t<5&&tCorrect(id)>=TTH[t])t++;return t};
-const tBonus=id=>{const t=tTier(id);return t?TBON[t-1]:0};
+function achLv(a){let t=a.v(),k=0;const need=k=>a.flat?a.u:a.u*(k+1);while(t>=need(k)){t-=need(k);k++}return{k,cur:t,need:need(k),tot:a.v()}}
+const genBonus=()=>ACHG.reduce((s,a)=>s+achLv(a).k,0)*ACHP;
+const tBonus=tid=>{const a=ACHT.find(x=>x.tp.includes(tid));return genBonus()+(a?achLv(a).k*ACHP:0)};
+const fmtP=x=>x.toLocaleString('pt-PT',{maximumFractionDigits:2});
 function checkAch(){
-  if(!S.tc)S.tc={};if(!S.tach)S.tach={};
-  for(const tp of T){const t=tTier(tp.id),old=S.tach[tp.id]||0;if(t>old){S.tach[tp.id]=t;toast(`${tp.t}: medalha ${TIERS[t-1]}! XP do tema +${TBON[t-1]}%`)}}
-for(const a of ACH){const v=a.v();let t=S.ach[a.id]||0;while(t<5&&v>=a.th[t]){t++;addHints(t);toast(`Conquista: ${a.t} ${TIERS[t-1]}! +${t} pistas`)}S.ach[a.id]=t}save()}
-function renderAch(){
-  const med=t=>`<div class="med">${SHIELD('',t?TCOL[t-1]:'var(--track)').replace('<b></b>','')}<span>${t?'★'.repeat(Math.min(t,3)):''}</span></div>`;
-  $('#aGrid').innerHTML='<div class="ahd">Temas<small>Respostas certas em cada tema dão medalhas que aumentam o XP ganho por pergunta desse tema.</small></div>'+T.map(tp=>{const t=tTier(tp.id),v=tCorrect(tp.id),nx=TTH[Math.min(t,4)];
-    return `<div class="ac tile">${med(t)}<b>${tp.t}</b><small>${t?TIERS[t-1]:'Ainda sem medalha'} · ${fmt(v)}${t<5?' / '+fmt(nx):''} certas</small><span class="bx">${t?'+'+TBON[t-1]+'% XP':'+'+TBON[0]+'% XP aos '+TTH[0]}</span><div class="pbar"><i style="width:${t>=5?100:Math.min(100,v/nx*100)}%"></i></div></div>`}).join('')+'<div class="ahd">Gerais<small>Cada nova medalha dá pistas.</small></div>'+ACH.map(a=>{const t=S.ach[a.id]||0,v=a.v(),nx=a.th[Math.min(t,4)];
-    return `<div class="ac tile"><div class="med">${SHIELD('',t?TCOL[t-1]:'var(--track)').replace('<b></b>','')}<span>${t?'★'.repeat(Math.min(t,3)):''}</span></div><b>${a.t}</b><small>${t?TIERS[t-1]:'Ainda sem medalha'}</small><small>${a.d}: ${fmt(v)}${t<5?' / '+fmt(nx):''}</small><div class="pbar"><i style="width:${t>=5?100:Math.min(100,v/nx*100)}%"></i></div></div>`}).join('');
+  if(!S.tc)S.tc={};if(!S.alv)S.alv={};
+  for(const a of ACHT.concat(ACHG)){const k=achLv(a).k,old=S.alv[a.id];if(old!=null&&k>old)toast(`${a.t} subiu ao nível ${k}! +${fmtP(ACHP)}% de XP`);S.alv[a.id]=k}
+  save();
 }
+function renderAch(){
+  const all=ACHT.concat(ACHG);const tot=all.reduce((s,a)=>s+achLv(a).k,0);
+  const card=a=>{const l=achLv(a);return `<button class="ac tile" data-ach="${a.id}"><div class="med">${SHIELD('',l.k?'#c98a00':'var(--track)').replace('<b></b>','')}<span>${l.k}</span></div><b>${a.t}</b><small>${fmt(l.cur)} / ${fmt(l.need)}</small><div class="pbar"><i style="width:${Math.min(100,l.cur/l.need*100)}%"></i></div><span class="bx">+${fmtP(l.k*ACHP)}% XP</span></button>`};
+  $('#aGrid').innerHTML=`<div class="ahd">Total de níveis: ${tot}<small>Cada nível de conquista dá +${fmtP(ACHP)}% de XP. As gerais contam em todas as perguntas (agora +${fmtP(genBonus())}%); as dos temas só nas perguntas desses temas.</small></div><div class="ahd">Temas</div>`+ACHT.map(card).join('')+'<div class="ahd">Gerais</div>'+ACHG.map(card).join('');
+}
+$('#aGrid').onclick=e=>{const b=e.target.closest('[data-ach]');if(!b)return;const a=ACHT.concat(ACHG).find(x=>x.id===b.dataset.ach);const l=achLv(a);
+  modal(`<h2>${a.t}</h2><div class="pbar" style="height:14px"><i style="width:${Math.min(100,l.cur/l.need*100)}%"></i></div><p><b>${fmt(l.cur)} / ${fmt(l.need)}</b></p><p>Nível: <b>${l.k}</b><br>Total: <b>${fmt(l.tot)}</b></p><p>${esc(a.how)}</p><p><b>+${fmtP(l.k*ACHP)}% de XP</b>${a.tp?' nestas perguntas':' em todas as perguntas'}</p><button class="btn" data-m="ok">OK</button>`,()=>closeModal())};
 // loja
 const SHOP=[
  {id:'h1',t:'1 pista',c:'7 200 XP',ok:()=>S.xpw>=7200,buy(){S.xpw-=7200;addHints(1)}},
@@ -1009,7 +1031,7 @@ function renderHub(){
 function dailyBonus(){
   const d=today();if($('#modal').classList.contains('on'))return;if(S.day.last===d){if(S.unl>0)askUnlock();return}
   S.day.streak=S.day.last===yesterday()?S.day.streak+1:1;S.day.last=d;const h=Math.min(S.day.streak,5);addHints(h);let extra='';
-  if(S.day.streak%7===0){S.chests++;extra=' e 1 baú'}
+  if(S.day.streak%7===0){gainChest(1);extra=' e 1 baú'}
   let wel='';if(S.welcome===2){wel='<p>A app foi renovada. O teu progresso foi mantido e recebeste 10 pistas e 2 baús de boas-vindas.</p>'}
   else if(S.welcome===1){wel='<p>Bem-vindo! Começas com 5 pistas e 1 baú.</p>'}
   delete S.welcome;save();
@@ -1147,7 +1169,8 @@ function answer(v,btn){
   const fb=$('#qFb');
   if(good){
     G.ok++;
-    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;const left=60-(Date.now()-G.t0)/1000;const x=xpFor(q.L||1,left,q.tid);G.lastXp=x;flyXp(x);G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++;}
+    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;S.st.ans=(S.st.ans||0)+1;if((q.L||1)===4)S.st.l4c=(S.st.l4c||0)+1;const left=60-(Date.now()-G.t0)/1000;const x=xpFor(q.L||1,left,q.tid);G.lastXp=x;flyXp(x);G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++;}
+    if(G.mode!=='play')S.st.trc=(S.st.trc||0)+1;
     if(G.mode!=='play'||G.mode==='saved')S.err=S.err.filter(x=>x.k!==q.k);
     save();
     setTimeout(()=>{if(cur==='quiz'&&G&&G.qs[G.i]===q)next()},q.info?1100:650);
@@ -1155,7 +1178,7 @@ function answer(v,btn){
   }else{
     const ans=q.acc&&q.acc.length>1?q.acc.join(' ou '):label(q,q.a);
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?'Tempo esgotado':'Errado')+' · '+ans;$('#qFbI').textContent=q.info||'';$('#qNext').style.display='';
-    if(G.mode==='play'){G.miss.push({q,given:v==null?'(sem resposta)':label(q,v)});if(!S.err.some(x=>x.k===q.k)){S.err.unshift(q);S.err=S.err.slice(0,120)}}
+    if(G.mode==='play'){S.st.ans=(S.st.ans||0)+1;G.miss.push({q,given:v==null?'(sem resposta)':label(q,v)});if(!S.err.some(x=>x.k===q.k)){S.err.unshift(q);S.err=S.err.slice(0,120)}}
     else G.qs.push(q); // treino: volta ao fim da fila
     save();$('#qNext').focus({preventScroll:true});
   }
@@ -1217,7 +1240,7 @@ function updBonus(){$('#bMsg').textContent=B.left>0?`Escolhe ${B.left} ${B.left>
 function boxHtml(b){const r={...b.r,n:b.r.n*B.mult};return `<div class="in">${cleanTag(b.m.id,'f')}<b>${rwTxt(r)}</b><small>${esc(b.m.n)}</small></div>`}
 $('#bGrid').onclick=e=>{const el=e.target.closest('[data-b]');if(!el||!B||B.left<=0)return;const b=B.boxes[+el.dataset.b];if(b.open)return;
   b.open=true;B.left--;const n=b.r.n*B.mult;
-  if(b.r.t==='xp')addXP(n);else if(b.r.t==='h')addHints(n);else if(b.r.t==='c')S.chests+=n;else addPieces(n);
+  if(b.r.t==='xp')addXP(n);else if(b.r.t==='h')addHints(n);else if(b.r.t==='c')gainChest(n);else addPieces(n);
   el.className='box open pop';el.innerHTML=boxHtml(b);save();updBonus();
   if(B.left<=0){setTimeout(()=>{B.boxes.forEach((x,i)=>{if(!x.open){const e2=$('#bGrid').children[i];e2.className='box open dim';e2.innerHTML=boxHtml(x)}});$('#bDone').disabled=false},700);checkAch();submitScore()}};
 $('#bDone').onclick=()=>{B=null;go('hub')};
@@ -1330,6 +1353,7 @@ $('#vNext').onclick=()=>{vPage++;if(vPage*8>=vList.filter(m=>WD[m.id][vK]).lengt
 $('#bVerif').onclick=()=>{go('verif');renderVerif()};
 
 window.addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
+if(S.st.chE==null)S.st.chE=(S.st.chests||0)+(S.chests||0);if(S.st.ans==null)S.st.ans=S.st.correct||0;
 ensureSets();save();ensureQuests();checkAch();renderMenu();
 if(S.nick)submitScore();
 window.__T={T,TP,groups,S:()=>S,startGame,startTrain,startBonus,go,buildQs,answer:v=>answer(v),G:()=>G,lvlInfo};
