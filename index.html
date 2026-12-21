@@ -132,7 +132,10 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .resrow{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .resrow button.res{cursor:pointer}
 .hubbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
-.newgame{flex:1.2;min-height:0;border-radius:var(--rad);background:var(--pri);color:var(--onpri);font:600 26px var(--fh);display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.ngrow{flex:1.2;min-height:0;display:flex;gap:10px}
+.tpick{width:92px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 15px var(--fh)}.tpick svg{width:30px;height:30px;color:var(--ticon)}
+.newgame span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.newgame small{font:700 12.5px var(--fb);opacity:.85;margin-top:4px;text-align:left}
+.newgame{flex:1;min-height:0;text-align:left;padding:0 12px;border-radius:var(--rad);background:var(--pri);color:var(--onpri);font:600 26px var(--fh);display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .newgame svg{width:34px;height:34px}
 .hubgrid{flex:3;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
 .hb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--fh);font-weight:600;font-size:14.5px;text-align:center;padding:6px}
@@ -150,7 +153,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
   </div>
  </header>
  <div class="hubbody">
-  <button class="newgame" data-act="topics"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Novo jogo</button>
+  <div class="ngrow"><button class="newgame" data-act="quick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span>Novo jogo<small id="hNext"></small></span></button><button class="tpick tile" data-act="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Temas</button></div>
   <div class="hubgrid">
    <button class="hb tile" data-act="enc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM19 19v2H6"/></svg>Enciclopédia</button>
    <button class="hb tile" data-act="quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Missões<span class="badge" id="hQb" style="display:none"></span></button>
@@ -786,6 +789,12 @@ const gk=(t,g,L)=>t+'|'+g+'|'+L;
 const cellDone=(t,g,L)=>{const v=S.g[gk(t,g,L)];return!!(v&&v.s>=1)};
 const cellOpen=(t,g,L)=>(L===1||cellDone(t,g,L-1))&&(g===0||cellDone(t,g-1,L));
 function curGroup(t){const G=groups(t);for(let g=0;g<G.length;g++)for(let L=1;L<=4;L++)if(cellOpen(t.id,g,L)&&!cellDone(t.id,g,L))return g;return G.length-1}
+// próximo nível por fazer: primeiro no último tema jogado, depois pela ordem dos temas
+function nextCell(){
+  const order=S.lastT&&TP[S.lastT]?[TP[S.lastT]].concat(T.filter(t=>t.id!==S.lastT)):T;
+  for(const t of order){const G=groups(t);for(let g=0;g<G.length;g++)for(let L=1;L<=4;L++)if(cellOpen(t.id,g,L)&&!cellDone(t.id,g,L))return{t,g,L}}
+  return{t:order[0],g:0,L:1};
+}
 const totalStars=()=>Object.values(S.g).reduce((a,v)=>a+(v.s||0),0);
 
 // ================= DESENHO =================
@@ -973,6 +982,7 @@ function renderHub(){
   $('#hHints').textContent=S.hints;$('#hChest').textContent=S.chests;$('#hPiece').textContent=S.pz.n+'/9';$('#hStar').textContent=totalStars();
   $('#hX3').style.display=S.x3?'':'none';$('#hX3').textContent='Bónus ×3'+(S.x3>1?' ('+S.x3+')':'');
   const c=claimable();$('#hQb').style.display=c?'':'none';$('#hQb').textContent=c;
+  {const n=nextCell();$('#hNext').textContent=`${n.t.t}${groups(n.t).length>1?' '+(n.g+1):''} · nível ${n.L} · ${S.len||10} perguntas`}
   $('#hTrain').textContent=S.err.length?`Treinar erros (${S.err.length})`:'Treinar erros';
   dailyBonus();
 }
@@ -988,7 +998,8 @@ function dailyBonus(){
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){clearInterval(timer);go(g.dataset.go);return}
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
-  if(act==='topics'){exp=null;go('topics');renderTopics()}
+  if(act==='quick'){const n=nextCell();startGame(n.t.id,n.g,n.L,S.len||10)}
+  else if(act==='topics'){exp=null;go('topics');renderTopics()}
   else if(act==='enc'){renderList();go('enc')}
   else if(act==='quests'){renderQuests();go('quests')}
   else if(act==='ach'){renderAch();go('ach')}
@@ -1035,7 +1046,7 @@ $('#tList').addEventListener('touchend',e=>{if(swX==null||exp)return;const dx=e.
 function chooseLen(tid,g,L){
   const t=TP[tid];const v=S.g[gk(tid,g,L)];
   modal(`<h2>${t.t} ${groups(t).length>1?g+1:''}</h2><p><b>Nível ${L}</b> · ${LVN[L-1]}</p>${tBonus(tid)?`<p class="pill" style="align-self:center">Medalha do tema: +${tBonus(tid)}% XP</p>`:''}${v?`<p class="muted">Melhor: ${'★'.repeat(v.s)} · ${fmt(v.b)} XP</p>`:''}<p>Quantas perguntas?</p><div class="big3"><button class="btn" data-m="10">10</button><button class="btn" data-m="25">25</button><button class="btn" data-m="50">50</button></div><button class="btn alt" data-m="x">Cancelar</button>`,
-    k=>{closeModal();if(k!=='x')setTimeout(()=>startGame(tid,g,L,+k),0)});
+    k=>{closeModal();if(k!=='x'){S.len=+k;save();setTimeout(()=>startGame(tid,g,L,+k),0)}});
 }
 
 // ================= JOGO =================
@@ -1052,7 +1063,7 @@ function startGame(tid,g,L,N){
 }
 function startGame0(tid,g,L,N){
   const t=TP[tid];const qs=buildQs(t,g,L,N);if(!qs.length){toast('Não foi possível criar perguntas para este grupo.');return}
-  G={mode:'play',tid,g,L,N:qs.length,qs,i:0,ok:0,xp:0,miss:[],trained:false};
+  S.lastT=tid;save();G={mode:'play',tid,g,L,N:qs.length,qs,i:0,ok:0,xp:0,miss:[],trained:false};
   preload(qs);go('quiz');showQ();
 }
 function startTrain(qs,mode){
