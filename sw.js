@@ -1,5 +1,5 @@
 // Guarda a app para funcionar sem internet
-const V='gp-v7',IMG='gp-img';
+const V='gp-v8',IMG='gp-img';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 // ao ativar: apagar caches de versões anteriores (as imagens ficam numa cache própria)

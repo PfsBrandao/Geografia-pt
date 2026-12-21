@@ -194,7 +194,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .seg{display:flex;gap:4px}.seg button{min-height:36px;padding:0 12px;border-radius:10px;border:var(--tbd);background:var(--tile);font-weight:800;font-size:14px}.seg button.on{background:var(--pri);color:var(--onpri)}
 .trow button.nm{text-align:left}.trow.off{opacity:.5}
 .tog{width:34px;height:34px;border-radius:10px;border:var(--tbd);background:var(--tile);font-weight:800;color:var(--onpri)}.tog.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.cell.next{background:conic-gradient(var(--ok) calc(var(--p,0)*360deg),rgba(26,158,92,.35) 0)}
+.it .pill{display:inline-block;color:var(--hintink);font-size:11px;vertical-align:2px;margin-left:4px}
 </style>
 <section class="scr" id="topics">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg>
@@ -436,9 +436,9 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="hpBack" aria-label="Voltar">‹</button><h2>Ajuda</h2></div></header>
  <div class="set">
   <div class="help tile scroll">
-   <p><b>Conjuntos:</b> as perguntas estão divididas em conjuntos (Bandeiras 1, Bandeiras 2, Rios 1…). Começas com 3 e, cada vez que sobes de nível, escolhes um conjunto novo.</p>
+   <p><b>Conjuntos:</b> as perguntas estão divididas em conjuntos (Bandeiras 1, Bandeiras 2, Rios 1…). Começas com Distritos e Municípios no mapa 1. Cada vez que sobes de nível escolhes entre 5 opções: abrir um conjunto novo ou subir a dificuldade de um que já tens.</p>
    <p><b>Novo jogo</b> mistura perguntas de todos os conjuntos ligados. Em <b>Conjuntos</b> ligas ou desligas cada um e escolhes 10, 25 ou 50 perguntas.</p>
-   <p>Cada conjunto tem 4 níveis: <b>1</b> com 4 opções, <b>2</b> com 6, <b>3</b> com 8 e <b>4</b> em que escreves a resposta (aparecem previsões). Com 8 respostas certas o conjunto passa ao nível seguinte (cada erro tira uma).</p>
+   <p>Cada conjunto tem 4 níveis: <b>1</b> com 4 opções, <b>2</b> com 6, <b>3</b> com 8 e <b>4</b> em que escreves a resposta (aparecem previsões).</p>
    <p>Tens 60 segundos por pergunta; quanto mais rápido, mais XP.</p>
    <p><b>Pistas (?):</b> tiram metade das opções erradas ou mostram as primeiras letras. Ganham-se no bónus, nos baús, nas missões, nas conquistas e na loja. No treino são grátis.</p>
    <p><b>Treino:</b> no fim do jogo repetes as que erraste até acertares todas. Treinar dá mais uma escolha no bónus.</p>
@@ -728,7 +728,7 @@ const T=[
  {id:'bras',t:'Brasões',size:20,items:()=>RANK.filter(m=>hasImg(m,'c')),gen:(m,L,g)=>imgQ(L,m,g,'c')},
  {id:'mapa',t:'Municípios no mapa',size:20,items:()=>RANK,gen:(m,L,g)=>mk(L,'Que município está assinalado no mapa?',{t:'map',id:m.id},m.n,munC(m,L,g),{U:ALLN,k:'mapa'+m.id})},
  {id:'cont',t:'Contornos',size:20,items:()=>RANK,gen:(m,L,g)=>mk(L,'De que município é este contorno?',{t:'shape',id:m.id},m.n,munC(m,L,g),{U:ALLN,k:'cont'+m.id})},
- {id:'dist',t:'Distritos',size:10,items:()=>DR,gen(d,L,g){
+ {id:'dist',t:'Distritos',size:20,items:()=>DR,gen(d,L,g){
    if(L>=2&&Math.random()<.3){const c=inDist(d).length;const qq=`Quantos municípios tem ${regTxt(d)}?`;
     if(L===4)return{q:qq,v:{t:'dist',n:d},a:String(c),typ:1,sug:[],k:'dcnt'+d,num:1};
     const opts=shuf(uniq([-6,-4,-3,-2,-1,1,2,3,4,5,7].map(x=>c+x).filter(x=>x>0))).slice(0,NOPT[L-1]-1).map(String);
@@ -793,26 +793,23 @@ const groups=t=>t.G||(t.G=t.groupsFn?t.groupsFn().map(g=>g.length?g:null).filter
 const unwrap=g=>g.map(x=>x.isl||x.mun?x:x);
 const gk=(t,g,L)=>t+'|'+g+'|'+L;
 const sk=(t,g)=>t+'|'+g;
-const NEED=8; // respostas certas para um conjunto passar de nível
-const START=[['band',0],['mapa',0],['dist',0]];
+const START=[['dist',0],['mapa',0]];
 function ensureSets(){
-  if(S.sets)return;S.sets={};
-  START.forEach(([t,g])=>{S.sets[sk(t,g)]={lv:1,p:0,on:1}});
-  // migração: níveis já feitos na versão anterior abrem esse conjunto no nível seguinte
-  for(const k in S.g){const[t,g,L]=k.split('|');if(!TP[t]||!groups(TP[t])[+g])continue;const key=sk(t,g);const st=S.sets[key]||(S.sets[key]={lv:1,p:0,on:1});if(S.g[k].s>=1)st.lv=Math.max(st.lv,+L+1)}
-  const extra=Object.keys(S.sets).length-START.length;S.unl=Math.max(0,lvlInfo(S.xp).L-1-extra);
+  if(S.sets&&S.sv===3)return;
+  // conjuntos recomeçam do início; o nível do jogador dá as escolhas a que tem direito
+  S.sets={};START.forEach(([t,g])=>{S.sets[sk(t,g)]={lv:1,on:1}});S.sv=3;
+  S.unl=lvlInfo(S.xp).L-1;
 }
 const setLv=st=>Math.min(st.lv,4);
 const setName=key=>{const[t,g]=key.split('|');const tp=TP[t];return tp.t+(groups(tp).length>1?' '+(+g+1):'')};
 const onKeys=()=>Object.keys(S.sets).filter(k=>S.sets[k].on);
-function unlockOptions(){const out=[];for(const t of T){const G=groups(t);let g=0;while(g<G.length&&S.sets[sk(t.id,g)])g++;if(g<G.length)out.push(sk(t.id,g))}return out}
-function setProgress(key,good){
-  const st=S.sets[key];if(!st||st.lv>4)return;
-  if(good)st.p++;else st.p=Math.max(0,st.p-1);
-  if(st.p>=NEED){const L=st.lv;S.g[gk(...key.split('|'),L)]={s:1,b:0};S.st.groups++;if(L===4)S.st.l4++;st.lv++;st.p=0;
-    const msg=setName(key)+(st.lv<=4?' passou ao nível '+st.lv:' está dominado');if(G)G.adv.push(msg);toast(msg+'!')}
+// 5 opções ao acaso: conjuntos novos (o seguinte de cada tema) ou subir de nível um conjunto aberto
+function choiceOptions(){
+  const nw=[];for(const t of T){const G=groups(t);let g=0;while(g<G.length&&S.sets[sk(t.id,g)])g++;if(g<G.length)nw.push({k:sk(t.id,g),up:0})}
+  const up=Object.keys(S.sets).filter(k=>S.sets[k].lv<4).map(k=>({k,up:1}));
+  return shuf(nw.concat(up)).slice(0,5);
 }
-const totalStars=()=>Object.values(S.sets||{}).reduce((a,v)=>a+(v.lv-1),0);
+const totalStars=()=>Object.values(S.sets||{}).reduce((a,v)=>a+v.lv,0);
 
 // ================= DESENHO =================
 const munPath=(m,cls)=>`<path d="${m.p}" class="${cls||''}"/>`;
@@ -910,7 +907,7 @@ window.__inGame=()=>cur==='quiz'||cur==='bonus';
 
 // ================= XP, RECURSOS, MISSÕES, CONQUISTAS =================
 function addXP(n){
-  if(!n)return;const before=lvlInfo(S.xp).L;S.xp+=n;const after=lvlInfo(S.xp).L;if(after>before){S.unl=(S.unl||0)+(after-before);toast('Subiste ao nível '+after+'! Podes abrir um conjunto novo.')}S.xpw+=n;const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};S.wk.xp+=n;
+  if(!n)return;const before=lvlInfo(S.xp).L;S.xp+=n;const after=lvlInfo(S.xp).L;if(after>before){S.unl=(S.unl||0)+(after-before);toast('Subiste ao nível '+after+'!')}S.xpw+=n;const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};S.wk.xp+=n;
   ensureQuests();S.q.xp.got+=n;
 }
 function addHints(n){S.hints+=n}
@@ -950,10 +947,10 @@ $('#qList').onclick=e=>{const b=e.target.closest('[data-claim]');if(!b)return;co
   S.st.quests++;save();checkAch();renderQuests()};
 const TIERS=['Bronze','Prata','Ouro','Platina','Diamante'],TCOL=['#b36b2c','#8d99a8','#d4a017','#3fb6b2','#6c7cff'];
 const ACH=[
- {id:'exp',t:'Explorador',d:'Grupos concluídos',v:()=>S.st.groups,th:[5,20,50,100,200]},
+ {id:'exp',t:'Explorador',d:'Conjuntos abertos',v:()=>Object.keys(S.sets||{}).length,th:[5,20,50,100,200]},
  {id:'via',t:'Viajante',d:'Respostas certas',v:()=>S.st.correct,th:[50,250,1000,3000,10000]},
  {id:'tre',t:'Treinador',d:'Treinos completos',v:()=>S.st.trains,th:[1,10,50,150,500]},
- {id:'pro',t:'Professor',d:'Grupos de nível 4',v:()=>S.st.l4,th:[1,5,20,50,100]},
+ {id:'pro',t:'Professor',d:'Conjuntos no nível 4',v:()=>Object.values(S.sets||{}).filter(x=>x.lv>=4).length,th:[1,5,15,40,80]},
  {id:'des',t:'Desafiante',d:'Jogos sem erros',v:()=>S.st.perfect,th:[1,10,50,150,500]},
  {id:'ave',t:'Aventureiro',d:'Missões cumpridas',v:()=>S.st.quests,th:[1,10,30,100,300]},
  {id:'tes',t:'Caçador de tesouros',d:'Baús abertos',v:()=>S.st.chests,th:[1,10,50,150,500]},
@@ -1032,25 +1029,29 @@ $('#mPlay').onclick=()=>go('hub');
 
 // ================= ECRÃ DE CONJUNTOS =================
 function askUnlock(){
-  if(!(S.unl>0))return;const opts=unlockOptions();if(!opts.length){S.unl=0;save();return}
-  modal(`<h2>Conjunto novo</h2><p>Subiste de nível! Escolhe que perguntas queres juntar ao jogo${S.unl>1?' ('+S.unl+' por abrir)':''}.</p><div class="col" style="text-align:left">${opts.map(k=>{const[t,g]=k.split('|');const n=groups(TP[t])[+g].length;return `<button class="it tile" data-m="${k}">${icon(t,26)}<div><b>${esc(setName(k))}</b><span>${n} perguntas · ${esc(groups(TP[t])[+g].slice(0,3).map(itemName).join(', '))}…</span></div></button>`}).join('')}</div><button class="btn alt" data-m="x">Depois</button>`,
-  k=>{closeModal();if(k==='x')return;S.sets[k]={lv:1,p:0,on:1};S.unl--;save();toast(setName(k)+' aberto!');if(cur==='topics')renderTopics();else renderHub()});
+  if(!(S.unl>0))return;const opts=choiceOptions();if(!opts.length){S.unl=0;save();return}
+  modal(`<h2>Subiste de nível!</h2><p>Escolhe um conjunto novo ou sobe a dificuldade de um que já tens${S.unl>1?' ('+S.unl+' escolhas por fazer)':''}.</p><div class="col" style="text-align:left">${opts.map(o=>{const[t,g]=o.k.split('|');const grp=groups(TP[t])[+g];
+      if(o.up){const L=S.sets[o.k].lv+1;return `<button class="it tile" data-m="up:${o.k}">${icon(t,26)}<div><b>${esc(setName(o.k))} → nível ${L}</b><span>Subir a dificuldade: ${LVN[L-1]}</span></div></button>`}
+      return `<button class="it tile" data-m="new:${o.k}">${icon(t,26)}<div><b>${esc(setName(o.k))} <span class="pill">novo</span></b><span>${grp.length} perguntas · ${esc(grp.slice(0,3).map(itemName).join(', '))}…</span></div></button>`}).join('')}</div><button class="btn alt" data-m="x">Escolher depois</button>`,
+  m=>{closeModal();if(m==='x')return;const[a,k]=m.split(/:(.*)/s);
+    if(a==='new'){S.sets[k]={lv:1,on:1};toast(setName(k)+' aberto!')}else{S.sets[k].lv++;toast(setName(k)+' passou ao nível '+S.sets[k].lv+'!')}
+    S.unl--;save();checkAch();if(cur==='topics')renderTopics();else renderHub()});
   $('#modal').dataset.lock=1;
 }
 const cellHtml=(key,L)=>{const st=S.sets[key];
   if(L<st.lv)return `<span class="cell done" aria-label="Nível ${L} feito">✓</span>`;
-  if(L===st.lv)return `<span class="cell next" aria-label="Nível ${L} em curso" style="--p:${st.p/NEED}"></span>`;
+  if(L===st.lv)return `<span class="cell next" aria-label="Nível ${L} atual"></span>`;
   return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`};
 function itemName(x){if(x.isl)return x.isl.n;if(x.mun)return x.mun.n;return typeof x==='string'?x:x.n}
 function renderTopics(){
   const L=S.len||10;
   $('#tGt').style.display='';
-  $('#tGt').innerHTML=`<span style="font-weight:800;font-size:14px">Perguntas por jogo</span><div class="seg" id="tLen">${[10,25,50].map(n=>`<button data-len="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div>`+(S.unl>0?`<button class="btn" style="flex:none;min-height:38px;padding:4px 12px;font-size:14px" id="tUnl">Abrir novo (${S.unl})</button>`:'');
+  $('#tGt').innerHTML=`<span style="font-weight:800;font-size:14px">Perguntas por jogo</span><div class="seg" id="tLen">${[10,25,50].map(n=>`<button data-len="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div>`+(S.unl>0?`<button class="btn" style="flex:none;min-height:38px;padding:4px 12px;font-size:14px" id="tUnl">Escolher (${S.unl})</button>`:'');
   const keys=Object.keys(S.sets).sort((a,b)=>{const[ta,ga]=a.split('|'),[tb,gb]=b.split('|');return T.indexOf(TP[ta])-T.indexOf(TP[tb])||ga-gb});
   const left=T.reduce((a,t)=>a+groups(t).length,0)-keys.length;
   $('#tList').innerHTML=keys.map(k=>{const st=S.sets[k];const[t]=k.split('|');
-    return `<div class="trow tile${st.on?'':' off'}"><button class="nm" data-solo="${k}">${icon(t)}<div><b>${esc(setName(k))}</b><small>${st.lv>4?'Dominado':'Nível '+st.lv+' · '+st.p+'/'+NEED}</small></div></button>${[1,2,3,4].map(L=>cellHtml(k,L)).join('')}<button class="tog${st.on?' on':''}" data-tog="${k}" aria-label="${st.on?'Desligar':'Ligar'}">${st.on?'✓':''}</button></div>`}).join('')+
-    `<p class="muted" style="font-size:13px;padding:4px 2px">Liga ou desliga os conjuntos que entram no jogo. Toca no nome para jogar só esse conjunto. Sobe de nível para abrir mais (${left} por abrir).</p>`;
+    return `<div class="trow tile${st.on?'':' off'}"><button class="nm" data-solo="${k}">${icon(t)}<div><b>${esc(setName(k))}</b><small>Nível ${st.lv} · ${LVN[st.lv-1]}</small></div></button>${[1,2,3,4].map(L=>cellHtml(k,L)).join('')}<button class="tog${st.on?' on':''}" data-tog="${k}" aria-label="${st.on?'Desligar':'Ligar'}">${st.on?'✓':''}</button></div>`}).join('')+
+    `<p class="muted" style="font-size:13px;padding:4px 2px">Liga ou desliga os conjuntos que entram no jogo. Toca no nome para jogar só esse conjunto. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um (${left} conjuntos por abrir).</p>`;
 }
 $('#tGt').onclick=e=>{const b=e.target.closest('[data-len]');if(b){S.len=+b.dataset.len;save();renderTopics();return}if(e.target.closest('#tUnl'))askUnlock()};
 $('#tBack').onclick=()=>go('hub');
@@ -1137,7 +1138,7 @@ function answer(v,btn){
   const fb=$('#qFb');
   if(good){
     G.ok++;
-    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;const x=Math.round((XPL[(q.L||1)-1]+Math.floor(Math.max(0,G.left||0)/6))*(1+tBonus(q.tid)/100));G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++;setProgress(q.sk,true)}
+    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;const x=Math.round((XPL[(q.L||1)-1]+Math.floor(Math.max(0,G.left||0)/6))*(1+tBonus(q.tid)/100));G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++;}
     if(G.mode!=='play'||G.mode==='saved')S.err=S.err.filter(x=>x.k!==q.k);
     save();
     setTimeout(()=>{if(cur==='quiz'&&G&&G.qs[G.i]===q)next()},q.info?1100:650);
@@ -1145,7 +1146,7 @@ function answer(v,btn){
   }else{
     const ans=q.acc&&q.acc.length>1?q.acc.join(' ou '):label(q,q.a);
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?'Tempo esgotado':'Errado')+' · '+ans;$('#qFbI').textContent=q.info||'';$('#qNext').style.display='';
-    if(G.mode==='play'){setProgress(q.sk,false);G.miss.push({q,given:v==null?'(sem resposta)':label(q,v)});if(!S.err.some(x=>x.k===q.k)){S.err.unshift(q);S.err=S.err.slice(0,120)}}
+    if(G.mode==='play'){G.miss.push({q,given:v==null?'(sem resposta)':label(q,v)});if(!S.err.some(x=>x.k===q.k)){S.err.unshift(q);S.err=S.err.slice(0,120)}}
     else G.qs.push(q); // treino: volta ao fim da fila
     save();$('#qNext').focus({preventScroll:true});
   }
