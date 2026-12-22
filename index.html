@@ -147,7 +147,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
   <div class="resrow">
    <button class="res" data-act="shop" aria-label="Pistas"><i class="ico" data-ico="hint"></i><span id="hHints"></span></button>
    <button class="res" data-act="chest" aria-label="Baús"><i class="ico" data-ico="chest"></i><span id="hChest"></span></button>
-   <button class="res" data-act="shop" aria-label="Peças do puzzle"><i class="ico" data-ico="piece"></i><span id="hPiece"></span></button>
+   <button class="res" data-act="puz" aria-label="Peças do puzzle"><i class="ico" data-ico="piece"></i><span id="hPiece"></span></button>
    <button class="res" data-act="topics" aria-label="Níveis dos conjuntos"><i class="ico" data-ico="star"></i><span id="hStar"></span></button>
    <span class="res" id="hX3" style="display:none">Bónus ×3</span>
   </div>
@@ -338,7 +338,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pz{width:120px;height:84px;position:relative;flex:none;border-radius:6px;overflow:hidden;background:var(--track)}
 .pz img{width:100%;height:100%;object-fit:cover;background:#fff}
 .pz .g{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr)}
-.pz .g i{background:var(--land);border:.5px solid var(--bg)}.pz .g i.got{background:transparent;border-color:transparent}
+.pz .g i{background:#fff;border:.5px solid #dfe6f2}.pz .g i.got{background:transparent;border-color:transparent}
+.pz.big{width:100%;height:auto;aspect-ratio:2/1}
+.puz{cursor:pointer}
+.pzgal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pzgal button{padding:6px;display:flex;flex-direction:column;gap:4px;color:var(--ink)}.pzgal img{width:100%;height:90px;object-fit:cover;border-radius:6px}.pzgal span{font-size:12.5px;font-weight:800;line-height:1.15}
 .sitems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:340px}
 .si{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
 .si b{font:600 17px var(--fh)}.si small{font-size:12.5px;color:var(--mute)}
@@ -487,6 +490,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <section class="scr" id="prof">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Perfil</h2></div></header>
  <div class="pf scroll" id="pfBody"></div>
+</section>
+<section class="scr" id="puz">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Puzzle</h2></div></header>
+ <div class="pf scroll" id="pzBody"></div>
 </section>
 <section class="scr" id="memo">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="mgQuit" aria-label="Sair">✕</button><h2>Jogo de memória</h2></div></header>
@@ -1011,16 +1018,17 @@ function addXP(n){
 function addHints(n){S.hints+=n}
 function gainChest(n){S.chests+=n;S.st.chE=(S.st.chE||0)+n}
 const PZN=50;
-const newPz=()=>({id:rnd(PHOTOS.filter(p=>p.cat==='monu'||p.cat==='cast'||p.cat==='pont')).id,n:0});
-function fixPuzzle(){if(!S.pz||!S.pz.id||!PH[S.pz.id]){const n=S.pz&&S.pz.n||0;S.pz=newPz();S.pz.n=Math.min(n,PZN-1)}if(!S.pzq)S.pzq=[]}
+// puzzle novo: foto ao acaso que ainda não foi feita; peças reveladas por ordem aleatória
+const newPz=()=>{const done=new Set((S.pzDone||[]).map(x=>x.id));let pool=PHOTOS.filter(p=>!done.has(p.id));if(!pool.length)pool=PHOTOS;return{id:rnd(pool).id,n:0,ord:shuf([...Array(PZN).keys()])}};
+function fixPuzzle(){if(!S.pzDone)S.pzDone=[];if(!S.pz||!S.pz.id||!PH[S.pz.id]){const n=S.pz&&S.pz.n||0;S.pz=newPz();S.pz.n=Math.min(n,PZN-1)}if(!S.pz.ord)S.pz.ord=shuf([...Array(PZN).keys()]);if(!S.pzq)S.pzq=[]}
 function addPieces(n){
   for(let i=0;i<n;i++){if(!S.pz||!PH[S.pz.id])S.pz=newPz();S.pz.n++;
-    if(S.pz.n>=PZN){S.st.puzzles++;S.pzq.push(S.pz.id);toast('Puzzle completo: '+PH[S.pz.id].n+'!');S.pz=newPz()}}
+    if(S.pz.n>=PZN){S.st.puzzles++;S.pzq.push(S.pz.id);S.pzDone.push({id:S.pz.id,d:today()});toast('Puzzle completo: '+PH[S.pz.id].n+'!');S.pz=newPz()}}
 }
 // puzzle completo: mostrar o sítio e abrir as caixas com prémios a dobrar
 function puzzleDone(){
   const id=S.pzq.shift();save();const p=PH[id];
-  modal(`<h2>Puzzle completo!</h2><img src="${photoUrl(id)}" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px"><p><b>${esc(p.n)}</b></p><p>${esc(p.mn)} · ${esc(p.d)}</p><p class="muted" style="font-size:12px">Foto: ${esc(p.au||'Wikimedia Commons')}</p><button class="btn" data-m="ok">Abrir prémios</button>`,()=>{closeModal();startBonus(4,2,'Prémio do puzzle')});
+  modal(`<h2>Puzzle completo!</h2>${placeInfo(p)}<button class="btn" data-m="ok">Abrir prémios</button>`,()=>{closeModal();startBonus(4,2,'Prémio do puzzle')});
   $('#modal').dataset.lock=1;
 }
 function openChest(){
@@ -1101,12 +1109,23 @@ const SHOP=[
  {id:'memo',t:'Jogo de memória',c:'100 baús',ok:()=>S.chests>=100,buy(){startMemo()}},
  {id:'open',t:'Abrir baú',c:'1 baú',ok:()=>S.chests>=1,buy(){const r=openChest();if(r)toast('Baú: '+r.join(' · '))}}
 ];
+function pzGrid(big){const got=new Set(S.pz.ord.slice(0,S.pz.n));return `<div class="pz${big?' big':''}"><img src="${photoUrl(S.pz.id)}" alt=""><div class="g">${Array.from({length:PZN},(_,i)=>`<i class="${got.has(i)?'got':''}"></i>`).join('')}</div></div>`}
+function placeInfo(p){return `<img src="${photoUrl(p.id)}" alt="" style="width:100%;max-height:240px;object-fit:contain;border-radius:10px"><p><b>${esc(p.n)}</b></p><p>${esc(p.mn)} · ${esc(p.d)}</p><p class="muted" style="font-size:12px">Foto: ${esc(p.au||'ver no Wikimedia Commons')}${p.li?' · '+esc(p.li):''}</p>`}
+function renderPuz(){
+  fixPuzzle();
+  $('#pzBody').innerHTML=`<div class="tile" style="padding:10px;flex:none">${pzGrid(true)}<p style="margin-top:8px"><b>${S.pz.n} de ${PZN} peças</b></p><p class="muted" style="font-size:13px">As peças ganham-se no bónus e nos baús. Quando completares o puzzle descobres que sítio é e ganhas prémios a dobrar.</p></div>
+   <h3 style="font-size:17px;flex:none">Puzzles completos (${S.pzDone.length})</h3>
+   ${S.pzDone.length?`<div class="pzgal">${S.pzDone.slice().reverse().map(x=>PH[x.id]?`<button class="tile" data-pz="${x.id}"><img src="${photoUrl(x.id)}" alt="" loading="lazy"><span>${esc(PH[x.id].n)}</span></button>`:'').join('')}</div>`:'<p class="muted">Ainda não completaste nenhum puzzle.</p>'}`;
+}
+$('#pzBody').onclick=e=>{const b=e.target.closest('[data-pz]');if(!b)return;const x=S.pzDone.find(y=>y.id===b.dataset.pz);
+  modal(`<h2>Puzzle completo</h2>${placeInfo(PH[b.dataset.pz])}${x?`<p class="muted" style="font-size:12px">Completado a ${new Date(x.d+'T12:00').toLocaleDateString('pt-PT')}</p>`:''}<button class="btn" data-m="ok">Fechar</button>`,()=>closeModal())};
 function renderShop(){
   fixPuzzle();const p=PH[S.pz.id];
   $('#sWallet').innerHTML=`<span class="res">${ICO.hint} ${S.hints} pistas</span><span class="res">${ICO.chest} ${S.chests} baús</span>`;
-  $('#sPuz').innerHTML=`<div class="pz">${p?`<img src="${photoUrl(p.id)}" alt="">`:''}<div class="g">${Array.from({length:PZN},(_,i)=>`<i class="${i<S.pz.n?'got':''}"></i>`).join('')}</div></div><div><b style="font-family:var(--fh);font-size:17px">Puzzle</b><p class="muted" style="font-size:13px">${S.pz.n} de ${PZN} peças. Ganham-se no bónus e nos baús. Quando o completas descobres o monumento e ganhas prémios a dobrar.</p></div>`;
+  $('#sPuz').innerHTML=`${pzGrid()}<div><b style="font-family:var(--fh);font-size:17px">Puzzle</b><p class="muted" style="font-size:13px">${S.pz.n} de ${PZN} peças. Ganham-se no bónus e nos baús. Toca para ver o puzzle e os que já completaste.</p></div>`;
   $('#sItems').innerHTML=SHOP.map(s=>`<div class="si tile"><b>${s.t}</b><small>${s.c}</small><button class="btn" data-buy="${s.id}" ${s.ok()?'':'disabled'}>${s.id==='memo'?'Jogar':s.id==='open'?'Abrir':'Trocar'}</button></div>`).join('');
 }
+$('#sPuz').onclick=()=>{renderPuz();go('puz')};
 $('#sItems').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.buy);if(!s.ok())return;s.buy();save();checkAch();renderShop();if(s.id!=='open'&&s.id!=='memo')toast('Feito: '+s.t)};
 
 // ================= MENU E HUB =================
@@ -1139,6 +1158,7 @@ document.addEventListener('click',e=>{
   if(act==='quick'){if(!onKeys().length)Object.values(S.sets).forEach(x=>x.sel=x.lv);askLen()}
   else if(act==='memo'){startMemo()}
   else if(act==='prof'){renderProf();go('prof')}
+  else if(act==='puz'){renderPuz();go('puz')}
   else if(act==='topics'){go('topics');renderTopics()}
   else if(act==='enc'){renderList();go('enc')}
   else if(act==='quests'){renderQuests();go('quests')}
