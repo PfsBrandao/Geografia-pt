@@ -1,5 +1,5 @@
 // Geografia do Mundo: guarda a app para funcionar sem internet (caches próprias, gw-*)
-const V='gw-v1',IMG='gw-img',GEO='gw-geo';
+const V='gw-v2',IMG='gw-img',GEO='gw-geo';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{
@@ -12,7 +12,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const url=new URL(r.url);
   if(url.origin===location.origin&&!url.pathname.includes('/mundo/'))return;
-  if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put('index.html',cp));return res}).catch(()=>caches.match('index.html')));return}
+  if(r.mode==='navigate'){e.respondWith(fetch(r.url,{cache:'no-cache',credentials:'same-origin'}).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put('index.html',cp));return res}).catch(()=>caches.match('index.html')));return}
   if(url.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)){
     const own=url.origin===location.origin;const k=own&&url.pathname.includes('/img/')?IMG:own&&url.pathname.includes('/rgeo/')?GEO:V;
     e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(k).then(c=>c.put(r,cp))}return res})));
