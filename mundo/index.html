@@ -67,6 +67,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html:not([lang=en]) [data-l=en],html[lang=en] [data-l=pt]{display:none!important}
+.trow.lk{grid-template-columns:1fr;opacity:.6}.lkh{margin:14px 2px 6px;font-size:15px}
 </style>
 <script>try{var th=localStorage.getItem("gw_theme");if(th==="light"||th==="dark")document.documentElement.dataset.theme=th}catch(e){}</script>
 </head>
@@ -1173,6 +1174,10 @@ function askUnlock(){
 const cellHtml=(key,L)=>{const st=S.sets[key];
   if(L>st.lv)return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`;
   return `<button class="cell ${st.sel===L?'next':'open'}" data-c="${key}|${L}" aria-label="Nível ${L}${st.sel===L?' escolhido':''}">${st.sel===L?'':L}</button>`};
+function lockedHtml(){
+  const rows=T.map(t=>{const n=groups(t).length,o=groups(t).filter((_,g)=>S.sets[sk(t.id,g)]).length;return n>o?`<div class="trow tile off lk"><div class="nm">${icon(t.id)}<div><b>${esc(t.t())}</b><small>${o?TT(`${n-o} de ${n} conjuntos por abrir`,`${n-o} of ${n} sets locked`):TT(`Por abrir · ${n} ${n>1?'conjuntos':'conjunto'}`,`Locked · ${n} ${n>1?'sets':'set'}`)}</small></div></div></div>`:''}).join('');
+  return rows?`<h3 class="lkh">${TT('Por abrir','Locked')}</h3>`+rows:'';
+}
 function renderTopics(){
   $('#tGt').style.display=S.unl>0?'':'none';
   $('#tGt').innerHTML=S.unl>0?`<span style="font-weight:800;font-size:14px;flex:1">Tens ${S.unl} ${S.unl>1?'escolhas':'escolha'} por fazer</span><button class="btn" style="flex:none;min-height:38px;padding:4px 12px;font-size:14px" id="tUnl">Escolher</button>`:'';
@@ -1180,7 +1185,7 @@ function renderTopics(){
   const left=T.reduce((a,t)=>a+groups(t).length,0)-keys.length;
   $('#tList').innerHTML=keys.map(k=>{const st=S.sets[k];const[t]=k.split('|');
     return `<div class="trow tile${st.sel?'':' off'}"><div class="nm">${icon(t)}<div><b>${esc(setName(k))}</b><small>${st.sel?'Joga no nível '+st.sel+' · '+LVN()[st.sel-1]:'Não entra no jogo'}</small></div></div>${[1,2,3,4].map(L=>cellHtml(k,L)).join('')}</div>`}).join('')+
-    `<p class="muted" style="font-size:13px;padding:4px 2px">Toca num nível aberto para jogar esse conjunto nesse nível (os níveis mais baixos dão menos XP). Toca no nível aceso para tirar o conjunto do jogo. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um (${left} conjuntos por abrir).</p>`;
+    `<p class="muted" style="font-size:13px;padding:4px 2px">Toca num nível aberto para jogar esse conjunto nesse nível (os níveis mais baixos dão menos XP). Toca no nível aceso para tirar o conjunto do jogo. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um (${left} conjuntos por abrir).</p>`+lockedHtml();
 }
 $('#tGt').onclick=e=>{if(e.target.closest('#tUnl'))askUnlock()};
 $('#tBack').onclick=()=>go('hub');
