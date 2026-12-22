@@ -884,7 +884,7 @@ function itemName(x){return nm(x)}
 
 // ================= DESENHO (mapas do mundo) =================
 // coordenadas guardadas em graus: x = longitude, y = -latitude; a escala horizontal usa o cosseno da latitude do centro
-const STY=`<style>.l{fill:var(--land);stroke:var(--bg);stroke-width:.6px;vector-effect:non-scaling-stroke}.h{fill:var(--hi);stroke:#fff;stroke-width:.8px;vector-effect:non-scaling-stroke}.ht{stroke:var(--hi);stroke-width:5px;stroke-linejoin:round}.hs{fill:var(--hi);fill-opacity:.55;stroke:var(--hi);stroke-width:1.5px;vector-effect:non-scaling-stroke}.s{fill:var(--pri)}.sea{fill:var(--sea)}.lb{fill:var(--bg);stroke:var(--line)}.dot{fill:var(--bad);stroke:#fff}.ring{fill:none;stroke:var(--bad)}.rv{fill:none;stroke:var(--river);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.rg{fill:var(--land);stroke:var(--ink);stroke-width:.6px;vector-effect:non-scaling-stroke;stroke-opacity:.45}</style>`;
+const STY=`<style>.l{fill:var(--land);stroke:var(--bg);stroke-width:.6px;vector-effect:non-scaling-stroke}.h{fill:var(--hi);stroke:#fff;stroke-width:.8px;vector-effect:non-scaling-stroke}.ht{stroke:var(--hi);stroke-width:5px;stroke-linejoin:round}.lo{fill:var(--land);fill-opacity:.35;stroke:var(--bg);stroke-width:.6px;vector-effect:non-scaling-stroke}.rc{fill:var(--land);stroke:var(--ink);stroke-width:.5px;stroke-opacity:.5;vector-effect:non-scaling-stroke}.co{fill:none;stroke:var(--ink);stroke-width:1.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round}.hs{fill:var(--hi);fill-opacity:.55;stroke:var(--hi);stroke-width:1.5px;vector-effect:non-scaling-stroke}.s{fill:var(--pri)}.sea{fill:var(--sea)}.lb{fill:var(--bg);stroke:var(--line)}.dot{fill:var(--bad);stroke:#fff}.ring{fill:none;stroke:var(--bad)}.rv{fill:none;stroke:var(--river);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.rg{fill:var(--land);stroke:var(--ink);stroke-width:.6px;vector-effect:non-scaling-stroke;stroke-opacity:.45}</style>`;
 const kOf=lat=>Math.max(.25,Math.cos(Math.max(-75,Math.min(75,lat))*Math.PI/180));
 function viewFor(b,minSpan,pad,aspect){
   // b=[x,y,w,h] em graus; devolve a janela em graus (antes da escala horizontal)
@@ -894,14 +894,14 @@ function viewFor(b,minSpan,pad,aspect){
   h=Math.min(h,170);return{x:cx-w/2,y:cy-h/2,w,h,k,cx,cy};
 }
 const PATHB=id=>GEO[id]&&GEO[id].b;
-function basemap(V,skip){
+function basemap(V,skip,cls){cls=cls||'l';
   // países cujo retângulo toca a janela (e cópias a ±360° perto da linha de data)
   let out='';
   for(const off of [0,360,-360]){
     if(off&&!(V.x+V.w>180&&off===360)&&!(V.x<-180&&off===-360))continue;
     for(const id in GEO){const b=GEO[id].b;if(id===skip)continue;
       if(b[0]+off>V.x+V.w||b[0]+b[2]+off<V.x||b[1]>V.y+V.h||b[1]+b[3]<V.y)continue;
-      out+=`<path d="${GEO[id].p}" class="l"${off?` transform="translate(${off} 0)"`:''}/>`}
+      out+=`<path d="${GEO[id].p}" class="${cls}"${off?` transform="translate(${off} 0)"`:''}/>`}
   }
   return out;
 }
@@ -949,11 +949,15 @@ function drawLine(k,id){
 }
 function drawRMap(rid,cid){
   const rg=RG[cid];const g=GEO[cid];if(!rg||!rg[rid]||!g)return drawCMap(cid,2);
-  const t=rg[rid];const mb=g.m||g.b;const sp=Math.min(Math.max(mb[2],mb[3],4),30);
-  const V=viewFor(t.b,sp*.9,1.3,1.15);
-  const small=Math.max(t.b[2]*V.k,t.b[3])<V.w*V.k*.04;const cx=t.b[0]+t.b[2]/2,cy=t.b[1]+t.b[3]/2;
-  const regs=Object.entries(rg).map(([i,x])=>`<path d="${x.p}" class="${i===rid?'h':'rg'}"/>`).join('');
-  return svgWrap(V,basemap(V,cid)+regs,(small?ringAt(V,cx,-cy,V.w*V.k*.05):'')+locator(V,cx,-cy),[cx*V.k,cy]);
+  const t=rg[rid];const mb=g.m||g.b;const cx=t.b[0]+t.b[2]/2,cy=t.b[1]+t.b[3]/2;
+  // mostrar o país inteiro; se a região estiver longe (ultramar), mostrar a região com folga
+  const inside=cx>=mb[0]-1&&cx<=mb[0]+mb[2]+1&&cy>=mb[1]-1&&cy<=mb[1]+mb[3]+1;
+  let V=inside?viewFor(mb,4,1.12,1.15):null;
+  // países muito compridos (Chile, Noruega…) ou ultramar: centrar na região com folga
+  if(!V||(mb[2]*mb[3])/(V.w*V.h)<.22)V=viewFor(t.b,Math.max(t.b[2]*kOf(-cy),t.b[3],2)*5,1.5,1.15);
+  const small=Math.max(t.b[2]*V.k,t.b[3])<V.w*V.k*.12;
+  const regs=Object.entries(rg).filter(([i])=>i!==rid).map(([i,x])=>`<path d="${x.p}" class="rc"/>`).join('');
+  return svgWrap(V,basemap(V,cid,'lo')+regs+`<path d="${g.p}" class="co"/><path d="${t.p}" class="h${small?' ht':''}"/>`,(small?ringAt(V,cx,-cy,V.w*V.k*.055):'')+locator(V,cx,-cy),[cx*V.k,cy]);
 }
 const imgV=u=>`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>${TT('Imagem indisponível','Image unavailable')}</div>'">`;
 function drawVis(v,L){
