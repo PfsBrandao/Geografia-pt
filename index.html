@@ -81,7 +81,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .muted{color:var(--mute)}
 .badge{position:absolute;top:6px;right:8px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
 .res{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:800;font-size:14px;white-space:nowrap}
-.res svg{width:18px;height:18px}
+.res svg{width:18px;height:18px}.res{font-size:16px;padding:6px 11px 6px 7px}.ico{display:inline-flex;width:26px;height:26px}.ico svg{width:26px!important;height:26px!important}
 .xpbar{height:9px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.xpbar i{display:block;height:100%;background:var(--hint);border-radius:9px}
 .shield{width:46px;height:52px;flex:none;position:relative;display:grid;place-items:center;color:var(--hintink);font:600 18px var(--fh)}
 .shield svg{position:absolute;inset:0;width:100%;height:100%}.shield b{position:relative;margin-top:-3px}
@@ -137,18 +137,18 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .newgame span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.newgame small{font:700 12.5px var(--fb);opacity:.85;margin-top:4px;text-align:left}
 .newgame{flex:1;min-height:0;text-align:left;padding:0 12px;border-radius:var(--rad);background:var(--pri);color:var(--onpri);font:600 26px var(--fh);display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .newgame svg{width:34px;height:34px}
-.hubgrid{flex:3;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+.hubgrid{flex:3.6;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
 .hb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--fh);font-weight:600;font-size:14.5px;text-align:center;padding:6px}
 .hb svg{width:30px;height:30px;color:var(--ticon)}
 </style>
 <section class="scr" id="hub">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg>
-  <div class="hubtop"><div class="shield" id="hLvl"></div><div class="who"><b id="hName"></b><div class="xpbar"><i id="hXp"></i></div><small id="hXpT"></small></div></div>
+  <div class="hubtop"><button class="shield" id="hLvl" data-act="prof" aria-label="Perfil"></button><div class="who" data-act="prof" style="cursor:pointer"><b id="hName"></b><div class="xpbar"><i id="hXp"></i></div><small id="hXpT"></small></div></div>
   <div class="resrow">
-   <button class="res" data-act="shop" aria-label="Pistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span id="hHints"></span></button>
-   <button class="res" data-act="chest" aria-label="Baús"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v9H3zM3 12h18M11 11h2v3h-2z"/></svg><span id="hChest"></span></button>
-   <button class="res" data-act="shop" aria-label="Peças"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4z"/></svg><span id="hPiece"></span></button>
-   <button class="res" data-act="ach" aria-label="Estrelas"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg><span id="hStar"></span></button>
+   <button class="res" data-act="shop" aria-label="Pistas"><i class="ico" data-ico="hint"></i><span id="hHints"></span></button>
+   <button class="res" data-act="chest" aria-label="Baús"><i class="ico" data-ico="chest"></i><span id="hChest"></span></button>
+   <button class="res" data-act="shop" aria-label="Peças do puzzle"><i class="ico" data-ico="piece"></i><span id="hPiece"></span></button>
+   <button class="res" data-act="topics" aria-label="Níveis dos conjuntos"><i class="ico" data-ico="star"></i><span id="hStar"></span></button>
    <span class="res" id="hX3" style="display:none">Bónus ×3</span>
   </div>
  </header>
@@ -160,6 +160,8 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
    <button class="hb tile" data-act="ach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 3h8v6a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8l-1-4H9z"/></svg>Conquistas</button>
    <button class="hb tile" data-act="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V12h5v9M10 21V5h5v16M17 21V9h4v12"/></svg>Rankings</button>
    <button class="hb tile" data-act="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h16l-1 11H5zM8 9V7a4 4 0 0 1 8 0v2"/></svg>Loja</button>
+   <button class="hb tile" data-act="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg>Perfil</button>
+   <button class="hb tile" data-act="memo"><i class="ico" data-ico="memo" style="width:32px;height:32px"></i>Memória</button>
    <button class="hb tile" data-act="trainSaved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg><span id="hTrain">Treinar erros</span></button>
   </div>
   <button class="btn alt" style="flex:none" data-go="menu">Menu</button>
@@ -168,10 +170,10 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 
 <!-- ===== TEMAS ===== -->
 <style>
-.colh{display:grid;grid-template-columns:1fr repeat(4,40px) 40px;gap:6px;align-items:center;padding:8px 14px 0;font-size:12px;color:var(--mute);font-weight:800;text-align:center;flex:none}
+.colh{display:grid;grid-template-columns:1fr repeat(4,42px);gap:6px;align-items:center;padding:8px 14px 0;font-size:12px;color:var(--mute);font-weight:800;text-align:center;flex:none}
 .colh span:first-child{text-align:left}
 .tlist{flex:1;min-height:0;padding:6px 14px;display:flex;flex-direction:column;gap:8px}
-.trow{display:grid;grid-template-columns:1fr repeat(4,40px) 40px;gap:6px;align-items:center;padding:8px 8px 8px 10px;flex:none}
+.trow{display:grid;grid-template-columns:1fr repeat(4,42px);gap:6px;align-items:center;padding:8px 8px 8px 10px;flex:none}
 .trow .nm{display:flex;align-items:center;gap:8px;min-width:0}
 .trow .nm svg{width:24px;height:24px;color:var(--ticon);flex:none}
 .trow .nm b{display:block;font-family:var(--fh);font-weight:600;font-size:15px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
@@ -179,7 +181,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .cell{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:12px;position:relative}
 .cell.next{background:var(--ok);color:#fff;box-shadow:0 0 0 3px rgba(26,158,92,.25)}
 .cell.next::after{content:'';width:12px;height:12px;border-radius:50%;background:#fff}
-.cell.open{background:var(--pri);color:var(--onpri)}
+.cell.open{background:transparent;color:var(--ok);border:2.5px solid var(--ok);font-size:15px}
 .cell.done{background:var(--track);color:var(--mute)}
 .cell.lock{background:transparent;color:var(--mute);opacity:.6;font-size:16px}
 .cell .stx{position:absolute;bottom:2px;font-size:9px;letter-spacing:-1px;color:var(--acc)}
@@ -200,7 +202,7 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg>
   <div class="bar"><button class="ib" id="tBack" aria-label="Voltar">‹</button><h2 id="tHead">Conjuntos de perguntas</h2></div></header>
  <div class="gtitle" id="tGt" style="display:none"></div>
- <div class="colh"><span>Conjunto</span><span>1</span><span>2</span><span>3</span><span>4</span><span>Ligado</span></div>
+ <div class="colh"><span>Conjunto</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
  <div class="tlist scroll" id="tList"></div>
  <div class="pager" id="tPager" style="display:none"><button id="tPrev" aria-label="Anterior">‹</button><div class="dots" id="tDots"></div><button id="tNext" aria-label="Seguinte">›</button></div>
 </section>
@@ -307,7 +309,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .bhead h2{font-size:22px}
 </style>
 <section class="scr" id="bonus">
- <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><h2>Bónus</h2><span class="pill" id="bX3" style="display:none">×3</span></div></header>
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><h2 id="bTitle">Bónus</h2><span class="pill" id="bX3" style="display:none">×3</span></div></header>
  <div class="bhead"><p id="bMsg" style="font-weight:800"></p></div>
  <div class="bgrid" id="bGrid"></div>
  <div class="row pad" style="padding-bottom:calc(14px + env(safe-area-inset-bottom))"><button class="btn" id="bDone" disabled>Continuar</button></div>
@@ -334,10 +336,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .shop{flex:1;min-height:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .puz{display:flex;gap:12px;align-items:center;padding:10px 12px;flex:none}
 .pz{width:120px;height:84px;position:relative;flex:none;border-radius:6px;overflow:hidden;background:var(--track)}
-.pz img{width:100%;height:100%;object-fit:contain;background:#fff}
-.pz .g{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
-.pz .g i{background:var(--land);border:1px solid var(--bg)}.pz .g i.got{background:transparent;border-color:transparent}
-.sitems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.pz img{width:100%;height:100%;object-fit:cover;background:#fff}
+.pz .g{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr)}
+.pz .g i{background:var(--land);border:.5px solid var(--bg)}.pz .g i.got{background:transparent;border-color:transparent}
+.sitems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:340px}
 .si{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
 .si b{font:600 17px var(--fh)}.si small{font-size:12.5px;color:var(--mute)}
 .si .btn{flex:none;min-height:38px;padding:4px 14px;font-size:14px}
@@ -364,17 +366,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <!-- ===== RANKINGS ===== -->
 <style>
 .rk{flex:1;min-height:0;padding:8px 14px;display:flex;flex-direction:column;gap:6px}
-.rr{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:8px 12px;flex:none}
+.rr{text-align:left;color:var(--ink);display:grid;grid-template-columns:34px 38px 1fr auto;gap:8px;align-items:center;padding:8px 12px;flex:none}
 .rr .p{font:600 16px var(--fh);color:var(--mute);text-align:center}
 .rr .p.g1{color:#d4a017}.rr .p.g2{color:#9aa4b2}.rr .p.g3{color:#b36b2c}
-.rr b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr small{color:var(--mute);font-size:12px}
+.rr div b,.rr div small{display:block}.rr b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr small{color:var(--mute);font-size:12px}
 .rr.me{outline:3px solid var(--hint)}
-.rr .x{font:600 16px var(--fh);color:var(--ticon)}
+.rr .x{font:600 16px var(--fh);color:var(--ticon)}.rr .av{width:38px;height:28px;object-fit:contain}.rr .av.ph{background:var(--land);border-radius:5px}.rr .lv{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:9px;background:var(--hint);color:var(--hintink);font:600 17px var(--fh)}
 .rkme{padding:8px 14px calc(12px + env(safe-area-inset-bottom));flex:none;display:flex;flex-direction:column;gap:8px}
 </style>
 <section class="scr" id="rank">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="rkBack" aria-label="Voltar">‹</button><h2>Rankings</h2></div></header>
- <div class="etabs"><button class="etab on" id="rkAll">Geral</button><button class="etab" id="rkWeek">Esta semana</button></div>
+ <div class="etabs" id="rkTabs"><button class="etab on" data-rk="xp">XP</button><button class="etab" data-rk="lvl">Nível</button><button class="etab" data-rk="week">Esta semana</button></div>
  <div class="rk scroll" id="rkList"></div>
  <div class="rkme" id="rkMe"></div>
 </section>
@@ -465,6 +467,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <div class="vgrid scroll" id="vGrid"></div>
 </section>
 
+
+<style>
+.pf{flex:1;min-height:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.pfh{display:flex;gap:12px;align-items:center;padding:12px;flex:none}
+.pfh img,.pfh .ph{width:76px;height:56px;object-fit:contain;flex:none;border-radius:6px}.pfh .ph{background:var(--land)}
+.pfh b{font:600 21px var(--fh);display:block}.pfh small{color:var(--mute);display:block;font-size:13px}
+.pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.pst div{padding:8px 4px;text-align:center}.pst b{display:block;font:600 19px var(--fh);color:var(--ticon)}.pst span{font-size:11.5px;color:var(--mute)}
+.acct{padding:12px;flex:none;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.mg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
+.mgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,calc(100dvh - 190px));aspect-ratio:1}
+.mc{border-radius:5px;background:var(--pri);position:relative;overflow:hidden;padding:0}
+.mc img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;display:none;background:#fff;border-radius:3px}
+.mc.up img,.mc.ok img{display:block}.mc.up,.mc.ok{background:var(--tile)}.mc.ok{outline:2px solid var(--ok)}
+.mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-weight:800;flex:none}
+.mhd b{font:600 20px var(--fh)}
+</style>
+<section class="scr" id="prof">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Perfil</h2></div></header>
+ <div class="pf scroll" id="pfBody"></div>
+</section>
+<section class="scr" id="memo">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="mgQuit" aria-label="Sair">✕</button><h2>Jogo de memória</h2></div></header>
+ <div class="mhd"><span id="mgPairs"></span><b id="mgTime">0:00</b></div>
+ <div class="mg"><div class="mgrid" id="mgGrid"></div></div>
+ <p class="muted pad" style="font-size:13px;text-align:center;padding-top:0">Encontra os 50 pares. Quanto mais depressa acabares, mais caixas escolhes no fim.</p>
+</section>
 <div class="modal" id="modal"><div class="mbox" id="mBox"></div></div>
 <div class="toast" id="toast"></div>
 </div>
@@ -659,7 +688,7 @@ const rhex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(1
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const yesterday=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function isoWeek(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+String(w).padStart(2,'0')}
-function fresh(){return{v:2,xps:60,lc:2,lv:{},err:[],pts:0,g:{},xp:0,xpw:0,hints:5,chests:1,pz:{id:null,n:0},st:{games:0,correct:0,trains:0,perfect:0,quests:0,chests:0,hints:0,groups:0,l4:0,puzzles:0,bonus:0},ach:{},q:null,day:{last:'',streak:0},x3:0,wk:{w:'',xp:0},nick:'',uid:uuid(),sec:rhex(16),welcome:1}}
+function fresh(){return{since:today(),v:2,xps:60,lc:2,lv:{},err:[],pts:0,g:{},xp:0,xpw:0,hints:5,chests:1,pz:{id:null,n:0},st:{games:0,correct:0,trains:0,perfect:0,quests:0,chests:0,hints:0,groups:0,l4:0,puzzles:0,bonus:0},ach:{},q:null,day:{last:'',streak:0},x3:0,wk:{w:'',xp:0},nick:'',uid:uuid(),sec:rhex(16),welcome:1}}
 let S=store.get('gp_save',null);
 function migrate(){
   if(!S){S=fresh();return}
@@ -685,7 +714,7 @@ if(S.lc!==3){
   const nx=S.xp>0?xpAt(L,fr):0;S.xpw=v60?Math.max(0,(S.xpw||0)+nx-S.xp):Math.round((S.xpw||0)*60);S.xp=nx;
   if(!v60&&S.wk)S.wk.xp=0;if(!v60&&S.q&&S.q.xp)S.q.xp.got=Math.round(S.q.xp.got*60);S.xps=60;S.lc=3;
 }
-const save=()=>store.set('gp_save',S);
+const save=()=>{store.set('gp_save',S);if(window.__cloud)window.__cloud()};
 save();
 
 // ================= TEMAS E GRUPOS =================
@@ -848,12 +877,14 @@ const START=[['dist',0],['mapa',0]];
 function ensureSets(){
   if(S.sets&&S.sv===3)return;
   // conjuntos recomeçam do início; o nível do jogador dá as escolhas a que tem direito
-  S.sets={};START.forEach(([t,g])=>{S.sets[sk(t,g)]={lv:1,on:1}});S.sv=3;
+  S.sets={};START.forEach(([t,g])=>{S.sets[sk(t,g)]={lv:1,sel:1}});S.sv=3;
   S.unl=lvlInfo(S.xp).L-1;
 }
-const setLv=st=>Math.min(st.lv,4);
+// versão anterior: on/off passa a ser o nível escolhido (sel); 0 = não entra no jogo
+function fixSets(){for(const k in S.sets){const st=S.sets[k];if(st.sel==null){st.sel=st.on===0?0:st.lv;delete st.on}if(st.sel>st.lv)st.sel=st.lv}}
+const setLv=st=>Math.min(st.sel||st.lv,4);
 const setName=key=>{const[t,g]=key.split('|');const tp=TP[t];return tp.t+(groups(tp).length>1?' '+(+g+1):'')};
-const onKeys=()=>Object.keys(S.sets).filter(k=>S.sets[k].on);
+const onKeys=()=>Object.keys(S.sets).filter(k=>S.sets[k].sel>0);
 // 5 opções ao acaso: conjuntos novos (o seguinte de cada tema) ou subir de nível um conjunto aberto
 function choiceOptions(){
   const nw=[];for(const t of T){const G=groups(t);let g=0;while(g<G.length&&S.sets[sk(t.id,g)])g++;if(g<G.length)nw.push({k:sk(t.id,g),up:0})}
@@ -955,6 +986,13 @@ let toastT=null;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function modal(html,onclick){const m=$('#modal');$('#mBox').innerHTML=html;m.classList.add('on');m.onclick=e=>{if(e.target===m&&!m.dataset.lock)closeModal();const b=e.target.closest('[data-m]');if(b&&onclick)onclick(b.dataset.m,b)}}
 function closeModal(){$('#modal').classList.remove('on');delete $('#modal').dataset.lock}
+const ICO={
+ hint:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ffc83d" stroke="#b07a00" stroke-width="2"/><path d="M12 12.5a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.3-1.6 2.6" fill="none" stroke="#5a3a00" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="23.5" r="1.9" fill="#5a3a00"/></svg>',
+ chest:'<svg viewBox="0 0 32 32"><path d="M4 13a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v3H4z" fill="#b8682b" stroke="#6b3a14" stroke-width="1.6"/><rect x="4" y="15" width="24" height="12" rx="1.5" fill="#d0843d" stroke="#6b3a14" stroke-width="1.6"/><path d="M4 16h24M10 7v20M22 7v20" stroke="#f2c14e" stroke-width="2.2"/><rect x="13.5" y="13" width="5" height="6" rx="1" fill="#f2c14e" stroke="#6b3a14" stroke-width="1.2"/></svg>',
+ piece:'<svg viewBox="0 0 32 32"><path d="M5 10h6.5a3.5 3.5 0 1 1 7 0H25v6.5a3.5 3.5 0 1 1 0 7V28H18.5a3.5 3.5 0 1 0-7 0H5z" fill="#3aa0ff" stroke="#0b4f9c" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ star:'<svg viewBox="0 0 32 32"><path d="M16 3l3.9 8.3 9.1 1-6.8 6.2 1.9 9-8.1-4.6-8.1 4.6 1.9-9L3 12.3l9.1-1z" fill="#ffc83d" stroke="#b07a00" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+ memo:'<svg viewBox="0 0 32 32"><rect x="3" y="6" width="12" height="17" rx="2" fill="#3aa0ff" stroke="#0b4f9c" stroke-width="1.6" transform="rotate(-8 9 14)"/><rect x="16" y="8" width="12" height="17" rx="2" fill="#ffc83d" stroke="#b07a00" stroke-width="1.6" transform="rotate(8 22 16)"/><path d="M19 15l3 3 4-5" fill="none" stroke="#5a3a00" stroke-width="2.4" stroke-linecap="round"/></svg>'
+};
 const SHIELD=(n,col)=>`<svg viewBox="0 0 46 52"><path d="M23 2l20 7v15c0 14-9 22-20 26C12 46 3 38 3 24V9z" fill="${col||'var(--hint)'}" stroke="rgba(0,0,0,.18)" stroke-width="2"/></svg><b>${n}</b>`;
 let cur='menu',prevScr='menu';
 function go(id){
@@ -963,7 +1001,7 @@ function go(id){
   if(id==='hub')renderHub();if(id==='menu')renderMenu();
   if(id!=='quiz'&&window.__reloadLater){location.reload()}
 }
-window.__inGame=()=>cur==='quiz'||cur==='bonus';
+window.__inGame=()=>cur==='quiz'||cur==='bonus'||cur==='memo';
 
 // ================= XP, RECURSOS, MISSÕES, CONQUISTAS =================
 function addXP(n){
@@ -972,15 +1010,24 @@ function addXP(n){
 }
 function addHints(n){S.hints+=n}
 function gainChest(n){S.chests+=n;S.st.chE=(S.st.chE||0)+n}
+const PZN=50;
+const newPz=()=>({id:rnd(PHOTOS.filter(p=>p.cat==='monu'||p.cat==='cast'||p.cat==='pont')).id,n:0});
+function fixPuzzle(){if(!S.pz||!S.pz.id||!PH[S.pz.id]){const n=S.pz&&S.pz.n||0;S.pz=newPz();S.pz.n=Math.min(n,PZN-1)}if(!S.pzq)S.pzq=[]}
 function addPieces(n){
-  for(let i=0;i<n;i++){if(!S.pz.id)S.pz={id:rnd(RANK.filter(m=>hasImg(m,'f'))).id,n:0};S.pz.n++;
-    if(S.pz.n>=9){const m=byId[S.pz.id];S.st.puzzles++;addHints(5);gainChest(1);toast('Puzzle completo: '+m.n+'! +5 pistas e 1 baú');S.pz={id:null,n:0}}}
+  for(let i=0;i<n;i++){if(!S.pz||!PH[S.pz.id])S.pz=newPz();S.pz.n++;
+    if(S.pz.n>=PZN){S.st.puzzles++;S.pzq.push(S.pz.id);toast('Puzzle completo: '+PH[S.pz.id].n+'!');S.pz=newPz()}}
+}
+// puzzle completo: mostrar o sítio e abrir as caixas com prémios a dobrar
+function puzzleDone(){
+  const id=S.pzq.shift();save();const p=PH[id];
+  modal(`<h2>Puzzle completo!</h2><img src="${photoUrl(id)}" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px"><p><b>${esc(p.n)}</b></p><p>${esc(p.mn)} · ${esc(p.d)}</p><p class="muted" style="font-size:12px">Foto: ${esc(p.au||'Wikimedia Commons')}</p><button class="btn" data-m="ok">Abrir prémios</button>`,()=>{closeModal();startBonus(4,2,'Prémio do puzzle')});
+  $('#modal').dataset.lock=1;
 }
 function openChest(){
   if(S.chests<1)return null;S.chests--;S.st.chests++;ensureQuests();S.q.ch.got++;
   const r=Math.random();let out=[];addXP(1800);out.push('+1 800 XP');
   if(r<.5){const h=ri(2,4);addHints(h);out.push('+'+h+' pistas')}
-  else if(r<.8){const p=ri(1,2);addPieces(p);out.push('+'+p+(p>1?' peças':' peça'))}
+  else if(r<.8){const p=ri(3,6);addPieces(p);out.push('+'+p+(p>1?' peças':' peça'))}
   else{const x=ri(48,90)*100;addXP(x);out.push('+'+fmt(x)+' XP')}
   save();checkAch();return out;
 }
@@ -1049,20 +1096,18 @@ $('#aGrid').onclick=e=>{const b=e.target.closest('[data-ach]');if(!b)return;cons
   modal(`<h2>${a.t}</h2><div class="pbar" style="height:14px"><i style="width:${Math.min(100,l.cur/l.need*100)}%"></i></div><p><b>${fmt(l.cur)} / ${fmt(l.need)}</b></p><p>Nível: <b>${l.k}</b><br>Total: <b>${fmt(l.tot)}</b></p><p>${esc(a.how)}</p><p><b>+${fmtP(l.k*ACHP)}% de XP</b>${a.tp?' nestas perguntas':' em todas as perguntas'}</p><button class="btn" data-m="ok">OK</button>`,()=>closeModal())};
 // loja
 const SHOP=[
- {id:'h1',t:'1 pista',c:'7 200 XP',ok:()=>S.xpw>=7200,buy(){S.xpw-=7200;addHints(1)}},
- {id:'h5',t:'5 pistas',c:'30 000 XP',ok:()=>S.xpw>=30000,buy(){S.xpw-=30000;addHints(5)}},
- {id:'p1',t:'1 peça de puzzle',c:'12 000 XP',ok:()=>S.xpw>=12000,buy(){S.xpw-=12000;addPieces(1)}},
- {id:'ch3',t:'3 pistas',c:'1 baú',ok:()=>S.chests>=1,buy(){S.chests--;addHints(3)}},
- {id:'open',t:'Abrir baú',c:'1 baú',ok:()=>S.chests>=1,buy(){const r=openChest();if(r)toast('Baú: '+r.join(' · '))}},
- {id:'x3',t:'Bónus ×3',c:'3 baús',ok:()=>S.chests>=3,buy(){S.chests-=3;S.x3++}}
+ {id:'h2c',t:'25 baús',c:'100 pistas',ok:()=>S.hints>=100,buy(){S.hints-=100;gainChest(25)}},
+ {id:'c2h',t:'25 pistas',c:'100 baús',ok:()=>S.chests>=100,buy(){S.chests-=100;addHints(25)}},
+ {id:'memo',t:'Jogo de memória',c:'100 baús',ok:()=>S.chests>=100,buy(){startMemo()}},
+ {id:'open',t:'Abrir baú',c:'1 baú',ok:()=>S.chests>=1,buy(){const r=openChest();if(r)toast('Baú: '+r.join(' · '))}}
 ];
 function renderShop(){
-  if(!S.pz.id)S.pz={id:rnd(RANK.filter(m=>hasImg(m,'f'))).id,n:S.pz.n||0};
-  $('#sWallet').innerHTML=`<span class="res">XP para trocar: ${fmt(S.xpw)}</span><span class="res">Pistas: ${S.hints}</span><span class="res">Baús: ${S.chests}</span>`;
-  $('#sPuz').innerHTML=`<div class="pz">${cleanTag(S.pz.id,'f')}<div class="g">${Array.from({length:9},(_,i)=>`<i class="${i<S.pz.n?'got':''}"></i>`).join('')}</div></div><div><b style="font-family:var(--fh);font-size:17px">Puzzle</b><p class="muted" style="font-size:13px">${S.pz.n} de 9 peças. Completa para ganhar 5 pistas e 1 baú e descobrir de que município é.</p></div>`;
-  $('#sItems').innerHTML=SHOP.map(s=>`<div class="si tile"><b>${s.t}</b><small>${s.c}</small><button class="btn" data-buy="${s.id}" ${s.ok()?'':'disabled'}>Trocar</button></div>`).join('');
+  fixPuzzle();const p=PH[S.pz.id];
+  $('#sWallet').innerHTML=`<span class="res">${ICO.hint} ${S.hints} pistas</span><span class="res">${ICO.chest} ${S.chests} baús</span>`;
+  $('#sPuz').innerHTML=`<div class="pz">${p?`<img src="${photoUrl(p.id)}" alt="">`:''}<div class="g">${Array.from({length:PZN},(_,i)=>`<i class="${i<S.pz.n?'got':''}"></i>`).join('')}</div></div><div><b style="font-family:var(--fh);font-size:17px">Puzzle</b><p class="muted" style="font-size:13px">${S.pz.n} de ${PZN} peças. Ganham-se no bónus e nos baús. Quando o completas descobres o monumento e ganhas prémios a dobrar.</p></div>`;
+  $('#sItems').innerHTML=SHOP.map(s=>`<div class="si tile"><b>${s.t}</b><small>${s.c}</small><button class="btn" data-buy="${s.id}" ${s.ok()?'':'disabled'}>${s.id==='memo'?'Jogar':s.id==='open'?'Abrir':'Trocar'}</button></div>`).join('');
 }
-$('#sItems').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.buy);if(!s.ok())return;s.buy();save();checkAch();renderShop();if(s.id!=='open')toast('Feito: '+s.t)};
+$('#sItems').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.buy);if(!s.ok())return;s.buy();save();checkAch();renderShop();if(s.id!=='open'&&s.id!=='memo')toast('Feito: '+s.t)};
 
 // ================= MENU E HUB =================
 function renderMenu(){const li=lvlInfo(S.xp);$('#mSub').textContent='Nível '+li.L+(S.nick?' · '+S.nick:'')}
@@ -1070,16 +1115,17 @@ function renderHub(){
   const li=lvlInfo(S.xp);
   $('#hLvl').innerHTML=SHIELD(li.L);$('#hName').textContent=S.nick||'Jogador';
   $('#hXp').style.width=(li.cur/li.need*100)+'%';$('#hXpT').textContent=`Nível ${li.L} · ${fmt(li.cur)} / ${fmt(li.need)} XP`;
-  $('#hHints').textContent=S.hints;$('#hChest').textContent=S.chests;$('#hPiece').textContent=S.pz.n+'/9';$('#hStar').textContent=totalStars();
+  $('#hHints').textContent=S.hints;$('#hChest').textContent=S.chests;$('#hPiece').textContent=S.pz.n+'/'+PZN;$('#hStar').textContent=totalStars();
   $('#hX3').style.display=S.x3?'':'none';$('#hX3').textContent='Bónus ×3'+(S.x3>1?' ('+S.x3+')':'');
   const c=claimable();$('#hQb').style.display=c?'':'none';$('#hQb').textContent=c;
-  {const n=onKeys().length;$('#hNext').textContent=`${n} ${n===1?'conjunto ligado':'conjuntos ligados'} · ${S.len||10} perguntas`}
+  {const n=onKeys().length;$('#hNext').textContent=`${n} ${n===1?'conjunto':'conjuntos'} no jogo`}
   $('#hUnl').style.display=S.unl>0?'':'none';$('#hUnl').textContent=S.unl;
   $('#hTrain').textContent=S.err.length?`Treinar erros (${S.err.length})`:'Treinar erros';
+  if(S.pzq&&S.pzq.length&&!$('#modal').classList.contains('on')){puzzleDone();return}
   dailyBonus();
 }
 function dailyBonus(){
-  const d=today();if($('#modal').classList.contains('on'))return;if(S.day.last===d){if(S.unl>0)askUnlock();return}
+  const d=today();if($('#modal').classList.contains('on'))return;if(S.day.last===d){if(S.unl>(S.unlShown||0))askUnlock();return}
   S.day.streak=S.day.last===yesterday()?S.day.streak+1:1;S.day.last=d;const h=Math.min(S.day.streak,5);addHints(h);let extra='';
   if(S.day.streak%7===0){gainChest(1);extra=' e 1 baú'}
   let wel='';if(S.welcome===2){wel='<p>A app foi renovada. O teu progresso foi mantido e recebeste 10 pistas e 2 baús de boas-vindas.</p>'}
@@ -1090,7 +1136,9 @@ function dailyBonus(){
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){clearInterval(timer);go(g.dataset.go);return}
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
-  if(act==='quick'){let k=onKeys();if(!k.length){Object.values(S.sets).forEach(x=>x.on=1);k=onKeys()}startGame(k,S.len||10)}
+  if(act==='quick'){if(!onKeys().length)Object.values(S.sets).forEach(x=>x.sel=x.lv);askLen()}
+  else if(act==='memo'){startMemo()}
+  else if(act==='prof'){renderProf();go('prof')}
   else if(act==='topics'){go('topics');renderTopics()}
   else if(act==='enc'){renderList();go('enc')}
   else if(act==='quests'){renderQuests();go('quests')}
@@ -1110,32 +1158,36 @@ function askUnlock(){
   modal(`<h2>Subiste de nível!</h2><p>Escolhe um conjunto novo ou sobe a dificuldade de um que já tens${S.unl>1?' ('+S.unl+' escolhas por fazer)':''}.</p><div class="col" style="text-align:left">${opts.map(o=>{const[t,g]=o.k.split('|');const grp=groups(TP[t])[+g];
       if(o.up){const L=S.sets[o.k].lv+1;return `<button class="it tile" data-m="up:${o.k}">${icon(t,26)}<div><b>${esc(setName(o.k))} → nível ${L}</b><span>Subir a dificuldade: ${LVN[L-1]}</span></div></button>`}
       return `<button class="it tile" data-m="new:${o.k}">${icon(t,26)}<div><b>${esc(setName(o.k))} <span class="pill">novo</span></b><span>${grp.length} perguntas · ${esc(grp.slice(0,3).map(itemName).join(', '))}…</span></div></button>`}).join('')}</div><button class="btn alt" data-m="x">Escolher depois</button>`,
-  m=>{closeModal();if(m==='x')return;const[a,k]=m.split(/:(.*)/s);
-    if(a==='new'){S.sets[k]={lv:1,on:1};toast(setName(k)+' aberto!')}else{S.sets[k].lv++;toast(setName(k)+' passou ao nível '+S.sets[k].lv+'!')}
-    S.unl--;save();checkAch();if(cur==='topics')renderTopics();else renderHub()});
+  m=>{closeModal();if(m==='x'){S.unlShown=S.unl;save();return}const[a,k]=m.split(/:(.*)/s);
+    if(a==='new'){S.sets[k]={lv:1,sel:1};toast(setName(k)+' aberto!')}else{S.sets[k].lv++;S.sets[k].sel=S.sets[k].lv;toast(setName(k)+' passou ao nível '+S.sets[k].lv+'!')}
+    S.unl--;S.unlShown=Math.min(S.unlShown||0,S.unl);save();checkAch();if(cur==='topics')renderTopics();else renderHub()});
   $('#modal').dataset.lock=1;
 }
 const cellHtml=(key,L)=>{const st=S.sets[key];
-  if(L<st.lv)return `<span class="cell done" aria-label="Nível ${L} feito">✓</span>`;
-  if(L===st.lv)return `<span class="cell next" aria-label="Nível ${L} atual"></span>`;
-  return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`};
+  if(L>st.lv)return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`;
+  return `<button class="cell ${st.sel===L?'next':'open'}" data-c="${key}|${L}" aria-label="Nível ${L}${st.sel===L?' escolhido':''}">${st.sel===L?'':L}</button>`};
 function itemName(x){if(x.isl)return x.isl.n;if(x.mun)return x.mun.n;return typeof x==='string'?x:x.n}
 function renderTopics(){
-  const L=S.len||10;
-  $('#tGt').style.display='';
-  $('#tGt').innerHTML=`<span style="font-weight:800;font-size:14px">Perguntas por jogo</span><div class="seg" id="tLen">${[10,25,50].map(n=>`<button data-len="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div>`+(S.unl>0?`<button class="btn" style="flex:none;min-height:38px;padding:4px 12px;font-size:14px" id="tUnl">Escolher (${S.unl})</button>`:'');
+  $('#tGt').style.display=S.unl>0?'':'none';
+  $('#tGt').innerHTML=S.unl>0?`<span style="font-weight:800;font-size:14px;flex:1">Tens ${S.unl} ${S.unl>1?'escolhas':'escolha'} por fazer</span><button class="btn" style="flex:none;min-height:38px;padding:4px 12px;font-size:14px" id="tUnl">Escolher</button>`:'';
   const keys=Object.keys(S.sets).sort((a,b)=>{const[ta,ga]=a.split('|'),[tb,gb]=b.split('|');return T.indexOf(TP[ta])-T.indexOf(TP[tb])||ga-gb});
   const left=T.reduce((a,t)=>a+groups(t).length,0)-keys.length;
   $('#tList').innerHTML=keys.map(k=>{const st=S.sets[k];const[t]=k.split('|');
-    return `<div class="trow tile${st.on?'':' off'}"><button class="nm" data-solo="${k}">${icon(t)}<div><b>${esc(setName(k))}</b><small>Nível ${st.lv} · ${LVN[st.lv-1]}</small></div></button>${[1,2,3,4].map(L=>cellHtml(k,L)).join('')}<button class="tog${st.on?' on':''}" data-tog="${k}" aria-label="${st.on?'Desligar':'Ligar'}">${st.on?'✓':''}</button></div>`}).join('')+
-    `<p class="muted" style="font-size:13px;padding:4px 2px">Liga ou desliga os conjuntos que entram no jogo. Toca no nome para jogar só esse conjunto. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um (${left} conjuntos por abrir).</p>`;
+    return `<div class="trow tile${st.sel?'':' off'}"><div class="nm">${icon(t)}<div><b>${esc(setName(k))}</b><small>${st.sel?'Joga no nível '+st.sel+' · '+LVN[st.sel-1]:'Não entra no jogo'}</small></div></div>${[1,2,3,4].map(L=>cellHtml(k,L)).join('')}</div>`}).join('')+
+    `<p class="muted" style="font-size:13px;padding:4px 2px">Toca num nível aberto para jogar esse conjunto nesse nível (os níveis mais baixos dão menos XP). Toca no nível aceso para tirar o conjunto do jogo. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um (${left} conjuntos por abrir).</p>`;
 }
-$('#tGt').onclick=e=>{const b=e.target.closest('[data-len]');if(b){S.len=+b.dataset.len;save();renderTopics();return}if(e.target.closest('#tUnl'))askUnlock()};
+$('#tGt').onclick=e=>{if(e.target.closest('#tUnl'))askUnlock()};
 $('#tBack').onclick=()=>go('hub');
 $('#tList').onclick=e=>{
-  const tg=e.target.closest('[data-tog]');if(tg){const st=S.sets[tg.dataset.tog];if(st.on&&onKeys().length<=1){toast('Tem de ficar pelo menos um conjunto ligado.');return}st.on=st.on?0:1;save();renderTopics();return}
-  const so=e.target.closest('[data-solo]');if(so)startGame([so.dataset.solo],S.len||10);
+  const c=e.target.closest('[data-c]');if(!c)return;const p=c.dataset.c.split('|');const L=+p.pop(),k=p.join('|');const st=S.sets[k];
+  if(st.sel===L){if(onKeys().length<=1){toast('Tem de ficar pelo menos um conjunto no jogo.');return}st.sel=0}else st.sel=L;
+  save();renderTopics();
 };
+function askLen(){
+  const last=S.len||10;
+  modal(`<h2>Novo jogo</h2><p>Quantas perguntas?</p><div class="big3" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[10,25,50,100].map(n=>`<button class="btn${n===last?'':' alt'}" data-m="${n}">${n}</button>`).join('')}</div><p class="muted" style="font-size:13px">${onKeys().length} ${onKeys().length===1?'conjunto':'conjuntos'} no jogo</p><button class="btn alt" data-m="x">Cancelar</button>`,
+    k=>{closeModal();if(k==='x')return;S.len=+k;save();setTimeout(()=>startGame(onKeys(),+k),0)});
+}
 
 // ================= JOGO =================
 let G=null,timer=null;
@@ -1287,18 +1339,18 @@ let B=null;
 const GIFT='<svg class="gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9h18v4H3zM5 13h14v8H5zM12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>';
 function rollReward(){const r=Math.random();
   if(r<.25)return{t:'xp',n:1200};if(r<.45)return{t:'xp',n:3000};if(r<.55)return{t:'xp',n:6000};
-  if(r<.73)return{t:'h',n:1};if(r<.80)return{t:'h',n:2};if(r<.88)return{t:'c',n:1};return{t:'p',n:1}}
+  if(r<.73)return{t:'h',n:1};if(r<.80)return{t:'h',n:2};if(r<.88)return{t:'c',n:1};return{t:'p',n:ri(1,3)}}
 const rwTxt=r=>r.t==='xp'?`+${fmt(r.n)} XP`:r.t==='h'?`+${r.n} ${r.n>1?'pistas':'pista'}`:r.t==='c'?`+${r.n} ${r.n>1?'baús':'baú'}`:`+${r.n} ${r.n>1?'peças':'peça'}`;
-function startBonus(picks){
+function startBonus(picks,extra,title){
   clearInterval(timer);
-  const mult=S.x3>0?3:1;if(mult>1)S.x3--;save();
+  let mult=S.x3>0?3:1;if(mult>1)S.x3--;mult*=extra||1;save();$('#bTitle').textContent=title||'Bónus';
   const flags=shuf(RANK.filter(m=>hasImg(m,'f'))).slice(0,25);
   B={left:picks,mult,boxes:flags.map(m=>({m,r:rollReward(),open:false}))};
-  $('#bX3').style.display=mult>1?'':'none';
+  $('#bX3').style.display=mult>1?'':'none';$('#bX3').textContent='×'+mult;
   $('#bGrid').innerHTML=B.boxes.map((b,i)=>`<button class="box" data-b="${i}" aria-label="Caixa ${i+1}">${GIFT}</button>`).join('');
   $('#bDone').disabled=true;updBonus();S.st.bonus++;go('bonus');
 }
-function updBonus(){$('#bMsg').textContent=B.left>0?`Escolhe ${B.left} ${B.left>1?'caixas':'caixa'}`+(B.mult>1?' — prémios a triplicar!':''):'Prémios recebidos!'}
+function updBonus(){$('#bMsg').textContent=B.left>0?`Escolhe ${B.left} ${B.left>1?'caixas':'caixa'}`+(B.mult>1?` — prémios ×${B.mult}!`:''):'Prémios recebidos!'}
 function boxHtml(b){const r={...b.r,n:b.r.n*B.mult};return `<div class="in">${cleanTag(b.m.id,'f')}<b>${rwTxt(r)}</b><small>${esc(b.m.n)}</small></div>`}
 $('#bGrid').onclick=e=>{const el=e.target.closest('[data-b]');if(!el||!B||B.left<=0)return;const b=B.boxes[+el.dataset.b];if(b.open)return;
   b.open=true;B.left--;const n=b.r.n*B.mult;
@@ -1307,34 +1359,134 @@ $('#bGrid').onclick=e=>{const el=e.target.closest('[data-b]');if(!el||!B||B.left
   if(B.left<=0){setTimeout(()=>{B.boxes.forEach((x,i)=>{if(!x.open){const e2=$('#bGrid').children[i];e2.className='box open dim';e2.innerHTML=boxHtml(x)}});$('#bDone').disabled=false},700);checkAch();submitScore()}};
 $('#bDone').onclick=()=>{B=null;go('hub')};
 
+// ================= JOGO DE MEMÓRIA (100 baús) =================
+let MG=null;
+function startMemo(){
+  if(S.chests<100){toast('Precisas de 100 baús para jogar. Tens '+S.chests+'.');return}
+  modal(`<h2>Jogo de memória</h2><p>Gasta <b>100 baús</b>. Encontra os 50 pares de imagens; quanto mais rápido acabares, mais caixas escolhes no fim (com prémios a dobrar).</p><div class="row"><button class="btn" data-m="f">Bandeiras</button><button class="btn" data-m="c">Brasões</button></div><button class="btn alt" data-m="x">Agora não</button>`,k=>{
+    closeModal();if(k==='x')return;if(S.chests<100)return;S.chests-=100;save();
+    const ms=shuf(RANK.filter(m=>hasImg(m,k))).slice(0,50);const cards=shuf(ms.concat(ms));
+    MG={k,cards,up:[],ok:0,t0:Date.now(),lock:false};
+    $('#mgGrid').innerHTML=cards.map((m,i)=>`<button class="mc" data-i="${i}" aria-label="Carta"><img src="${cleanImg(m.id,k)}" alt=""></button>`).join('');
+    updMemo();go('memo');MG.tm=setInterval(updMemo,500);
+  });
+}
+function updMemo(){if(!MG)return;const s=Math.floor((Date.now()-MG.t0)/1000);$('#mgTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#mgPairs').textContent=MG.ok+' / 50 pares'}
+$('#mgGrid').onclick=e=>{const c=e.target.closest('.mc');if(!c||!MG||MG.lock)return;const i=+c.dataset.i;if(c.classList.contains('ok')||c.classList.contains('up'))return;
+  c.classList.add('up');MG.up.push(i);if(MG.up.length<2)return;
+  const[a,b]=MG.up;MG.up=[];const ea=$('#mgGrid').children[a],eb=$('#mgGrid').children[b];
+  if(MG.cards[a]===MG.cards[b]){ea.className='mc ok';eb.className='mc ok';MG.ok++;updMemo();if(MG.ok===50)endMemo()}
+  else{MG.lock=true;setTimeout(()=>{ea.classList.remove('up');eb.classList.remove('up');MG.lock=false},750)}};
+function endMemo(){
+  clearInterval(MG.tm);const s=(Date.now()-MG.t0)/1000;MG=null;S.st.memo=(S.st.memo||0)+1;save();
+  const picks=s<240?6:s<360?5:s<540?4:s<780?3:2;
+  modal(`<h2>Muito bem!</h2><p>Acabaste em <b>${Math.floor(s/60)} min ${Math.round(s%60)} s</b>.</p><p>Escolhe <b>${picks}</b> caixas com prémios a dobrar.</p><button class="btn" data-m="ok">Abrir caixas</button>`,()=>{closeModal();startBonus(picks,2,'Prémio da memória')});$('#modal').dataset.lock=1;
+}
+$('#mgQuit').onclick=()=>{modal(`<h2>Sair?</h2><p>Se saíres perdes os 100 baús gastos.</p><button class="btn" data-m="x">Continuar a jogar</button><button class="btn alt" data-m="out">Sair</button>`,m=>{closeModal();if(m==='out'){clearInterval(MG&&MG.tm);MG=null;go('hub')}})};
+window.__inGame2=()=>cur==='memo';
+
 // ================= RANKINGS (Supabase) =================
 const SB='https://kdyyulklbzzkkervguju.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkeXl1bGtsYnp6a2tlcnZndWp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MDQ3NDAsImV4cCI6MjEwOTM4MDc0MH0.w3uIli0x1DfnrgVABVivlSRPOJBmjvi61y571JQPoAQ';
 const SBH={apikey:SBK,Authorization:'Bearer '+SBK};
 async function sbRpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
 function submitScore(){
   if(!S.nick)return Promise.resolve('nonick');const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};
-  return sbRpc('geo_submit',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_xp:S.xp,p_lvl:lvlInfo(S.xp).L,p_week:w,p_week_xp:Math.min(S.wk.xp,S.xp)}).catch(()=>'offline');
+  const st={g:S.st.games||0,a:S.st.ans||0,c:S.st.correct||0,ach:ACHT.concat(ACHG).reduce((s,a)=>s+achLv(a).k,0),sets:Object.keys(S.sets||{}).length,pz:S.st.puzzles||0};
+  return sbRpc('geo_submit2',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_xp:S.xp,p_lvl:lvlInfo(S.xp).L,p_week:w,p_week_xp:Math.min(S.wk.xp,S.xp),p_avatar:S.avatar||null,p_place:S.place||null,p_since:S.since||today(),p_stats:st}).catch(()=>'offline');
 }
-let rkMode='all';
+let rkMode='xp';
+const avTag=(av,cls)=>{if(!av)return `<span class="${cls} ph"></span>`;const[k,id]=av.split(':');const u=cleanImg(id,k);return u?`<img class="${cls}" src="${u}" alt="">`:`<span class="${cls} ph"></span>`};
 async function loadRank(){
   const L=$('#rkList');L.innerHTML='<p class="muted pad">A carregar…</p>';renderRkMe(null);
-  const w=isoWeek();
-  const q=rkMode==='all'?'geo_scores?select=nick,xp,lvl&order=xp.desc&limit=50':`geo_scores?select=nick,week_xp,lvl&week=eq.${w}&week_xp=gt.0&order=week_xp.desc&limit=50`;
+  const w=isoWeek(),wk=rkMode==='week';
+  const q=wk?`geo_scores?select=nick,week_xp,lvl,avatar&week=eq.${w}&week_xp=gt.0&order=week_xp.desc&limit=100`:'geo_scores?select=nick,xp,lvl,avatar&order=xp.desc&limit=100';
   try{
     const r=await fetch(SB+'/rest/v1/'+q,{headers:SBH});if(!r.ok)throw 0;const rows=await r.json();
-    L.innerHTML=rows.length?rows.map((x,i)=>`<div class="rr tile${S.nick&&x.nick.toLowerCase()===S.nick.toLowerCase()?' me':''}"><span class="p${i<3?' g'+(i+1):''}">${i+1}</span><div><b>${esc(x.nick)}</b><small>Nível ${x.lvl}</small></div><span class="x">${fmt(rkMode==='all'?x.xp:x.week_xp)} XP</span></div>`).join(''):'<p class="muted pad">Ainda ninguém. Sê o primeiro!</p>';
-    let pos=null;if(S.nick){const mine=rkMode==='all'?S.xp:(S.wk.w===w?S.wk.xp:0);const c=await fetch(SB+'/rest/v1/'+(rkMode==='all'?`geo_scores?select=nick&xp=gt.${mine}`:`geo_scores?select=nick&week=eq.${w}&week_xp=gt.${mine}`),{headers:{...SBH,Prefer:'count=exact',Range:'0-0'}});const cr=c.headers.get('content-range');if(cr)pos=+cr.split('/')[1]+1}
+    L.innerHTML=rows.length?rows.map((x,i)=>`<button class="rr tile${S.nick&&x.nick.toLowerCase()===S.nick.toLowerCase()?' me':''}" data-nick="${esc(x.nick)}"><span class="p${i<3?' g'+(i+1):''}">${i+1}</span>${avTag(x.avatar,'av')}<div><b>${esc(x.nick)}</b><small>${rkMode==='lvl'?fmt(x.xp)+' XP':'Nível '+x.lvl}</small></div>${rkMode==='lvl'?`<span class="lv">${x.lvl}</span>`:`<span class="x">${fmt(wk?x.week_xp:x.xp)} XP</span>`}</button>`).join(''):'<p class="muted pad">Ainda ninguém. Sê o primeiro!</p>';
+    let pos=null;if(S.nick){const mine=wk?(S.wk.w===w?S.wk.xp:0):S.xp;const c=await fetch(SB+'/rest/v1/'+(wk?`geo_scores?select=nick&week=eq.${w}&week_xp=gt.${mine}`:`geo_scores?select=nick&xp=gt.${mine}`),{headers:{...SBH,Prefer:'count=exact',Range:'0-0'}});const cr=c.headers.get('content-range');if(cr)pos=+cr.split('/')[1]+1}
     renderRkMe(pos);
   }catch(e){L.innerHTML='<p class="muted pad">Sem ligação à internet. Os rankings precisam de rede; o jogo funciona sem ela.</p>'}
 }
 function renderRkMe(pos){
-  const w=isoWeek();
-  $('#rkMe').innerHTML=S.nick?`<div class="rr tile me"><span class="p">${pos||'–'}</span><div><b>${esc(S.nick)}</b><small>A tua posição</small></div><span class="x">${fmt(rkMode==='all'?S.xp:(S.wk.w===w?S.wk.xp:0))} XP</span></div>`:`<button class="btn" id="rkNick">Escolher nome e entrar no ranking</button>`;
-  const b=$('#rkNick');if(b)b.onclick=()=>askNick(()=>{submitScore().then(loadRank)});
+  const w=isoWeek(),wk=rkMode==='week';
+  $('#rkMe').innerHTML=S.nick?`<button class="rr tile me" data-act="prof"><span class="p">${pos||'–'}</span>${avTag(S.avatar,'av')}<div><b>${esc(S.nick)}</b><small>A tua posição</small></div>${rkMode==='lvl'?`<span class="lv">${lvlInfo(S.xp).L}</span>`:`<span class="x">${fmt(wk?(S.wk.w===w?S.wk.xp:0):S.xp)} XP</span>`}</button>`:`<button class="btn" id="rkNick">Criar perfil e entrar no ranking</button>`;
+  const b=$('#rkNick');if(b)b.onclick=()=>editProfile(()=>{loadRank()});
 }
-$('#rkAll').onclick=()=>{rkMode='all';$('#rkAll').classList.add('on');$('#rkWeek').classList.remove('on');loadRank()};
-$('#rkWeek').onclick=()=>{rkMode='week';$('#rkWeek').classList.add('on');$('#rkAll').classList.remove('on');loadRank()};
+$('#rkTabs').onclick=e=>{const b=e.target.closest('[data-rk]');if(!b)return;rkMode=b.dataset.rk;$$('#rkTabs .etab').forEach(x=>x.classList.toggle('on',x===b));loadRank()};
+$('#rkList').onclick=async e=>{const b=e.target.closest('[data-nick]');if(!b)return;
+  try{const r=await fetch(SB+'/rest/v1/geo_scores?select=nick,xp,lvl,avatar,place,since,stats&nick=eq.'+encodeURIComponent(b.dataset.nick),{headers:SBH});const x=(await r.json())[0];if(!x)return;
+    modal(`<div style="text-align:left">${profHtml({nick:x.nick,xp:x.xp,lvl:x.lvl,avatar:x.avatar,place:x.place,since:x.since,st:x.stats||{}})}</div><button class="btn" data-m="ok">Fechar</button>`,()=>closeModal())}
+  catch(err){toast('Sem ligação.')}};
 $('#rkBack').onclick=()=>go(prevScr==='rank'?'hub':prevScr);
+// ---------- perfil ----------
+function profHtml(p){
+  const pl=p.place&&byId[p.place];const st=p.st||{};const acc=st.a?Math.round(st.c/st.a*100)+'%':'—';
+  const sinceTxt=p.since?new Date(p.since+'T12:00').toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'}):'—';
+  return `<div class="pfh tile">${avTag(p.avatar,'')}<div><b>${esc(p.nick||'Jogador')}</b><small>${pl?esc(pl.n)+' · '+esc(pl.d):'Sem localidade'}</small><small>Joga desde ${sinceTxt}</small></div></div>
+   <div class="pst"><div class="tile"><b>${p.lvl}</b><span>nível</span></div><div class="tile"><b>${fmt(p.xp)}</b><span>XP</span></div><div class="tile"><b>${fmt(st.g||0)}</b><span>jogos</span></div>
+   <div class="tile"><b>${acc}</b><span>respostas certas</span></div><div class="tile"><b>${fmt(st.ach||0)}</b><span>níveis de conquistas</span></div><div class="tile"><b>${fmt(st.sets||0)}</b><span>conjuntos abertos</span></div></div>`;
+}
+function renderProf(){
+  const me={nick:S.nick,xp:S.xp,lvl:lvlInfo(S.xp).L,avatar:S.avatar,place:S.place,since:S.since,st:{g:S.st.games,a:S.st.ans,c:S.st.correct,ach:ACHT.concat(ACHG).reduce((s,a)=>s+achLv(a).k,0),sets:Object.keys(S.sets).length}};
+  const au=AUTH.get();
+  $('#pfBody').innerHTML=profHtml(me)+`<button class="btn" id="pfEdit" style="flex:none">Editar perfil</button>
+   <div class="acct tile"><b style="font-family:var(--fh);font-size:17px">Conta</b>${au?`<span>Entraste como <b>${esc(au.email)}</b>. O progresso fica guardado na conta e podes continuar noutro telemóvel.</span><span class="muted" id="pfSync"></span><div class="row"><button class="btn alt" id="pfSyncB">Guardar agora</button><button class="btn alt" id="pfOut">Sair</button></div>`:`<span class="muted">Opcional: cria uma conta com email e palavra-passe para continuares o jogo noutro telemóvel.</span><div class="row"><button class="btn" id="pfReg">Criar conta</button><button class="btn alt" id="pfIn">Entrar</button></div>`}</div>`;
+  $('#pfEdit').onclick=()=>editProfile(renderProf);
+  if(au){$('#pfOut').onclick=()=>{AUTH.set(null);toast('Saíste da conta. O progresso continua neste telemóvel.');renderProf()};$('#pfSyncB').onclick=()=>cloudSave(true).then(()=>renderProf())}
+  else{$('#pfReg').onclick=()=>authForm('up');$('#pfIn').onclick=()=>authForm('in')}
+}
+function editProfile(done){
+  const opts=ALLN.map(n=>`<option value="${esc(n)}">`).join('');const pl=S.place&&byId[S.place];const k=(S.avatar||'f:').split(':')[0]||'f';
+  modal(`<h2>Perfil</h2><input id="peNick" maxlength="16" placeholder="Nome (2 a 16 letras)" value="${esc(S.nick||'')}" autocomplete="off"><input id="pePlace" list="peList" placeholder="O teu concelho" value="${pl?esc(pl.n):''}" autocomplete="off"><datalist id="peList">${opts}</datalist>
+    <p class="muted" style="font-size:13px">Imagem: a bandeira ou o brasão do teu concelho</p><div class="seg" style="justify-content:center" id="peK"><button data-k="f" class="${k==='f'?'on':''}">Bandeira</button><button data-k="c" class="${k==='c'?'on':''}">Brasão</button></div><div id="pePrev" style="height:70px;display:grid;place-items:center"></div>
+    <p id="peErr" style="color:var(--bad);min-height:1.2em"></p><button class="btn" data-m="ok">Guardar</button><button class="btn alt" data-m="x">Cancelar</button>`,async m=>{
+    if(m==='x'){closeModal();return}
+    const nk=$('#peNick').value.trim().replace(/\s+/g,' ');if(nk.length<2||nk.length>16){$('#peErr').textContent='O nome tem de ter entre 2 e 16 letras.';return}
+    const pm=byName[$('#pePlace').value.trim()];const kk=$('#peK .on').dataset.k;
+    const old={nick:S.nick,place:S.place,avatar:S.avatar};S.nick=nk;S.place=pm?pm.id:null;S.avatar=pm&&hasImg(pm,kk)?kk+':'+pm.id:(pm&&hasImg(pm,'f')?'f:'+pm.id:null);
+    $('#peErr').textContent='A guardar…';const r=await submitScore();
+    if(r==='nick_taken'){Object.assign(S,old);$('#peErr').textContent='Esse nome já existe. Escolhe outro.';return}
+    if(r!=='ok'){Object.assign(S,old);$('#peErr').textContent=r==='offline'?'Sem ligação. Tenta mais tarde.':'Não foi possível guardar ('+r+').';return}
+    save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
+  });
+  const prev=()=>{const pm=byName[$('#pePlace').value.trim()];const kk=$('#peK .on').dataset.k;$('#pePrev').innerHTML=pm?`<img src="${cleanImg(pm.id,kk)||cleanImg(pm.id,'f')||''}" style="max-height:66px" alt="">`:''};
+  $('#pePlace').oninput=prev;$('#peK').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;$$('#peK button').forEach(x=>x.classList.toggle('on',x===b));prev()};prev();
+}
+// ---------- conta (opcional) com email e palavra-passe ----------
+const AUTH={get(){return store.get('gp_auth',null)},set(v){if(v)store.set('gp_auth',v);else try{localStorage.removeItem('gp_auth')}catch(e){}}};
+async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('erro '+r.status));return j}
+const keepAuth=j=>{AUTH.set({at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:j.user&&j.user.email,uid:j.user&&j.user.id})};
+async function token(){let a=AUTH.get();if(!a)return null;if(Date.now()>a.exp){try{keepAuth(await authReq('token?grant_type=refresh_token',{refresh_token:a.rt}));a=AUTH.get()}catch(e){return null}}return a}
+let cloudT=null;
+async function cloudSave(now){
+  if(!now){clearTimeout(cloudT);cloudT=setTimeout(()=>cloudSave(true),4000);return}
+  const a=await token();if(!a)return;
+  try{const r=await fetch(SB+'/rest/v1/geo_saves',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+a.at,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:a.uid,save:S,xp:S.xp,updated_at:new Date().toISOString()})});
+    const el=$('#pfSync');if(el)el.textContent=r.ok?'Guardado na conta.':'Não foi possível guardar.'}catch(e){}
+}
+async function afterLogin(){
+  const a=await token();if(!a)return;
+  let cloud=null;try{const r=await fetch(SB+'/rest/v1/geo_saves?select=save,xp,updated_at&user_id=eq.'+a.uid,{headers:{apikey:SBK,Authorization:'Bearer '+a.at}});cloud=(await r.json())[0]}catch(e){}
+  if(!cloud||!cloud.save){await cloudSave(true);toast('Conta criada. O progresso fica guardado nela.');renderProf();return}
+  const cl=lvlInfo(cloud.save.xp||0).L,lo=lvlInfo(S.xp).L;
+  if(cloud.save.uid===S.uid&&cloud.xp<=S.xp){await cloudSave(true);renderProf();return}
+  modal(`<h2>Que progresso usar?</h2><p>Na conta tens o nível <b>${cl}</b> (${fmt(cloud.save.xp||0)} XP).<br>Neste telemóvel tens o nível <b>${lo}</b> (${fmt(S.xp)} XP).</p><button class="btn" data-m="cloud">Usar o da conta</button><button class="btn alt" data-m="local">Usar o deste telemóvel</button>`,async m=>{
+    closeModal();if(m==='cloud'){try{localStorage.setItem('gp_save_local_bak',JSON.stringify(S))}catch(e){}S=cloud.save;save();toast('Progresso da conta carregado.');location.reload()}else{await cloudSave(true);renderProf()}});
+  $('#modal').dataset.lock=1;
+}
+function authForm(mode){
+  modal(`<h2>${mode==='up'?'Criar conta':'Entrar'}</h2><input id="auE" type="email" placeholder="Email" autocomplete="email"><input id="auP" type="password" placeholder="Palavra-passe (mín. 6)" autocomplete="${mode==='up'?'new-password':'current-password'}"><p id="auErr" style="min-height:1.2em"></p><button class="btn" data-m="ok">${mode==='up'?'Criar conta':'Entrar'}</button><button class="btn alt" data-m="x">Cancelar</button>`,async m=>{
+    if(m==='x'){closeModal();return}const em=$('#auE').value.trim(),pw=$('#auP').value;
+    if(!/^\S+@\S+\.\S+$/.test(em)||pw.length<6){$('#auErr').textContent='Email válido e palavra-passe com pelo menos 6 caracteres.';return}
+    $('#auErr').textContent='A ligar…';
+    try{
+      if(mode==='up'){const j=await authReq('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em,password:pw});
+        if(!j.access_token){$('#auErr').textContent='Enviámos um email de confirmação. Confirma e depois carrega em Entrar.';return}keepAuth(j)}
+      else keepAuth(await authReq('token?grant_type=password',{email:em,password:pw}));
+      closeModal();await afterLogin();renderProf();
+    }catch(e){$('#auErr').textContent=/invalid/i.test(e.message)?'Email ou palavra-passe errados.':/confirm/i.test(e.message)?'Ainda não confirmaste o email.':/registered|exists/i.test(e.message)?'Esse email já tem conta. Carrega em Entrar.':'Erro: '+e.message}
+  });
+}
 function askNick(done){
   modal(`<h2>Nome no ranking</h2><p class="muted">Entre 2 e 16 letras. Todos o podem ver.</p><input id="nkIn" maxlength="16" autocomplete="off" value="${esc(S.nick||'')}"><p id="nkErr" style="color:var(--bad);min-height:1.2em"></p><button class="btn" data-m="ok">Guardar</button><button class="btn alt" data-m="x">Cancelar</button>`,async k=>{
     if(k==='x'){closeModal();return}
@@ -1422,8 +1574,10 @@ $('#bVerif').onclick=()=>{go('verif');renderVerif()};
 
 window.addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
 if(S.st.chE==null)S.st.chE=(S.st.chests||0)+(S.chests||0);if(S.st.ans==null)S.st.ans=S.st.correct||0;
-ensureSets();save();ensureQuests();checkAch();renderMenu();
+if(!S.since)S.since=today();ensureSets();fixSets();fixPuzzle();save();
+$$('[data-ico]').forEach(e=>{e.innerHTML=ICO[e.dataset.ico]});ensureQuests();checkAch();renderMenu();
 if(S.nick)submitScore();
+window.__cloud=()=>cloudSave();
 window.__T={showQ:()=>showQ(),T,TP,groups,S:()=>S,startGame,startTrain,startBonus,go,buildQs,answer:v=>answer(v),G:()=>G,lvlInfo};
 }
 
