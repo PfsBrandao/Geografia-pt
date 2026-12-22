@@ -217,15 +217,16 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .hint svg{width:18px;height:18px}
 .hint:disabled{opacity:.45}
 .timer{height:6px;background:var(--track);flex:none}.timer i{display:block;height:100%;background:var(--ok);transform-origin:left}
-.qtext{font:600 19px/1.2 var(--fh);text-align:center;text-wrap:balance;padding:10px 16px 6px;flex:none}
-.vis{flex:1;min-height:0;margin:0 14px;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden;position:relative}
+.qtext{font:600 19px/1.2 var(--fh);text-align:center;text-wrap:balance;padding:10px 16px 6px;flex:none;min-height:calc(2.4em + 16px);display:flex;align-items:center;justify-content:center}
+.vis{flex:1;min-height:0;margin:0 14px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;position:relative}
+.vis.map svg{border-radius:12px}
 .vis img{width:100%;height:100%;object-fit:contain;display:block}
 .vis svg{width:100%;height:100%;display:block}
-.vis.empty{display:none}.vis.map{padding:3px}
+.vis.empty{visibility:hidden}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:38px;height:38px;border-radius:10px;background:var(--tile);border:var(--tbd);font:800 20px var(--fb);color:var(--ink);backdrop-filter:blur(4px)}
-#qAns{flex:none;margin-top:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
-#qAns.grow{flex:1;min-height:0;display:flex;flex-direction:column}
+#qAns{flex:none;height:42%;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-start}
+#qAns.grow{flex:1;height:auto;min-height:0}#qAns.kbd{height:auto}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .grow .opts{flex:1;grid-auto-rows:minmax(0,1fr)}
 .opts.n8 .opt{min-height:44px;font-size:14px}
@@ -249,20 +250,20 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .sheetfb b{font:600 21px var(--fh)}.sheetfb small{font-size:14px;color:#33415c;font-weight:700}
 .sheetfb .btn{flex:none;color:#fff}.sheetfb.ok .btn{background:#1a9e5c}.sheetfb.bad .btn{background:#d6312f}
 .imgmiss{color:var(--mute);font-weight:700;font-size:13px;text-align:center;padding:8px}
-#quiz.novis .qtext{margin-top:auto;padding-bottom:16px}#quiz.novis #qAns{margin-top:0;margin-bottom:auto}
+#quiz.novis .qtext{flex:1;font-size:21px}#quiz.novis .vis{display:none}
 .trainTag{background:var(--hint);color:var(--hintink);font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px}
 @media (max-height:700px){.k{height:38px}.qtext{font-size:17px;padding-top:6px}}
 /* ajuste automático quando o conteúdo não cabe (letra grande do sistema, ecrãs baixos) */
 #quiz.t1 .qtext{font-size:16px;padding:6px 12px 4px}#quiz.t1 .opt{min-height:40px;font-size:14px;padding:4px 6px}#quiz.t1 .opts{gap:6px}#quiz.t1 #qAns{padding-top:6px}#quiz.t1 .k{height:36px}#quiz.t1 .typed{min-height:42px}#quiz.t1 .prev{margin:5px 0;min-height:36px}
 #quiz.t2 .qtop{padding:5px 10px}#quiz.t2 .ib,#quiz.t2 .clock,#quiz.t2 .hint{height:34px}#quiz.t2 .ib{width:34px}#quiz.t2 .qtext{font-size:14.5px;padding:4px 10px 2px}#quiz.t2 .opt{min-height:32px;font-size:12.5px;line-height:1.05;padding:3px 4px}#quiz.t2 .opts{gap:4px}#quiz.t2 .vis{margin:0 10px;padding:3px}#quiz.t2 #qAns{padding:5px 10px calc(8px + env(safe-area-inset-bottom))}#quiz.t2 .k{height:32px;font-size:14px}#quiz.t2 .kb{gap:4px}#quiz.t2 .typed{min-height:36px;padding:4px 10px;font-size:16px}#quiz.t2 .prev{margin:3px 0;min-height:32px}#quiz.t2 .sug{min-height:30px;font-size:13px}
-#quiz.t3{overflow-y:auto}#quiz.t3 .vis{flex:none;height:140px}#quiz.t3 #qAns.grow{flex:none}#quiz.t3 .grow .opts{grid-auto-rows:90px}
+#quiz.t1 #qAns,#quiz.t2 #qAns,#quiz.t3 #qAns{height:auto}#quiz.t3{overflow-y:auto}#quiz.t3 .vis{flex:none;height:140px}#quiz.t3 #qAns.grow{flex:none}#quiz.t3 .grow .opts{grid-auto-rows:90px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 <section class="scr" id="quiz">
  <div class="qtop"><button class="ib" id="qQuit" aria-label="Sair">✕</button><span class="clock" id="qClock">60</span><span class="prog" id="qProg"></span><button class="hint" id="qHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span id="qHintN"></span></button></div>
  <div class="timer"><i id="qTimer"></i></div>
  <p class="qtext" id="qText"></p>
- <div class="vis tile" id="qVis"></div>
+ <div class="vis" id="qVis"></div>
  <div id="qAns"></div>
  <div class="sheetfb" id="qFb"><b id="qFbT"></b><small id="qFbI"></small><button class="btn" id="qNext"><span>Continuar</span></button></div>
 </section>
@@ -1166,7 +1167,7 @@ function showQ(){
   const vis=$('#qVis');const h=drawVis(q.v,L);vis.innerHTML=h;vis.classList.toggle('empty',!h);vis.classList.toggle('map',!!q.v&&q.v.t!=='img'&&q.v.t!=='photo');
   if(q.v&&!['img','shape','photo'].includes(q.v.t))setupZoom(vis);
   $('#qFb').className='sheetfb';
-  const A=$('#qAns');A.classList.toggle('grow',!!q.oi);$('#quiz').classList.toggle('novis',!h&&!q.oi);
+  const A=$('#qAns');A.classList.toggle('grow',!!q.oi);A.classList.toggle('kbd',!!q.typ);$('#quiz').classList.toggle('novis',!h&&!q.oi);
   G.typed='';
   if(q.typ)renderKb(q);
   else A.innerHTML=`<div class="opts${q.o.length>6?' n8':''}">${q.o.map(o=>q.oi?`<button class="opt tile img" data-v="${esc(o)}" aria-label="Opção">${cleanTag(o,q.oi)}</button>`:`<button class="opt tile" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
@@ -1177,7 +1178,7 @@ function showQ(){
 function fitQuiz(){
   const qz=$('#quiz');if(!qz.classList.contains('on'))return;qz.classList.remove('t1','t2','t3');qz.scrollTop=0;
   const vis=$('#qVis'),A=$('#qAns');
-  const over=()=>{const zb=qz.getBoundingClientRect().bottom,ab=A.getBoundingClientRect().bottom;const vh=vis.classList.contains('empty')?999:vis.getBoundingClientRect().height;const ov=[...A.querySelectorAll('.opt')].some(o=>o.getBoundingClientRect().bottom>zb+1);return ab>zb+1||ov||vh<90};
+  const over=()=>{const zb=qz.getBoundingClientRect().bottom,ab=A.getBoundingClientRect().bottom;const vh=vis.classList.contains('empty')?999:vis.getBoundingClientRect().height;const ov=[...A.querySelectorAll('.opt,.k')].some(o=>o.getBoundingClientRect().bottom>zb+1);return ab>zb+1||ov||vh<90};
   for(const c of ['t1','t2','t3']){if(!over())return;qz.classList.add(c)}
 }
 const setVH=()=>{const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--vvh',h+'px')};setVH();
