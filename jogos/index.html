@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quizzes</title>
+<meta name="theme-color" content="#faf5eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf5eb;--ink:#2b2622;--mute:#6f655b;--line:#e4dccd;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1815;--ink:#f3ece2;--mute:#b3a796;--line:#3a332c;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:700 15px/1.35 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:12px;padding:4px 2px 16px}
+header img{width:52px;height:52px;border-radius:12px}
+h1{font:600 30px/1 Fredoka,Nunito,sans-serif;letter-spacing:.2px}
+header p{color:var(--mute);font-size:13.5px;margin-top:4px}
+main{flex:1;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:12px;min-height:420px}
+a.q{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;color:#fff;text-decoration:none;overflow:hidden;background:var(--c);box-shadow:0 2px 0 rgba(0,0,0,.18),inset 0 0 0 3px rgba(255,255,255,.14)}
+a.q::before{content:"";position:absolute;inset:0;background:var(--pat);background-size:var(--ps,120px);opacity:.16;pointer-events:none}
+a.q:active{transform:translateY(1px)}
+a.q:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+a.q img{position:relative;width:64px;height:64px;border-radius:14px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+a.q div{position:relative;flex:1;min-width:0}
+a.q b{display:block;font:600 23px/1.1 Fredoka,Nunito,sans-serif}
+a.q small{display:block;font-size:12.5px;opacity:.9;margin-top:3px}
+a.q .lv{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.22);font-size:12.5px;font-weight:800}
+a.q .bar{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden;max-width:220px}
+a.q .bar i{display:block;height:100%;background:#fff}
+a.q .go{position:relative;font:600 30px Fredoka,sans-serif;opacity:.85}
+#inst{display:none;margin-top:14px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);align-items:center;gap:10px}
+#inst span{flex:1;font-size:13.5px}
+#inst button{border:0;border-radius:10px;padding:9px 14px;background:var(--ink);color:var(--bg);font:800 14px Nunito,sans-serif;cursor:pointer}
+footer{color:var(--mute);font-size:12px;text-align:center;padding-top:12px}
+</style>
+</head>
+<body>
+<header><img src="icons/icon-192.png" alt=""><div><h1>Quizzes</h1><p>Escolhe um quiz. O progresso de cada um fica guardado.</p></div></header>
+<main id="list"></main>
+<div id="inst"><span>Instala esta página para teres os quatro quizzes num só ícone.</span><button id="instB">Instalar</button></div>
+<footer>Sem anúncios</footer>
+<script>
+const svg=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const Q=[
+ {n:'Geografia de Portugal',s:'Concelhos, distritos, bandeiras, brasões, rios, serras e monumentos',u:'../',ic:'../icons/icon-192.png',k:'gp_save',c:'#1546a0',
+  p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><g fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="5" width="50" height="50"/><circle cx="30" cy="30" r="13"/><path d="M30 5v12M30 43v12M5 30h12M43 30h12"/></g></svg>'),ps:'60px'},
+ {n:'Geografia do Mundo',s:'Países, capitais, bandeiras, mapas, cidades, rios e montanhas',u:'../mundo/',ic:'../mundo/icons/icon-192.png',k:'gw_save',c:'#1f6b40',
+  p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><g fill="none" stroke="#fff" stroke-width="1.6"><path d="M0 35h70M35 0v70M0 17h70M0 53h70" stroke-dasharray="3 4"/><circle cx="35" cy="35" r="22"/></g></svg>'),ps:'70px'},
+ {n:'Artes',s:'Pintura, escultura, arquitetura, música e mitologia',u:'../artes/',ic:'../artes/icons/icon-192.png',k:'ga_save',c:'#8c2f39',
+  p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="48" height="48"/><rect x="16" y="16" width="32" height="32"/><path d="M8 8l8 8M56 8l-8 8M8 56l8-8M56 56l-8-8"/></g></svg>'),ps:'64px'},
+ {n:'Ciências',s:'Animais, plantas, corpo humano, elementos, minerais e cientistas',u:'../ciencias/',ic:'../ciencias/icons/icon-192.png',k:'gc_save',c:'#b4531f',
+  p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><g fill="none" stroke="#fff" stroke-width="1.8"><ellipse cx="40" cy="40" rx="24" ry="9"/><ellipse cx="40" cy="40" rx="24" ry="9" transform="rotate(60 40 40)"/><ellipse cx="40" cy="40" rx="24" ry="9" transform="rotate(120 40 40)"/></g></svg>'),ps:'80px'}
+];
+const LN=L=>Math.round(37000*Math.pow(1.035,L-1));
+function lvl(xp){let L=1,x=xp;while(x>=LN(L)&&L<10000){x-=LN(L);L++}return{L,p:x/LN(L)}}
+const fmt=n=>n.toLocaleString('pt-PT');
+document.getElementById('list').innerHTML=Q.map(q=>{let st=null;try{st=JSON.parse(localStorage.getItem(q.k)||'null')}catch(e){}
+  const xp=st&&st.xp||0;const v=lvl(xp);
+  const prog=xp?`<span class="lv">Nível ${v.L} · ${fmt(xp)} XP</span><span class="bar"><i style="width:${Math.round(v.p*100)}%"></i></span>`:`<span class="lv">Ainda não jogaste</span>`;
+  return `<a class="q" href="${q.u}" style="--c:${q.c};--pat:${q.p};--ps:${q.ps}"><img src="${q.ic}" alt=""><div><b>${q.n}</b><small>${q.s}</small>${prog}</div><span class="go" aria-hidden="true">›</span></a>`}).join('');
+let dp=null;const ib=document.getElementById('inst');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.style.display='flex'});
+document.getElementById('instB').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;ib.style.display='none'};
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone){ib.style.display='flex';ib.querySelector('span').textContent='No iPhone: toca em Partilhar e depois em "Adicionar ao ecrã principal".';document.getElementById('instB').style.display='none'}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+</script>
+</body>
+</html>
