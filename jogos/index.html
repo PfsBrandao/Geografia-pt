@@ -21,7 +21,7 @@ header{display:flex;align-items:center;gap:12px;padding:4px 2px 16px}
 header img{width:52px;height:52px;border-radius:12px}
 h1{font:600 30px/1 Fredoka,Nunito,sans-serif;letter-spacing:.2px}
 header p{color:var(--mute);font-size:13.5px;margin-top:4px}
-main{flex:1;display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:12px;min-height:620px}
+
 a.q{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;color:#fff;text-decoration:none;overflow:hidden;background:var(--c);box-shadow:0 2px 0 rgba(0,0,0,.18),inset 0 0 0 3px rgba(255,255,255,.14)}
 a.q::before{content:"";position:absolute;inset:0;background:var(--pat);background-size:var(--ps,120px);opacity:.16;pointer-events:none}
 a.q:active{transform:translateY(1px)}
@@ -37,12 +37,21 @@ a.q .go{position:relative;font:600 30px Fredoka,sans-serif;opacity:.85}
 #inst{display:none;margin-top:14px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);align-items:center;gap:10px}
 #inst span{flex:1;font-size:13.5px}
 #inst button{border:0;border-radius:10px;padding:9px 14px;background:var(--ink);color:var(--bg);font:800 14px Nunito,sans-serif;cursor:pointer}
+/* carrossel */
+main{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;flex:1;min-height:0;padding:0 16px 6px;margin:0 -16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+main::-webkit-scrollbar{display:none}
+a.q{flex:0 0 82%;scroll-snap-align:center;flex-direction:column;justify-content:center;text-align:center;gap:18px;padding:28px 18px;max-height:640px;align-self:center;height:100%}
+a.q img{width:120px;height:120px;border-radius:26px}
+a.q div{flex:none}a.q b{font-size:30px}a.q small{font-size:14px;margin-top:8px}a.q .bar{margin:8px auto 0}a.q .go{display:none}
+#dots{display:flex;justify-content:center;gap:4px;padding:10px 0 0}#dots button{width:28px;height:28px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}#dots button i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:transform .2s,background .2s}#dots button.on i{background:var(--ink);transform:scale(1.25)}
+#dots button:focus-visible{outline:2px solid var(--ink);border-radius:50%}
 footer{color:var(--mute);font-size:12px;text-align:center;padding-top:12px}
 </style>
 </head>
 <body>
 <header><img src="icons/icon-192.png" alt=""><div><h1>Quizzes</h1><p>Escolhe um quiz. O progresso de cada um fica guardado.</p></div></header>
-<main id="list"></main>
+<main id="list" aria-label="Quizzes"></main>
+<div id="dots" role="tablist" aria-label="Escolher quiz"></div>
 <div id="inst"><span>Instala esta página para teres os quatro quizzes num só ícone.</span><button id="instB">Instalar</button></div>
 <footer>Sem anúncios</footer>
 <script>
@@ -68,6 +77,15 @@ document.getElementById('list').innerHTML=Q.map(q=>{let st=null;try{st=JSON.pars
   const xp=st&&st.xp||0;const v=lvl(xp);
   const prog=xp?`<span class="lv">Nível ${v.L} · ${fmt(xp)} XP</span><span class="bar"><i style="width:${Math.round(v.p*100)}%"></i></span>`:`<span class="lv">Ainda não jogaste</span>`;
   return `<a class="q" href="${q.u}" style="--c:${q.c};--pat:${q.p};--ps:${q.ps}"><img src="${q.ic}" alt=""><div><b>${q.n}</b><small>${q.s}</small>${prog}</div><span class="go" aria-hidden="true">›</span></a>`}).join('');
+const L=document.getElementById('list'),DT=document.getElementById('dots');const cards=[...L.children];
+DT.innerHTML=Q.map((q,i)=>`<button role="tab" aria-label="${q.n}"><i></i></button>`).join('');
+const go=(i,sm)=>cards[i]&&L.scrollTo({left:cards[i].offsetLeft-(L.clientWidth-cards[i].offsetWidth)/2,behavior:sm?'smooth':'auto'});
+function mark(){const c=L.scrollLeft+L.clientWidth/2;let b=0,bd=1e9;cards.forEach((e,i)=>{const d=Math.abs(e.offsetLeft+e.offsetWidth/2-c);if(d<bd){bd=d;b=i}});[...DT.children].forEach((d,i)=>{d.classList.toggle('on',i===b);d.setAttribute('aria-selected',i===b)})}
+L.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
+DT.onclick=e=>{const b=e.target.closest('button');if(b)go([...DT.children].indexOf(b),true)};
+cards.forEach((c,i)=>c.addEventListener('click',()=>{try{localStorage.setItem('gq_last',i)}catch(e){}}));
+let last=0;try{last=+localStorage.getItem('gq_last')||0}catch(e){}
+requestAnimationFrame(()=>{go(last,false);mark()});window.addEventListener('resize',()=>go(last,false));
 let dp=null;const ib=document.getElementById('inst');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.style.display='flex'});
 document.getElementById('instB').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;ib.style.display='none'};
