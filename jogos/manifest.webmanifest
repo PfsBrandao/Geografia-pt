@@ -1,7 +1,7 @@
 {
   "name": "Quizzes",
   "short_name": "Quizzes",
-  "description": "Os quizzes de Geografia de Portugal, Geografia do Mundo, Artes, Ciências e Música num só sítio",
+  "description": "Os quizzes de Geografia de Portugal, Geografia do Mundo, Artes, Ciências, Música e Cinema num só sítio",
   "start_url": "./",
   "scope": "../",
   "display": "standalone",
