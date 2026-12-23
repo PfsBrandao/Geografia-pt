@@ -21,7 +21,7 @@ header{display:flex;align-items:center;gap:12px;padding:4px 2px 16px}
 header img{width:52px;height:52px;border-radius:12px}
 h1{font:600 30px/1 Fredoka,Nunito,sans-serif;letter-spacing:.2px}
 header p{color:var(--mute);font-size:13.5px;margin-top:4px}
-main{flex:1;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:12px;min-height:420px}
+main{flex:1;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:12px;min-height:520px}
 a.q{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;color:#fff;text-decoration:none;overflow:hidden;background:var(--c);box-shadow:0 2px 0 rgba(0,0,0,.18),inset 0 0 0 3px rgba(255,255,255,.14)}
 a.q::before{content:"";position:absolute;inset:0;background:var(--pat);background-size:var(--ps,120px);opacity:.16;pointer-events:none}
 a.q:active{transform:translateY(1px)}
@@ -54,6 +54,8 @@ const Q=[
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><g fill="none" stroke="#fff" stroke-width="1.6"><path d="M0 35h70M35 0v70M0 17h70M0 53h70" stroke-dasharray="3 4"/><circle cx="35" cy="35" r="22"/></g></svg>'),ps:'70px'},
  {n:'Artes',s:'Pintura, escultura, arquitetura, música e mitologia',u:'../artes/',ic:'../artes/icons/icon-192.png',k:'ga_save',c:'#8c2f39',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="48" height="48"/><rect x="16" y="16" width="32" height="32"/><path d="M8 8l8 8M56 8l-8 8M8 56l8-8M56 56l-8-8"/></g></svg>'),ps:'64px'},
+ {n:'Música',s:'Ouve 30 segundos: rock, pop, fado, hip-hop, Eurovisão, bandas sonoras e mais',u:'../musica/',ic:'../musica/icons/icon-192.png',k:'gm_save',c:'#2b2f36',
+  p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><g fill="#fff"><rect x="6" y="30" width="5" height="22"/><rect x="16" y="18" width="5" height="34"/><rect x="26" y="36" width="5" height="16"/><rect x="36" y="10" width="5" height="42"/><rect x="46" y="26" width="5" height="26"/></g></svg>'),ps:'60px'},
  {n:'Ciências',s:'Animais, plantas, corpo humano, elementos, minerais e cientistas',u:'../ciencias/',ic:'../ciencias/icons/icon-192.png',k:'gc_save',c:'#b4531f',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><g fill="none" stroke="#fff" stroke-width="1.8"><ellipse cx="40" cy="40" rx="24" ry="9"/><ellipse cx="40" cy="40" rx="24" ry="9" transform="rotate(60 40 40)"/><ellipse cx="40" cy="40" rx="24" ry="9" transform="rotate(120 40 40)"/></g></svg>'),ps:'80px'}
 ];
