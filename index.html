@@ -199,11 +199,17 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 .tog{width:34px;height:34px;border-radius:10px;border:var(--tbd);background:var(--tile);font-weight:800;color:var(--onpri)}.tog.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .it .pill{display:inline-block;color:var(--hintink);font-size:11px;vertical-align:2px;margin-left:4px}
 </style>
+<style>
+.thdr{display:grid;grid-template-columns:1fr repeat(4,42px);gap:6px;align-items:center;padding:2px 8px 2px 10px;font-size:13px;color:var(--mute);flex:none}.thdr b{text-align:center;font-family:var(--fh);font-size:16px;color:var(--acc)}
+.trow button.nm{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}.trow .dd{font-size:11px;color:var(--ticon)}
+.trow.lkd .nm{opacity:.6}
+.tpg{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 4px;flex:none}.tpg button{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font:700 26px var(--fh);cursor:pointer}.tpg button:disabled{opacity:.25}.tpg span{font:700 20px var(--fh)}
+</style>
 <section class="scr" id="topics">
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg>
   <div class="bar"><button class="ib" id="tBack" aria-label="Voltar">‹</button><h2 id="tHead">Conjuntos de perguntas</h2></div></header>
  <div class="gtitle" id="tGt" style="display:none"></div>
- <div class="colh"><span>Conjunto</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+ <div class="colh"><span>Dificuldade</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
  <div class="tlist scroll" id="tList"></div>
  <div class="pager" id="tPager" style="display:none"><button id="tPrev" aria-label="Anterior">‹</button><div class="dots" id="tDots"></div><button id="tNext" aria-label="Seguinte">›</button></div>
 </section>
@@ -1160,7 +1166,7 @@ document.addEventListener('click',e=>{
   else if(act==='memo'){startMemo()}
   else if(act==='prof'){renderProf();go('prof')}
   else if(act==='puz'){renderPuz();go('puz')}
-  else if(act==='topics'){go('topics');renderTopics()}
+  else if(act==='topics'){tView=null;tPage=0;go('topics');renderTopics()}
   else if(act==='enc'){renderList();go('enc')}
   else if(act==='quests'){renderQuests();go('quests')}
   else if(act==='ach'){renderAch();go('ach')}
@@ -1188,22 +1194,40 @@ const cellHtml=(key,L)=>{const st=S.sets[key];
   if(L>st.lv)return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`;
   return `<button class="cell ${st.sel===L?'next':'open'}" data-c="${key}|${L}" aria-label="Nível ${L}${st.sel===L?' escolhido':''}">${st.sel===L?'':L}</button>`};
 function itemName(x){if(x.isl)return x.isl.n;if(x.mun)return x.mun.n;return typeof x==='string'?x:x.n}
-function lockedHtml(){
-  const rows=T.map(t=>{const n=groups(t).length,o=groups(t).filter((_,g)=>S.sets[sk(t.id,g)]).length;const nm=typeof t.t==='function'?t.t():t.t;return n>o?`<div class="trow tile off lk"><div class="nm">${icon(t.id)}<div><b>${esc(nm)}</b><small>${o?`${n-o} de ${n} conjuntos por abrir`:`Por abrir · ${n} ${n>1?'conjuntos':'conjunto'}`}</small></div></div></div>`:''}).join('');
-  return rows?'<h3 class="lkh">Por abrir</h3>'+rows:'';
+// Conjuntos: todos os temas, com os níveis abertos; os temas com vários conjuntos abrem uma página própria (▼)
+let tView=null,tPage=0,tPrev=0;const TPP=7;
+const tName=t=>typeof t.t==='function'?t.t():t.t;
+const lvName=L=>(typeof LVN==='function'?LVN():LVN)[L-1];
+const lockCells=()=>[1,2,3,4].map(()=>`<span class="cell lock" aria-label="Bloqueado">🔒</span>`).join('');
+function rowHtml(label,sub,ic,key,drop){
+  const st=key&&S.sets[key];
+  return `<div class="trow tile${st&&!st.sel?' off':''}${!st?' lkd':''}"><${drop?`button class="nm" data-drop="${drop}"`:'div class="nm"'}>${ic}<div><b>${esc(label)}${drop?' <span class="dd">▼</span>':''}</b><small>${esc(sub)}</small></div></${drop?'button':'div'}>${st?[1,2,3,4].map(L=>cellHtml(key,L)).join(''):lockCells()}</div>`;
 }
+function stSub(key){const st=S.sets[key];return !st?'Por abrir':st.sel?'Joga no nível '+st.sel+' · '+lvName(st.sel):'Não entra no jogo'}
 function renderTopics(){
   $('#tGt').style.display=S.unl>0?'':'none';
   $('#tGt').innerHTML=S.unl>0?`<span style="font-weight:800;font-size:14px;flex:1">Tens ${S.unl} ${S.unl>1?'escolhas':'escolha'} por fazer</span><button class="btn" style="flex:none;min-height:38px;padding:4px 12px;font-size:14px" id="tUnl">Escolher</button>`:'';
-  const keys=Object.keys(S.sets).sort((a,b)=>{const[ta,ga]=a.split('|'),[tb,gb]=b.split('|');return T.indexOf(TP[ta])-T.indexOf(TP[tb])||ga-gb});
-  const left=T.reduce((a,t)=>a+groups(t).length,0)-keys.length;
-  $('#tList').innerHTML=keys.map(k=>{const st=S.sets[k];const[t]=k.split('|');
-    return `<div class="trow tile${st.sel?'':' off'}"><div class="nm">${icon(t)}<div><b>${esc(setName(k))}</b><small>${st.sel?'Joga no nível '+st.sel+' · '+LVN[st.sel-1]:'Não entra no jogo'}</small></div></div>${[1,2,3,4].map(L=>cellHtml(k,L)).join('')}</div>`}).join('')+
-    `<p class="muted" style="font-size:13px;padding:4px 2px">Toca num nível aberto para jogar esse conjunto nesse nível (os níveis mais baixos dão menos XP). Toca no nível aceso para tirar o conjunto do jogo. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um (${left} conjuntos por abrir).</p>`+lockedHtml();
+  let rows=[];
+  if(tView&&TP[tView]){const t=TP[tView];const n=groups(t).length;
+    rows=groups(t).map((_,g)=>{const k=sk(t.id,g);return rowHtml(tName(t)+(g?' '+(g+1):''),stSub(k),icon(t.id),S.sets[k]?k:null,null)});
+    if($('#tHead'))$('#tHead').textContent=tName(t);
+  }else{tView=null;if($('#tHead'))$('#tHead').textContent='Conjuntos de perguntas';
+    rows=T.map(t=>{const G=groups(t),n=G.length,k=sk(t.id,0),o=G.filter((_,g)=>S.sets[sk(t.id,g)]).length;
+      const sub=n>1?(o?`${o} de ${n} conjuntos abertos`:`Por abrir · ${n} conjuntos`):stSub(k);
+      return rowHtml(tName(t),sub,icon(t.id),S.sets[k]?k:null,n>1?t.id:null)});}
+  const pages=Math.max(1,Math.ceil(rows.length/TPP));tPage=Math.min(Math.max(0,tPage),pages-1);
+  const left=T.reduce((a,t)=>a+groups(t).length,0)-Object.keys(S.sets).length;
+  $('#tList').innerHTML=
+    rows.slice(tPage*TPP,tPage*TPP+TPP).join('')+
+    (pages>1?`<div class="tpg"><button data-pg="first" aria-label="Primeira página"${tPage?'':' disabled'}>«</button><button data-pg="prev" aria-label="Página anterior"${tPage?'':' disabled'}>‹</button><span>${tPage+1} | ${pages}</span><button data-pg="next" aria-label="Página seguinte"${tPage<pages-1?'':' disabled'}>›</button><button data-pg="last" aria-label="Última página"${tPage<pages-1?'':' disabled'}>»</button></div>`:'')+
+    (tView?`<button class="btn alt" data-pg="up" style="margin-top:8px">Voltar aos temas</button>`:'')+
+    `<p class="muted" style="font-size:13px;padding:4px 2px">Toca num nível aberto para jogar esse conjunto nesse nível (os níveis mais baixos dão menos XP). Toca no nível aceso para tirar o conjunto do jogo. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um (${left} conjuntos por abrir).</p><p class="muted" style="font-size:13px;padding:0 2px">Nos temas com ▼ toca no nome para ver todos os conjuntos.</p>`;
 }
 $('#tGt').onclick=e=>{if(e.target.closest('#tUnl'))askUnlock()};
-$('#tBack').onclick=()=>go('hub');
+$('#tBack').onclick=()=>{if(tView){tView=null;tPage=tPrev||0;renderTopics()}else go('hub')};
 $('#tList').onclick=e=>{
+  const d=e.target.closest('[data-drop]');if(d){tPrev=tPage;tView=d.dataset.drop;tPage=0;renderTopics();$('#tList').scrollTop=0;return}
+  const pg=e.target.closest('[data-pg]');if(pg){const a=pg.dataset.pg;if(a==='up'){tView=null;tPage=tPrev||0}else if(a==='first')tPage=0;else if(a==='prev')tPage--;else if(a==='next')tPage++;else tPage=1e9;renderTopics();$('#tList').scrollTop=0;return}
   const c=e.target.closest('[data-c]');if(!c)return;const p=c.dataset.c.split('|');const L=+p.pop(),k=p.join('|');const st=S.sets[k];
   if(st.sel===L){if(onKeys().length<=1){toast('Tem de ficar pelo menos um conjunto no jogo.');return}st.sel=0}else st.sel=L;
   save();renderTopics();
