@@ -280,7 +280,7 @@ body{background-size:300px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 <section class="scr" id="quiz">
- <div class="qtop"><button class="ib" id="qQuit" aria-label="Sair">✕</button><span class="clock" id="qClock">60</span><span class="prog" id="qProg"></span><button class="hint" id="qHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span id="qHintN"></span></button></div>
+ <div class="qtop"><button class="ib" id="qQuit" aria-label="Sair">✕</button><span class="clock" id="qClock">60</span><span class="prog" id="qProg"></span><button class="ib" id="qRep" aria-label="Reportar pergunta" style="font-size:17px">⚑</button><button class="hint" id="qHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span id="qHintN"></span></button></div>
  <div class="timer"><i id="qTimer"></i></div>
  <p class="qtext" id="qText"></p>
  <div class="vis" id="qVis"></div>
@@ -579,6 +579,27 @@ function qNag(app,hasProg,show){
   setTimeout(tick,3000)}
 function qNagHtml(en){return en?`<h2>Keep your progress safe</h2><p>Right now your progress is only on this phone. If you change or lose your phone, it is gone.</p><p>Create a free account (email and password): it works for all the quizzes and you can carry on on any phone.</p><button class="btn" data-m="up">Create account</button><button class="btn alt" data-m="in">I already have an account</button><button class="btn alt" data-m="x">Not now</button>`
   :`<h2>Guarda o teu progresso</h2><p>Neste momento o progresso está só neste telemóvel. Se mudares de telemóvel ou o perderes, perde-se.</p><p>Cria uma conta grátis (email e palavra-passe): serve para todos os quizzes e continuas em qualquer telemóvel.</p><button class="btn" data-m="up">Criar conta</button><button class="btn alt" data-m="in">Já tenho conta</button><button class="btn alt" data-m="x">Agora não</button>`}
+// reportar uma pergunta (tabela q_reports, só inserir)
+function qRepHtml(en,audio){const b=(m,t)=>`<button class="btn alt" data-m="${m}">${t}</button>`;
+  return `<h2>${en?'Report this question':'Reportar esta pergunta'}</h2><p class="muted">${en?'What is wrong? (optional note)':'O que está mal? (nota opcional)'}</p><textarea id="qrNote" maxlength="500" style="min-height:60px"></textarea>`
+  +b('img',en?'The image is unclear or wrong':'A imagem não se percebe ou está errada')+b('ans',en?'The answer is wrong':'A resposta está errada')
+  +(audio?b('audio',en?'The audio does not play':'O áudio não toca'):'')+b('text',en?'The question is confusing':'A pergunta é confusa')+b('other',en?'Other (write above)':'Outro (escreve acima)')
+  +`<button class="btn" data-m="x">${en?'Cancel':'Cancelar'}</button>`}
+function qRepPayload(q,ans,extra){const v={};if(q&&q.v)for(const [k,x] of Object.entries(q.v))if(x!=null&&typeof x!=='object'&&String(x).length<200)v[k]=x;
+  return Object.assign({k:q.k,tid:q.tid,L:q.L,q:String(q.q||'').slice(0,300),a:String(ans==null?'':ans).slice(0,120),o:(q.o||[]).slice(0,8).map(x=>String(x).slice(0,80)),v},extra||{})}
+async function qRepSend(app,SB,SBK,reason,q,nick,lang){try{const note=((document.getElementById('qrNote')||{}).value||'').trim().slice(0,500)||null;
+  const r=await fetch(SB+'/rest/v1/q_reports',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({app,reason,note,nick:nick?String(nick).slice(0,20):null,lang:lang==='en'?'en':'pt',q})});return r.ok}catch(e){return false}}
+// tira opções repetidas (mesmo nome escrito de outra forma) ou sem nome; mantém sempre a resposta
+// imagens que não dá para reconhecer (uma só cor, céu escuro, tiras finas): a pergunta não sai
+const QBADIMG=(()=>{const L={"mundo":["img/rflag/Q1844.webp","img/rflag/Q170446.webp","img/rflag/Q49657.webp","img/rflag/Q5691.webp","img/rflag/Q5712.webp","img/rflag/Q5698.webp","img/rflag/Q233917.webp","img/rflag/Q1061368.webp","img/rflag/Q49663.webp","img/rflag/Q145793.webp","img/rflag/Q49651.webp","img/rflag/Q49654.webp","img/rflag/Q4540.webp","img/rflag/Q49655.webp","img/rflag/Q49662.webp","img/rflag/Q49661.webp","img/rflag/Q49659.webp","img/rflag/Q49660.webp","img/rflag/Q2274832.webp","img/cflag/Q3826.webp","img/cflag/Q183124.webp"],"artes":["img/pa/Q706846.webp","img/pa/Q4310527.webp","img/pa/Q28092353.webp","img/pa/Q24160.webp","img/pa/Q2041139.webp","img/pa/Q4997694.webp","img/pa/Q15592269.webp","img/pa/Q3618186.webp","img/sc/Q3275776.webp","img/sc/Q2626263.webp","img/sc/Q2712095.webp","img/ed/Q617433.webp","img/ed/Q208811.webp","img/ed/Q211053.webp","img/ed/Q43280.webp","img/ed/Q941908.webp","img/ed/Q596642.webp","img/ed/Q635307.webp","img/ed/Q1351208.webp","img/ed/Q608580.webp","img/ph/Q1370491.webp","img/ph/Q4793903.webp"],"ciencias":["img/mam/Q622597.webp","img/mam/Q244300.webp","img/mar/Q491934.webp","img/mar/Q739541.webp","img/mar/Q586662.webp","img/mar/Q614252.webp","img/mar/Q1074259.webp","img/mar/Q469632.webp","img/mar/Q1297550.webp","img/roc/Q924408.webp","img/roc/Q304080.webp","img/din/Q309390.webp","img/din/Q131379.webp","img/din/Q131319.webp","img/din/Q131646.webp","img/din/Q134159.webp","img/din/Q131756.webp","img/din/Q31422.webp","img/din/Q132579.webp","img/con/Q8860.webp","img/con/Q10464.webp","img/con/Q8865.webp","img/con/Q8853.webp","img/con/Q10570.webp","img/con/Q10542.webp","img/con/Q8866.webp","img/con/Q8842.webp","img/con/Q10580.webp","img/con/Q10535.webp","img/con/Q10576.webp","img/con/Q8679.webp","img/con/Q10484.webp","img/con/Q9256.webp","img/con/Q8864.webp","img/con/Q10448.webp","img/con/Q8844.webp","img/con/Q10476.webp","img/con/Q10578.webp","img/con/Q10571.webp","img/con/Q8906.webp","img/con/Q10433.webp","img/con/Q8839.webp","img/con/Q10430.webp","img/con/Q10428.webp","img/con/Q8910.webp","img/con/Q10513.webp","img/con/Q10481.webp","img/con/Q10438.webp","img/con/Q8832.webp","img/con/Q10519.webp","img/con/Q9253.webp","img/con/Q10506.webp","img/con/Q10413.webp","img/con/Q10457.webp","img/con/Q10525.webp","img/con/Q10529.webp","img/con/Q10435.webp","img/con/Q10492.webp","img/con/Q10515.webp","img/con/Q9289.webp","img/con/Q10508.webp","img/con/Q10498.webp","img/maq/Q190667.webp","img/maq/Q131408.webp"]};const seg=location.pathname.toLowerCase().split('/');const k=Object.keys(L).find(x=>seg.includes(x));return new Set(k?L[k]:[])})();
+function qFix(q,lab){if(q&&q.v&&q.v.u&&QBADIMG.has(q.v.u))return null;if(!q||!q.o||q.oi||q.typ)return q;
+  const N=s=>{s=String(s==null?'':s).trim();const t=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]/gu,'');return t.length<=3?t:t.toLowerCase()};
+  const L=o=>{try{return lab(q,o)}catch(e){return o}};const ans=new Set(q.acc||[q.a]);const seen=new Set(),keep=[];
+  let bad=false;q.o.forEach(o=>{if(ans.has(o)){const n=N(L(o));if(!n)bad=true;seen.add(n)}});if(bad)return null;
+  q.o.forEach(o=>{if(ans.has(o)){keep.push(o);return}const n=N(L(o));if(!n||seen.has(n))return;seen.add(n);keep.push(o)});
+  if(keep.length===q.o.length)return q;
+  if(keep.length%2&&keep.length>4){const i=keep.map((o,j)=>ans.has(o)?-1:j).filter(j=>j>=0).pop();keep.splice(i,1)}
+  if(keep.length<3)return null;q.o=keep;return q}
 
 const QAPP="gc";
 const XA={'Ciências':'Science','Sem animal favorito':'No favourite animal','O teu animal favorito':'Your favourite animal','Imagem: a fotografia do teu animal favorito':'Picture: a photo of your favourite animal','Foto':'Photo',
@@ -1118,7 +1139,7 @@ let G=null,timer=null;
 function buildQs(keys,N){
   const qs=[],seen=new Set(),bags={};let guard=0;
   while(qs.length<N&&guard<N*40){guard++;const key=rnd(keys);const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
-    if(!bags[key]||!bags[key].length)bags[key]=shuf(grp);const it=bags[key].pop();let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}
+    if(!bags[key]||!bags[key].length)bags[key]=shuf(grp);const it=bags[key].pop();let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}q=qFix(q,label);
     if(!q||q.a==null||(q.o&&q.o.some(x=>x==null)))continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
     seen.add(q.k);q.L=L;q.tid=t;q.sk=key;qs.push(q)}
   return qs;
@@ -1224,6 +1245,8 @@ function answer(v,btn){
 }
 function next(){if(G.i>=G.qs.length-1)finish();else{G.i++;showQ()}}
 $('#qNext').onclick=next;
+
+$('#qRep').onclick=()=>{if(!G||!G.qs)return;const q=G.qs[G.i];const en=LANG==='en';modal(qRepHtml(en,false),async m=>{if(m==='x'){closeModal();return}const ok=await qRepSend('gc',SB,SBK,m,qRepPayload(q,label(q,q.a)),S&&S.nick,LANG);closeModal();toast(ok?(en?'Thanks! We will check this question.':'Obrigado! Vamos rever esta pergunta.'):(en?'No connection. Try again later.':'Sem ligação. Tenta mais tarde.'))})};
 $('#qHint').onclick=()=>{
   if(G.lock)return;const q=G.qs[G.i];const free=training();if(!free&&!S.hints)return;
   let used=false;
