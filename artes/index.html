@@ -1379,19 +1379,21 @@ async function token(){let a=AUTH.get();if(!a)return null;if(Date.now()>a.exp){t
 let cloudT=null;
 async function cloudSave(now){
   if(!now){clearTimeout(cloudT);cloudT=setTimeout(()=>cloudSave(true),4000);return}
-  const a=await token();if(!a)return;
+  const a=await token();if(!a)return;if(!SYNCED)return;
   try{const r=await fetch(SB+'/rest/v1/ga_saves',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+a.at,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:a.uid,save:S,xp:S.xp,updated_at:new Date().toISOString()})});
     const el=$('#pfSync');if(el)el.textContent=r.ok?'Guardado na conta.':'Não foi possível guardar.'}catch(e){}
 }
-async function afterLogin(){
-  const a=await token();if(!a)return;
-  let cloud=null;try{const r=await fetch(SB+'/rest/v1/ga_saves?select=save,xp,updated_at&user_id=eq.'+a.uid,{headers:{apikey:SBK,Authorization:'Bearer '+a.at}});cloud=(await r.json())[0]}catch(e){}
-  if(!cloud||!cloud.save){await cloudSave(true);toast('Conta criada. O progresso fica guardado nela.');renderProf();return}
-  const cl=lvlInfo(cloud.save.xp||0).L,lo=lvlInfo(S.xp).L;
-  if(cloud.save.uid===S.uid&&cloud.xp<=S.xp){await cloudSave(true);renderProf();return}
-  modal(`<h2>Que progresso usar?</h2><p>Na conta tens o nível <b>${cl}</b> (${fmt(cloud.save.xp||0)} XP).<br>Neste telemóvel tens o nível <b>${lo}</b> (${fmt(S.xp)} XP).</p><button class="btn" data-m="cloud">Usar o da conta</button><button class="btn alt" data-m="local">Usar o deste telemóvel</button>`,async m=>{
-    closeModal();if(m==='cloud'){try{localStorage.setItem('ga_save_local_bak',JSON.stringify(S))}catch(e){}S=cloud.save;save();toast('Progresso da conta carregado.');location.reload()}else{await cloudSave(true);renderProf()}});
-  $('#modal').dataset.lock=1;
+// a conta é comum a todos os quizzes: antes de guardar na nuvem, vê sempre o que lá está; fica o progresso maior
+let SYNCED=false;
+async function afterLogin(silent){
+  const a=await token();if(!a){SYNCED=true;return}
+  let cloud=null,ok=false;try{const r=await fetch(SB+'/rest/v1/ga_saves?select=save,xp,updated_at&user_id=eq.'+a.uid,{headers:{apikey:SBK,Authorization:'Bearer '+a.at}});if(r.ok){cloud=(await r.json())[0];ok=true}}catch(e){}
+  if(!ok)return;
+  SYNCED=true;
+  const cx=cloud&&cloud.save?(cloud.save.xp||0):-1;
+  if(cx>(S.xp||0)){try{localStorage.setItem('ga_save_local_bak',JSON.stringify(S))}catch(e){}S=cloud.save;save();if(!silent)toast(TT('Progresso da conta carregado.','Account progress loaded.'));setTimeout(()=>location.reload(),silent?50:800);return}
+  await cloudSave(true);
+  if(!silent){toast(cx<0?TT('Conta ligada. O progresso fica guardado nela.','Account linked. Your progress is saved to it.'):TT('Progresso guardado na conta.','Progress saved to your account.'));try{renderProf()}catch(e){}}
 }
 function authForm(mode){
   modal(`<h2>${mode==='up'?'Criar conta':'Entrar'}</h2><input id="auE" type="email" placeholder="Email" autocomplete="email"><input id="auP" type="password" placeholder="Palavra-passe (mín. 6)" autocomplete="${mode==='up'?'new-password':'current-password'}"><p id="auErr" style="min-height:1.2em"></p><button class="btn" data-m="ok">${mode==='up'?'Criar conta':'Entrar'}</button><button class="btn alt" data-m="x">Cancelar</button>`,async m=>{
@@ -1490,6 +1492,7 @@ $$('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.o
 
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));
 if(!S.since)S.since=today();if(!S.nick&&qNick())S.nick=qNick();ensureSets();fixSets();fixPuzzle();save();
+if(AUTH.get())afterLogin(true);else SYNCED=true;
 try{const P=JSON.parse(localStorage.getItem('q_pend')||'{}');const n=P['ga'];if(n>0){delete P['ga'];localStorage.setItem('q_pend',JSON.stringify(P));addXP(n);save();setTimeout(()=>toast('+'+fmt(n)+' XP · '+TT('Quiz do dia','Daily quiz')),1200)}}catch(e){}
 
 $$('[data-ico]').forEach(e=>{e.innerHTML=ICO[e.dataset.ico]});ensureQuests();checkAch();renderMenu();

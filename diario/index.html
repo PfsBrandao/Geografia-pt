@@ -590,13 +590,14 @@ const AUTH={get(){return qAuthGet('gd')},set(v){qAuthSet('gd',v)}};
 async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('erro '+r.status));return j}
 const keepAuth=j=>{AUTH.set({at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:j.user&&j.user.email,uid:j.user&&j.user.id})};
 async function token(){let a=AUTH.get();if(!a)return null;if(Date.now()>a.exp){try{keepAuth(await authReq('token?grant_type=refresh_token',{refresh_token:a.rt}));a=AUTH.get()}catch(e){return null}}return a}
-async function cloudSave(now){const a=await token();if(!a)return;
+async function cloudSave(now){const a=await token();if(!a||!SYNCED)return;
   try{await fetch(SB+'/rest/v1/gd_saves',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+a.at,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:a.uid,save:S,updated_at:new Date().toISOString()})})}catch(e){}}
-async function afterLogin(){const a=await token();if(!a)return;
-  try{const r=await fetch(SB+'/rest/v1/gd_saves?select=save&user_id=eq.'+a.uid,{headers:{apikey:SBK,Authorization:'Bearer '+a.at}});const c=(await r.json())[0];
+let SYNCED=false;
+async function afterLogin(silent){const a=await token();if(!a){SYNCED=true;return}let okk=false;
+  try{const r=await fetch(SB+'/rest/v1/gd_saves?select=save&user_id=eq.'+a.uid,{headers:{apikey:SBK,Authorization:'Bearer '+a.at}});if(!r.ok)return;okk=true;const c=(await r.json())[0];
     if(c&&c.save){const cs=c.save;S.days={...(cs.days||{}),...S.days};S.err=(S.err||[]).concat(cs.err||[]).slice(0,80);S.best=Math.max(S.best||0,cs.best||0);if(cs.uid&&cs.sec){S.uid=cs.uid;S.sec=cs.sec;if(cs.nick)S.nick=cs.nick}
       if(cs.since&&cs.since<S.since)S.since=cs.since;for(const k in S.days)delete S.days[k].sent}}catch(e){}
-  save();await cloudSave(true);for(const k of Object.keys(S.days).slice(-2))submit(k);toast(TT('Conta ligada.','Account linked.'))}
+  if(!okk)return;SYNCED=true;save();await cloudSave(true);for(const k of Object.keys(S.days).slice(-2))submit(k);if(!silent)toast(TT('Conta ligada.','Account linked.'));if(cur==='menu')renderMenu()}
 function authForm(mode){
   modal(`<h2>${mode==='up'?TT('Criar conta','Create account'):TT('Entrar','Sign in')}</h2><p class="muted" style="font-size:13px">${TT('É a mesma conta de todos os quizzes.','It is the same account for all the quizzes.')}</p><input id="auE" type="email" placeholder="Email" autocomplete="email"><input id="auP" type="password" placeholder="${TT('Palavra-passe (mín. 6)','Password (min. 6)')}"><p id="auErr" style="min-height:1.2em"></p><button class="btn" data-m="ok">${mode==='up'?TT('Criar conta','Create account'):TT('Entrar','Sign in')}</button><button class="btn alt" data-m="x">${TT('Cancelar','Cancel')}</button>`,async m=>{
     if(m==='x'){closeModal();return}const em=$('#auE').value.trim(),pw=$('#auP').value;
@@ -636,6 +637,7 @@ function renderHelp(){
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));
 $('#qNextT').textContent=TT('Continuar','Continue');$('#rShare').textContent=TT('Partilhar resultado','Share result');$('#rRev').textContent=TT('Ver respostas','See answers');$('#rMenu').textContent='Menu';$('#rvT').textContent=TT('Respostas','Answers');
 save();renderMenu();
+if(AUTH.get())afterLogin(true);else SYNCED=true;
 for(const k of Object.keys(S.days).sort().slice(-2))submit(k);
 window.__D={S:()=>S,G:()=>G,startDay,answer:v=>answer(v),next,loadDay,today,go};
 }
