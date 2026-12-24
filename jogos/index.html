@@ -60,6 +60,8 @@ let LANG='pt';try{LANG=localStorage.getItem('q_lang')||((navigator.language||'pt
 const TT=(p,e)=>LANG==='en'?e:p;
 const svg=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
 const Q=[
+ {n:TT('Quiz do dia','Daily quiz'),s:TT('60 perguntas por dia, 10 de cada quiz, e uma liga mensal','60 questions a day, 10 from each quiz, and a monthly league'),u:'../diario/',ic:'../diario/icons/icon-192.png',k:'gd_save',d:1,c:'#0d4f52',
+  p:'conic-gradient(from 0deg at 50% 50%,#1546a0 0 60deg,#1f6b40 0 120deg,#8c2f39 0 180deg,#2b2f36 0 240deg,#c8960c 0 300deg,#b4531f 0)',ps:'70px'},
  {n:TT('Geografia de Portugal','Portugal Geography'),s:TT('Concelhos, distritos, bandeiras, brasões, rios, serras e monumentos','Municipalities, districts, flags, coats of arms, rivers, mountains and monuments'),u:'../',ic:'../icons/icon-192.png?v=2',k:'gp_save',c:'#1546a0',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><g fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="5" width="50" height="50"/><circle cx="30" cy="30" r="13"/><path d="M30 5v12M30 43v12M5 30h12M43 30h12"/></g></svg>'),ps:'60px'},
  {n:TT('Geografia do Mundo','World Geography'),s:TT('Países, capitais, bandeiras, mapas, cidades, rios e montanhas','Countries, capitals, flags, maps, cities, rivers and mountains'),u:'../mundo/',ic:'../mundo/icons/icon-192.png?v=2',k:'gw_save',c:'#1f6b40',
@@ -77,6 +79,9 @@ const LN=L=>Math.round(37000*Math.pow(1.035,L-1));
 function lvl(xp){let L=1,x=xp;while(x>=LN(L)&&L<10000){x-=LN(L);L++}return{L,p:x/LN(L)}}
 const fmt=n=>n.toLocaleString('pt-PT');
 document.getElementById('list').innerHTML=Q.map(q=>{let st=null;try{st=JSON.parse(localStorage.getItem(q.k)||'null')}catch(e){}
+  if(q.d){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);const td=`${p.year}-${p.month}-${p.day}`;const dd=st&&st.days&&st.days[td];
+    const prog=`<span class="lv">${dd?TT('Feito hoje','Done today')+' · '+fmt(dd.pts)+' '+TT('pontos','points'):TT('Ainda não jogaste hoje','Not played today yet')}</span>`;
+    return `<a class="q" href="${q.u}" style="--c:${q.c};--pat:${q.p};--ps:${q.ps}"><img src="${q.ic}" alt=""><div><b>${q.n}</b><small>${q.s}</small>${prog}</div><span class="go" aria-hidden="true">›</span></a>`}
   const xp=st&&st.xp||0;const v=lvl(xp);
   const prog=xp?`<span class="lv">${TT('Nível','Level')} ${v.L} · ${fmt(xp)} XP</span><span class="bar"><i style="width:${Math.round(v.p*100)}%"></i></span>`:`<span class="lv">${TT('Ainda não jogaste','Not played yet')}</span>`;
   return `<a class="q" href="${q.u}" style="--c:${q.c};--pat:${q.p};--ps:${q.ps}"><img src="${q.ic}" alt=""><div><b>${q.n}</b><small>${q.s}</small>${prog}</div><span class="go" aria-hidden="true">›</span></a>`}).join('');
@@ -87,7 +92,7 @@ function mark(){const c=L.scrollLeft+L.clientWidth/2;let b=0,bd=1e9;cards.forEac
 L.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
 DT.onclick=e=>{const b=e.target.closest('button');if(b)go([...DT.children].indexOf(b),true)};
 cards.forEach((c,i)=>c.addEventListener('click',()=>{try{localStorage.setItem('gq_last',i)}catch(e){}}));
-let last=0;try{last=+localStorage.getItem('gq_last')||0}catch(e){}
+let last=0;
 requestAnimationFrame(()=>{go(last,false);mark()});window.addEventListener('resize',()=>go(last,false));
 let dp=null;const ib=document.getElementById('inst');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.style.display='flex'});

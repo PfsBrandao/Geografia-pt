@@ -1655,10 +1655,12 @@ $$('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.o
 
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));
 if(!S.since)S.since=today();if(!S.nick&&qNick())S.nick=qNick();ensureSets();fixSets();fixPuzzle();save();
+try{const P=JSON.parse(localStorage.getItem('q_pend')||'{}');const n=P['gw'];if(n>0){delete P['gw'];localStorage.setItem('q_pend',JSON.stringify(P));addXP(n);save();setTimeout(()=>toast('+'+fmt(n)+' XP · '+TT('Quiz do dia','Daily quiz')),1200)}}catch(e){}
+
 $$('[data-ico]').forEach(e=>{e.innerHTML=ICO[e.dataset.ico]});ensureQuests();checkAch();renderMenu();
 if(S.nick)submitScore();
 window.__cloud=()=>cloudSave();
-window.__T={showQ:()=>showQ(),T,TP,groups,S:()=>S,startGame,startTrain,startBonus,go,buildQs,answer:v=>answer(v),G:()=>G,lvlInfo,drawVis,loadRG,RG,LANG};
+window.__T={label,cleanTag:typeof cleanTag!=='undefined'?cleanTag:null,drawVis,showQ:()=>showQ(),T,TP,groups,S:()=>S,startGame,startTrain,startBonus,go,buildQs,answer:v=>answer(v),G:()=>G,lvlInfo,drawVis,loadRG,RG,LANG};
 }
 
 
