@@ -538,7 +538,7 @@ const IMGLIST=["img/flag/CAN.webp", "img/flag/BEL.webp", "img/flag/LUX.webp", "i
 // O texto gerado pelas perguntas já vem na língua certa (TT). Aqui traduz-se o texto fixo da interface:
 // primeiro frases inteiras, depois expressões dentro de frases (mais compridas primeiro) e padrões com números.
 (function(){
-let L='pt';try{L=localStorage.getItem('gw_lang')||((navigator.language||'pt').slice(0,2)==='pt'?'pt':'en')}catch(e){}
+let L=qLang('gw');
 if(L!=='en')return;
 document.documentElement.lang='en';
 const X={
@@ -616,6 +616,37 @@ const go=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){i
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
 })();
 
+// ================= PARTILHADO ENTRE TODOS OS QUIZZES =================
+// conta, nome e língua comuns; cada quiz tem o seu progresso e o seu ranking
+const QZ=[
+ {k:'gp',n:{pt:'Geografia de Portugal',en:'Portugal Geography'},u:'/Geografia-pt/',c:'#1546a0',t:'gp'},
+ {k:'gw',n:{pt:'Geografia do Mundo',en:'World Geography'},u:'/Geografia-pt/mundo/',c:'#1f6b40',t:'gw'},
+ {k:'ga',n:{pt:'Artes',en:'Arts'},u:'/Geografia-pt/artes/',c:'#8c2f39',t:'ga'},
+ {k:'gm',n:{pt:'Música',en:'Music'},u:'/Geografia-pt/musica/',c:'#2b2f36',t:'gm'},
+ {k:'gf',n:{pt:'Cinema',en:'Movies'},u:'/Geografia-pt/cinema/',c:'#c8960c',t:'gf'},
+ {k:'gc',n:{pt:'Ciências',en:'Science'},u:'/Geografia-pt/ciencias/',c:'#b4531f',t:'gc'}];
+function qGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function qSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function qLang(app){const v=qGet('q_lang')||qGet(app+'_lang');if(v==='pt'||v==='en')return v;return((navigator.language||'pt').slice(0,2)==='pt')?'pt':'en'}
+function qSetLang(app,l){qSet('q_lang',l);qSet(app+'_lang',l)}
+// sessão da conta comum (a do quiz antigo passa para a comum na primeira vez)
+function qAuthGet(app){let a=null;try{a=JSON.parse(qGet('q_auth')||'null')}catch(e){}if(!a){try{a=JSON.parse(qGet(app+'_auth')||'null')}catch(e){}if(a)qSet('q_auth',JSON.stringify(a))}return a}
+function qAuthSet(app,v){if(v)qSet('q_auth',JSON.stringify(v));else{qSet('q_auth',null);QZ.forEach(q=>qSet(q.k+'_auth',null))}}
+// nome comum
+const qNick=()=>qGet('q_nick')||'';
+const qSetNick=n=>{if(n)qSet('q_nick',n)};
+const qLvl=xp=>{let L=1,x=xp||0;const LN=l=>Math.round(37000*Math.pow(1.035,l-1));while(x>=LN(L)&&L<10000){x-=LN(L);L++}return L};
+const qFmt=n=>(n||0).toLocaleString(qLang('gp')==='en'?'en-GB':'pt-PT');
+function qLocalXp(k){try{const s=JSON.parse(qGet(k+'_save')||'null');return s&&s.xp||0}catch(e){return 0}}
+// lista "Os teus quizzes" para o perfil
+function qOthersHtml(cur){const en=qLang(cur)==='en';
+  return `<div class="tile qz-oth" style="padding:12px 14px;flex:none"><b style="font-family:var(--fh);font-size:17px">${en?'Your quizzes':'Os teus quizzes'}</b>`+
+  QZ.map(q=>{const xp=qLocalXp(q.k);return `<a href="${q.u}" class="qz-row" data-qz="${q.k}" style="display:flex;align-items:center;gap:10px;padding:8px 0;color:inherit;text-decoration:none;border-top:1px solid var(--line)"><span style="width:12px;height:12px;border-radius:3px;background:${q.c};flex:none"></span><span style="flex:1;font-weight:800">${q.n[en?'en':'pt']}${q.k===cur?(en?' (this one)':' (este)'):''}</span><span class="muted qz-xp" style="font-size:13px;font-weight:800">${xp?(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP':(en?'Not played':'Por jogar')}</span></a>`}).join('')+`</div>`}
+// com conta, junta o XP guardado na nuvem de cada quiz
+async function qOthersCloud(cur,SB,SBK,tok){if(!tok)return;const en=qLang(cur)==='en';
+  await Promise.all(QZ.map(async q=>{try{const r=await fetch(SB+'/rest/v1/'+q.t+'_saves?select=xp&user_id=eq.'+tok.uid,{headers:{apikey:SBK,Authorization:'Bearer '+tok.at}});const j=await r.json();const xp=Math.max(qLocalXp(q.k),j&&j[0]&&j[0].xp||0);
+    const el=document.querySelector(`.qz-row[data-qz="${q.k}"] .qz-xp`);if(el&&xp)el.textContent=(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP'}catch(e){}}))}
+
 {
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -628,7 +659,7 @@ const uniq=a=>[...new Set(a)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // ================= LÍNGUA =================
-let LANG=(()=>{try{return localStorage.getItem('gw_lang')||(navigator.language||'pt').slice(0,2)==='pt'?(localStorage.getItem('gw_lang')||'pt'):'en'}catch(e){return'pt'}})();
+let LANG=qLang('gw');
 if(LANG!=='pt'&&LANG!=='en')LANG='pt';
 document.documentElement.lang=LANG==='pt'?'pt-PT':'en';
 const TT=(pt,en)=>LANG==='en'?en:pt;
@@ -771,113 +802,126 @@ const NA=k=>(NAT[k]||[]);
 const isTerr=x=>!!x.sov;
 const regName=r=>nm(r)+' ('+cn(r.c)+')';
 const T=[
- {id:'band',t:()=>TT('Bandeiras','Flags'),size:20,items:()=>RANK.filter(c=>c.fl),gen:(c,L,g)=>imgCountryQ(L,c,g,'f',id=>cleanImg(id,'f'),TT('De que país é esta bandeira?','Which country does this flag belong to?'),n=>TT(`Qual é a bandeira ${deN(n)}?`,`Which is the flag of ${n}?`))},
+ {id:'band',t:()=>TT('Bandeiras','Flags'),size:20,items:()=>RANK.filter(c=>c.fl),gen:(c,L,g)=>imgCountryQ(L,c,g,'f',id=>cleanImg(id,'f'),TT('País?','Country?'),n=>TT(`Bandeira: ${n}?`,`Flag: ${n}?`))},
  {id:'capi',t:()=>TT('Capitais','Capitals'),size:20,items:()=>RANK.filter(c=>(c.cap.pt||[]).length),gen(c,L,g){
    const caps=c.cap[LANG]&&c.cap[LANG].length?c.cap[LANG]:c.cap.pt;const all=uniq(RANK.flatMap(x=>(x.cap[LANG]||x.cap.pt||[]).slice(0,1)));
-   if(Math.random()<.65)return mk(L,TT(`Qual é a capital ${dc(c)}?`,`What is the capital of ${nm(c)}?`),null,caps[0],fill(shuf(g.filter(x=>x!==c).map(x=>(x.cap[LANG]||x.cap.pt)[0]).filter(Boolean)),all),{U:all,acc:caps,x:caps,k:'cap'+c.id,info:caps.join(' / ')});
-   return mk(L,TT(`${caps[0]} é a capital de que país?`,`${caps[0]} is the capital of which country?`),null,nm(c),ctryC(c,L,g),{U:CN(),k:'capr'+c.id,info:L2(c.con)})}},
- {id:'mapa',t:()=>TT('Países no mapa','Countries on the map'),size:20,items:()=>RANK,gen:(c,L,g)=>mk(L,TT('Que país está assinalado no mapa?','Which country is highlighted on the map?'),{t:'cmap',id:c.id},nm(c),ctryC(c,L,g),{U:CN(),k:'map'+c.id})},
- {id:'cont',t:()=>TT('Contornos','Outlines'),size:20,items:()=>RANK.filter(c=>!c.tiny),gen:(c,L,g)=>mk(L,TT('De que país é este contorno?','Which country has this outline?'),{t:'shape',id:c.id},nm(c),ctryC(c,L,g),{U:CN(),k:'shp'+c.id})},
+   if(Math.random()<.65)return mk(L,TT(`${nm(c)}: capital?`,`${nm(c)}: capital?`),null,caps[0],fill(shuf(g.filter(x=>x!==c).map(x=>(x.cap[LANG]||x.cap.pt)[0]).filter(Boolean)),all),{U:all,acc:caps,x:caps,k:'cap'+c.id,info:caps.join(' / ')});
+   return mk(L,TT(`${caps[0]}: país?`,`${caps[0]}: country?`),null,nm(c),ctryC(c,L,g),{U:CN(),k:'capr'+c.id,info:L2(c.con)})}},
+ {id:'mapa',t:()=>TT('Países no mapa','Countries on the map'),size:20,items:()=>RANK,gen:(c,L,g)=>mk(L,TT('País?','Country?'),{t:'cmap',id:c.id},nm(c),ctryC(c,L,g),{U:CN(),k:'map'+c.id})},
+ {id:'cont',t:()=>TT('Contornos','Outlines'),size:20,items:()=>RANK.filter(c=>!c.tiny),gen:(c,L,g)=>mk(L,TT('País?','Country?'),{t:'shape',id:c.id},nm(c),ctryC(c,L,g),{U:CN(),k:'shp'+c.id})},
  {id:'cnti',t:()=>TT('Continentes e regiões','Continents and regions'),size:25,items:()=>RANK,gen(c,L,g){
-   if(L===1||Math.random()<.35)return mk(L,TT(`Em que continente fica ${artN(nm(c))}?`,`Which continent is ${nm(c)} in?`),null,L2(c.con),shuf(CONT),{U:CONT,k:'con'+c.id});
+   if(L===1||Math.random()<.35)return mk(L,TT(`${nm(c)}: continente?`,`${nm(c)}: continent?`),null,L2(c.con),shuf(CONT),{U:CONT,k:'con'+c.id});
    const same=uniq(C.filter(x=>L2(x.con)===L2(c.con)).map(x=>L2(x.sub)));
-   return mk(L,TT(`Em que região do mundo fica ${artN(nm(c))}?`,`Which world region is ${nm(c)} in?`),null,L2(c.sub),fill(shuf(same),SUBR),{U:SUBR,k:'sub'+c.id})}},
+   return mk(L,TT(`${nm(c)}: região?`,`${nm(c)}: region?`),null,L2(c.sub),fill(shuf(same),SUBR),{U:SUBR,k:'sub'+c.id})}},
  {id:'vizi',t:()=>TT('Vizinhos','Neighbours'),size:20,items:()=>RANK.filter(c=>c.nb.length),gen(c,L,g){
    const nb=c.nb.filter(x=>byC[x]);const a=byC[rnd(nb)];const non=C.filter(x=>x!==c&&!nb.includes(x.id));
    const near=shuf(non.filter(x=>L2(x.con)===L2(c.con)));
    if(L===4)return{q:TT(`Diz um país que faz fronteira ${comN(nm(c))}.`,`Name a country that borders ${nm(c)}.`),v:{t:'cmap',id:c.id},a:nm(a),acc:nb.map(cn),typ:1,sug:CN(),k:'nbt'+c.id,info:nb.map(cn).join(', ')};
-   return{...mk(L,TT(`Qual destes países faz fronteira ${comN(nm(c))}?`,`Which of these countries borders ${nm(c)}?`),{t:'cmap',id:c.id},nm(a),near.map(nm).concat(shuf(non).map(nm)),{k:'nb'+c.id+a.id,info:nb.map(cn).join(', ')}),x:nb.map(cn)}}},
+   return{...mk(L,TT(`Fronteira ${comN(nm(c))}?`,`Borders ${nm(c)}?`),{t:'cmap',id:c.id},nm(a),near.map(nm).concat(shuf(non).map(nm)),{k:'nb'+c.id+a.id,info:nb.map(cn).join(', ')}),x:nb.map(cn)}}},
  {id:'moed',t:()=>TT('Moedas','Currencies'),size:20,items:()=>{const seen={};return RANK.filter(c=>{const k=(c.cur.pt||[])[0];if(!k)return false;seen[k]=(seen[k]||0)+1;return seen[k]===1})},gen(c,L,g){
    const cur=c.cur[LANG]&&c.cur[LANG].length?c.cur[LANG]:c.cur.pt;const all=uniq(RANK.flatMap(x=>x.cur[LANG]&&x.cur[LANG].length?x.cur[LANG]:x.cur.pt));
    const shared=C.filter(x=>x!==c&&(x.cur.pt||[]).some(y=>(c.cur.pt||[]).includes(y)));
-   if(Math.random()<.75||shared.length)return mk(L,TT(`Qual é a moeda ${dc(c)}?`,`What is the currency of ${nm(c)}?`),null,cur[0],fill(shuf(g.filter(x=>x!==c).flatMap(x=>x.cur[LANG]||x.cur.pt)),all),{U:all,acc:cur,x:cur,k:'cur'+c.id,info:cur.join(', ')});
-   return mk(L,TT(`Que país usa ${/a$/.test(cur[0].split(' ')[0])?'a':'o'} ${cur[0]}?`,`Which country uses the ${cur[0]}?`),null,nm(c),ctryC(c,L,g),{U:CN(),k:'curr'+c.id})}},
+   if(Math.random()<.75||shared.length)return mk(L,TT(`${nm(c)}: moeda?`,`${nm(c)}: currency?`),null,cur[0],fill(shuf(g.filter(x=>x!==c).flatMap(x=>x.cur[LANG]||x.cur.pt)),all),{U:all,acc:cur,x:cur,k:'cur'+c.id,info:cur.join(', ')});
+   return mk(L,TT(`${cur[0]}: país?`,`${cur[0]}: country?`),null,nm(c),ctryC(c,L,g),{U:CN(),k:'curr'+c.id})}},
  {id:'ling',t:()=>TT('Línguas','Languages'),size:20,items:()=>RANK.filter(c=>(c.lan.pt||[]).length),gen(c,L,g){
    const lan=c.lan[LANG]&&c.lan[LANG].length?c.lan[LANG]:c.lan.pt;const all=uniq(RANK.flatMap(x=>x.lan[LANG]&&x.lan[LANG].length?x.lan[LANG]:x.lan.pt));
-   return mk(L,TT(`Qual é uma língua oficial ${dc(c)}?`,`Which is an official language of ${nm(c)}?`),null,lan[0],fill(shuf(g.filter(x=>x!==c).flatMap(x=>x.lan[LANG]||x.lan.pt)),all),{U:all,acc:lan,x:lan,k:'lan'+c.id,info:lan.join(', ')})}},
+   return mk(L,TT(`${nm(c)}: língua?`,`${nm(c)}: language?`),null,lan[0],fill(shuf(g.filter(x=>x!==c).flatMap(x=>x.lan[LANG]||x.lan.pt)),all),{U:all,acc:lan,x:lan,k:'lan'+c.id,info:lan.join(', ')})}},
  {id:'popu',t:()=>TT('População','Population'),size:30,items:()=>RANK,gen(c,L,g){
-   if(L===4){const ms=C.filter(x=>L2(x.con)===L2(c.con));const b=ms.reduce((a,x)=>x.pop>a.pop?x:a);return{q:TT(`Qual é o país mais populoso ${deN(L2(c.con))}?`,`Which is the most populous country in ${L2(c.con)}?`),v:null,a:nm(b),typ:1,sug:ms.map(nm),k:'pcon'+L2(c.con),info:nm(b)+': '+fmt(b.pop)}}
-   const big=Math.random()<.7;return cmpQ(L,g,c,x=>x.pop,big?TT('Qual destes países tem mais habitantes?','Which of these countries has the most people?'):TT('Qual destes países tem menos habitantes?','Which of these countries has the fewest people?'),TT('habitantes','people'),big,big?'pb':'ps')}},
+   if(L===4){const ms=C.filter(x=>L2(x.con)===L2(c.con));const b=ms.reduce((a,x)=>x.pop>a.pop?x:a);return{q:TT(`Mais populoso ${deN(L2(c.con))}?`,`Most populous in ${L2(c.con)}?`),v:null,a:nm(b),typ:1,sug:ms.map(nm),k:'pcon'+L2(c.con),info:nm(b)+': '+fmt(b.pop)}}
+   const big=Math.random()<.7;return cmpQ(L,g,c,x=>x.pop,big?TT('Mais habitantes?','Most people?'):TT('Menos habitantes?','Fewest people?'),TT('habitantes','people'),big,big?'pb':'ps')}},
  {id:'area',t:()=>TT('Área','Area'),size:30,items:()=>RANK.filter(c=>c.area),gen(c,L,g){
-   if(L===4){const ms=C.filter(x=>x.area&&L2(x.con)===L2(c.con));const b=ms.reduce((a,x)=>x.area>a.area?x:a);return{q:TT(`Qual é o maior país ${deN(L2(c.con))}?`,`Which is the largest country in ${L2(c.con)}?`),v:null,a:nm(b),typ:1,sug:ms.map(nm),k:'acon'+L2(c.con),info:nm(b)+': '+fmt(b.area)+' km²'}}
-   const big=Math.random()<.65;return cmpQ(L,g,c,x=>x.area,big?TT('Qual destes países é o maior?','Which of these countries is the largest?'):TT('Qual destes países é o mais pequeno?','Which of these countries is the smallest?'),'km²',big,big?'ab':'as')}},
- {id:'bras',t:()=>TT('Brasões nacionais','National coats of arms'),size:20,items:()=>RANK.filter(c=>c.coa),gen:(c,L,g)=>imgCountryQ(L,c,g,'c',id=>cleanImg(id,'c'),TT('De que país é este brasão?','Which country does this coat of arms belong to?'),n=>TT(`Qual é o brasão ${deN(n)}?`,`Which is the coat of arms of ${n}?`))},
+   if(L===4){const ms=C.filter(x=>x.area&&L2(x.con)===L2(c.con));const b=ms.reduce((a,x)=>x.area>a.area?x:a);return{q:TT(`Maior ${deN(L2(c.con))}?`,`Largest in ${L2(c.con)}?`),v:null,a:nm(b),typ:1,sug:ms.map(nm),k:'acon'+L2(c.con),info:nm(b)+': '+fmt(b.area)+' km²'}}
+   const big=Math.random()<.65;return cmpQ(L,g,c,x=>x.area,big?TT('O maior?','Largest?'):TT('O mais pequeno?','Smallest?'),'km²',big,big?'ab':'as')}},
+ {id:'bras',t:()=>TT('Brasões nacionais','National coats of arms'),size:20,items:()=>RANK.filter(c=>c.coa),gen:(c,L,g)=>imgCountryQ(L,c,g,'c',id=>cleanImg(id,'c'),TT('País?','Country?'),n=>TT(`Brasão: ${n}?`,`Coat of arms: ${n}?`))},
  {id:'terr',t:()=>TT('Territórios e dependências','Territories and dependencies'),size:15,items:()=>TER.slice().sort((a,b)=>b.pop-a.pop),gen(t,L,g){
    const sov=byC[t.sov];const sovs=uniq(TER.map(x=>x.sov)).map(cn);const names=fill(shuf(g.filter(x=>x!==t).map(nm)),TER.map(nm));const r=Math.random();
-   if(r<.4)return mk(L,TT(`A que país pertence ${artN(nm(t))}?`,`Which country does ${nm(t)} belong to?`),{t:'cmap',id:t.id},cn(t.sov),fill(shuf(sovs),CN()),{U:CN(),k:'tsov'+t.id});
-   if(r<.7&&t.fl)return mk(L,TT('De que território é esta bandeira?','Which territory does this flag belong to?'),{t:'img',u:cleanImg(t.id,'f')},nm(t),names,{U:TER.map(nm),k:'tfl'+t.id,info:cn(t.sov)});
-   return mk(L,TT('Que território está assinalado no mapa?','Which territory is highlighted on the map?'),{t:'cmap',id:t.id},nm(t),names,{U:TER.map(nm),k:'tmap'+t.id,info:cn(t.sov)})}},
+   if(r<.4)return mk(L,TT(`${nm(t)}: país?`,`${nm(t)}: country?`),{t:'cmap',id:t.id},cn(t.sov),fill(shuf(sovs),CN()),{U:CN(),k:'tsov'+t.id});
+   if(r<.7&&t.fl)return mk(L,TT('Território?','Territory?'),{t:'img',u:cleanImg(t.id,'f')},nm(t),names,{U:TER.map(nm),k:'tfl'+t.id,info:cn(t.sov)});
+   return mk(L,TT('Território?','Territory?'),{t:'cmap',id:t.id},nm(t),names,{U:TER.map(nm),k:'tmap'+t.id,info:cn(t.sov)})}},
  {id:'regb',t:()=>TT('Bandeiras de regiões','Regional flags'),size:20,items:()=>REG.filter(r=>r.fl).sort((a,b)=>b.sl-a.sl),gen(r,L,g){
    const same=REG.filter(x=>x.c===r.c&&x!==r&&x.fl);const names=fill(shuf(same).slice(0,5).map(nm).concat(shuf(g.filter(x=>x!==r)).map(nm)),REG.filter(x=>x.fl).slice(0,300).map(nm));
-   return mk(L,TT('De que região é esta bandeira?','Which region does this flag belong to?'),{t:'img',u:rflagUrl(r.id)},nm(r),names,{U:REG.filter(x=>x.fl).map(nm),k:'rfl'+r.id,info:cn(r.c)})}},
+   return mk(L,TT('Região?','Region?'),{t:'img',u:rflagUrl(r.id)},nm(r),names,{U:REG.filter(x=>x.fl).map(nm),k:'rfl'+r.id,info:cn(r.c)})}},
  {id:'regc',t:()=>TT('Capitais de regiões','Regional capitals'),size:20,items:()=>REG.filter(r=>r.cap&&L2(r.cap)&&L2(r.cap)!==nm(r)).sort((a,b)=>b.sl-a.sl),gen(r,L,g){
    const capOf=x=>x.cap&&L2(x.cap);const same=REG.filter(x=>x.c===r.c&&x!==r&&capOf(x));
-   if(Math.random()<.65)return mk(L,TT(`Qual é a capital de ${regName(r)}?`,`What is the capital of ${regName(r)}?`),null,capOf(r),fill(shuf(same).map(capOf).concat(shuf(g.filter(x=>x!==r)).map(capOf)),REG.filter(capOf).slice(0,400).map(capOf)),{U:uniq(REG.filter(capOf).map(capOf)),k:'rcap'+r.id,info:nm(r)});
-   return mk(L,TT(`${capOf(r)} é a capital de que região ${dcn(r.c)}?`,`${capOf(r)} is the capital of which region of ${cn(r.c)}?`),null,nm(r),fill(shuf(same).map(nm),REG.filter(x=>x.c===r.c).map(nm).concat(g.map(nm))),{U:REG.filter(x=>x.c===r.c).map(nm),k:'rcapr'+r.id})}},
+   if(Math.random()<.65)return mk(L,TT(`${regName(r)}: capital?`,`${regName(r)}: capital?`),null,capOf(r),fill(shuf(same).map(capOf).concat(shuf(g.filter(x=>x!==r)).map(capOf)),REG.filter(capOf).slice(0,400).map(capOf)),{U:uniq(REG.filter(capOf).map(capOf)),k:'rcap'+r.id,info:nm(r)});
+   return mk(L,TT(`${capOf(r)}: região?`,`${capOf(r)}: region?`),null,nm(r),fill(shuf(same).map(nm),REG.filter(x=>x.c===r.c).map(nm).concat(g.map(nm))),{U:REG.filter(x=>x.c===r.c).map(nm),k:'rcapr'+r.id})}},
  {id:'regm',t:()=>TT('Regiões no mapa','Regions on the map'),size:20,items:()=>REG.slice().sort((a,b)=>b.sl-a.sl),gen(r,L,g){
    const same=REG.filter(x=>x.c===r.c&&x!==r);
-   return mk(L,TT(`Que região ${dcn(r.c)} está assinalada?`,`Which region of ${cn(r.c)} is highlighted?`),{t:'rmap',id:r.id,c:r.c},nm(r),fill(shuf(same).map(nm),g.map(nm)),{U:REG.filter(x=>x.c===r.c).map(nm),k:'rmap'+r.id})}},
+   return mk(L,TT('Região?','Region?'),{t:'rmap',id:r.id,c:r.c},nm(r),fill(shuf(same).map(nm),g.map(nm)),{U:REG.filter(x=>x.c===r.c).map(nm),k:'rmap'+r.id})}},
  {id:'cidm',t:()=>TT('Cidades','Cities'),size:20,items:()=>CIT.slice().sort((a,b)=>(b.sl||0)-(a.sl||0)||b.pop-a.pop),gen(ct,L,g){
    const c=byC[ct.c];const same=CIT.filter(x=>x!==ct&&(x.c===ct.c||(c&&byC[x.c]&&L2(byC[x.c].sub)===L2(c.sub))));
-   if(Math.random()<.55)return mk(L,TT('Que cidade está assinalada no mapa?','Which city is marked on the map?'),{t:'pt',lon:ct.lon,lat:ct.lat,z:L},nm(ct),fill(shuf(same).slice(0,4).map(nm).concat(shuf(g.filter(x=>x!==ct)).map(nm)),CIT.map(nm)),{U:CIT.map(nm),k:'cty'+ct.id,info:cn(ct.c)+' · '+fmt(ct.pop)});
-   return mk(L,TT(`Em que país fica a cidade de ${nm(ct)}?`,`Which country is the city of ${nm(ct)} in?`),null,cn(ct.c),c?ctryC(c,3,[]):CN(),{U:CN(),k:'ctc'+ct.id,info:fmt(ct.pop)+' '+TT('habitantes','people')})}},
+   if(Math.random()<.55)return mk(L,TT('Cidade?','City?'),{t:'pt',lon:ct.lon,lat:ct.lat,z:L},nm(ct),fill(shuf(same).slice(0,4).map(nm).concat(shuf(g.filter(x=>x!==ct)).map(nm)),CIT.map(nm)),{U:CIT.map(nm),k:'cty'+ct.id,info:cn(ct.c)+' · '+fmt(ct.pop)});
+   return mk(L,TT(`${nm(ct)}: país?`,`${nm(ct)}: country?`),null,cn(ct.c),c?ctryC(c,3,[]):CN(),{U:CN(),k:'ctc'+ct.id,info:fmt(ct.pop)+' '+TT('habitantes','people')})}},
  {id:'cidb',t:()=>TT('Bandeiras de cidades','City flags'),size:20,items:()=>CIT.filter(x=>x.fl).sort((a,b)=>(b.sl||0)-(a.sl||0)),gen(ct,L,g){
    const names=fill(shuf(g.filter(x=>x!==ct)).map(nm).concat(shuf(CIT.filter(x=>x.fl&&x.c===ct.c&&x!==ct)).map(nm)),CIT.filter(x=>x.fl).map(nm));
-   return mk(L,TT('De que cidade é esta bandeira?','Which city does this flag belong to?'),{t:'img',u:cflagUrl(ct.id)},nm(ct),names,{U:CIT.filter(x=>x.fl).map(nm),k:'cfl'+ct.id,info:cn(ct.c)})}},
+   return mk(L,TT('Cidade?','City?'),{t:'img',u:cflagUrl(ct.id)},nm(ct),names,{U:CIT.filter(x=>x.fl).map(nm),k:'cfl'+ct.id,info:cn(ct.c)})}},
  {id:'pico',t:()=>TT('Montanhas e picos','Mountains and peaks'),size:15,items:()=>{const hp=RANK.filter(c=>c.hp).map(c=>({id:'hp'+c.id,n:c.hp.n,alt:c.hp.alt,lon:c.hp.lon,lat:c.hp.lat,cs:[c.id],hpOf:c.id}));const seen=new Set(hp.map(x=>norm(nm(x))));return NA('pk').filter(p=>!seen.has(norm(nm(p)))).concat(hp).sort((a,b)=>b.alt-a.alt)},gen(p,L,g){
    const r=Math.random();const names=fill(shuf(g.filter(x=>x!==p)).map(nm),NA('pk').map(nm));
-   if(p.hpOf&&r<.35)return mk(L,TT(`Qual é o ponto mais alto ${dcn(p.hpOf)}?`,`What is the highest point of ${cn(p.hpOf)}?`),null,nm(p),names,{U:NA('pk').map(nm).concat(RANK.filter(c=>c.hp).map(c=>nm(c.hp))),k:'hp'+p.id,info:fmt(p.alt)+' m'});
-   if(r<.6)return mk(L,TT('Que montanha está assinalada no mapa?','Which mountain is marked on the map?'),{t:'pt',lon:p.lon,lat:p.lat,z:L},nm(p),names,{U:names,k:'pkm'+p.id,info:fmt(p.alt)+' m · '+csTxt(p.cs)});
-   if(r<.8&&L<4){const q=cmpQ(L,g,p,x=>x.alt,TT('Qual destas montanhas é a mais alta?','Which of these mountains is the highest?'),'m',1,'pka');if(q)return q}
-   return countryQ(L,p,TT(`Em que país fica ${nm(p)}?`,`Which country is ${nm(p)} in?`))}},
+   if(p.hpOf&&r<.35)return mk(L,TT(`Ponto mais alto ${dcn(p.hpOf)}?`,`Highest point of ${cn(p.hpOf)}?`),null,nm(p),names,{U:NA('pk').map(nm).concat(RANK.filter(c=>c.hp).map(c=>nm(c.hp))),k:'hp'+p.id,info:fmt(p.alt)+' m'});
+   if(r<.6)return mk(L,TT('Montanha?','Mountain?'),{t:'pt',lon:p.lon,lat:p.lat,z:L},nm(p),names,{U:names,k:'pkm'+p.id,info:fmt(p.alt)+' m · '+csTxt(p.cs)});
+   if(r<.8&&L<4){const q=cmpQ(L,g,p,x=>x.alt,TT('A mais alta?','Highest?'),'m',1,'pka');if(q)return q}
+   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`))}},
  {id:'cord',t:()=>TT('Cordilheiras','Mountain ranges'),size:13,items:()=>NA('rng'),gen(p,L,g){
-   if(Math.random()<.6)return mk(L,TT('Que cordilheira está assinalada?','Which mountain range is highlighted?'),{t:'poly',k:'rng',id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('rng').map(nm)),{U:NA('rng').map(nm),k:'rng'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`Por que país passa ${nm(p)}?`,`Which country does the ${nm(p)} range cross?`),{v:{t:'poly',k:'rng',id:p.id}})}},
+   if(Math.random()<.6)return mk(L,TT('Cordilheira?','Mountain range?'),{t:'poly',k:'rng',id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('rng').map(nm)),{U:NA('rng').map(nm),k:'rng'+p.id,info:csTxt(p.cs)});
+   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:'rng',id:p.id}})}},
  {id:'vulc',t:()=>TT('Vulcões','Volcanoes'),size:14,items:()=>(PHS.vulc||[]),gen(p,L,g){
    const names=fill(shuf(g.filter(x=>x!==p)).map(nm),(PHS.vulc||[]).map(nm));
-   if(Math.random()<.55)return mk(L,TT('Que vulcão está assinalado no mapa?','Which volcano is marked on the map?'),{t:'pt',lon:p.lon,lat:p.lat,z:L},nm(p),names,{U:names,k:'vm'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`Em que país fica ${/^(vulcão|monte)/i.test(nm(p))?nm(p):'o vulcão '+nm(p)}?`,`Which country is the volcano ${nm(p)} in?`),p.ph?{v:{t:'photo',id:p.id}}:{})}},
+   if(Math.random()<.55)return mk(L,TT('Vulcão?','Volcano?'),{t:'pt',lon:p.lon,lat:p.lat,z:L},nm(p),names,{U:names,k:'vm'+p.id,info:csTxt(p.cs)});
+   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),p.ph?{v:{t:'photo',id:p.id}}:{})}},
  {id:'rios',t:()=>TT('Rios','Rivers'),size:15,items:()=>NA('riv'),gen(p,L,g){
    const names=fill(shuf(g.filter(x=>x!==p)).map(nm),NA('riv').map(nm));const r=Math.random();
-   if(r<.55)return mk(L,TT('Que rio está assinalado no mapa?','Which river is highlighted on the map?'),{t:'line',k:'riv',id:p.id},nm(p),names,{U:NA('riv').map(nm),k:'rv'+p.id,info:csTxt(p.cs)});
-   if(r<.75&&p.m&&L2(p.m)){const ms=uniq(NA('riv').filter(x=>x.m&&L2(x.m)).map(x=>L2(x.m)));return mk(L,TT(`Onde desagua o rio ${nm(p)}?`,`Where does the ${nm(p)} river flow into?`),{t:'line',k:'riv',id:p.id},L2(p.m),shuf(ms),{U:ms,k:'rvm'+p.id})}
-   return countryQ(L,p,TT(`Por que país passa o rio ${nm(p)}?`,`Which country does the ${nm(p)} river flow through?`),{v:{t:'line',k:'riv',id:p.id}})}},
+   if(r<.55)return mk(L,TT('Rio?','River?'),{t:'line',k:'riv',id:p.id},nm(p),names,{U:NA('riv').map(nm),k:'rv'+p.id,info:csTxt(p.cs)});
+   if(r<.75&&p.m&&L2(p.m)){const ms=uniq(NA('riv').filter(x=>x.m&&L2(x.m)).map(x=>L2(x.m)));return mk(L,TT(`Rio ${nm(p)}: foz?`,`${nm(p)} river: mouth?`),{t:'line',k:'riv',id:p.id},L2(p.m),shuf(ms),{U:ms,k:'rvm'+p.id})}
+   return countryQ(L,p,TT(`Rio ${nm(p)}: país?`,`${nm(p)} river: country?`),{v:{t:'line',k:'riv',id:p.id}})}},
  {id:'lago',t:()=>TT('Lagos','Lakes'),size:13,items:()=>NA('lak'),gen(p,L,g){
-   if(Math.random()<.55)return mk(L,TT('Que lago está assinalado?','Which lake is highlighted?'),{t:'poly',k:'lak',id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('lak').map(nm)),{U:NA('lak').map(nm),k:'lk'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`Em que país fica ${/^lago/i.test(nm(p))?'o '+nm(p):'o lago '+nm(p)}?`,`Which country is ${nm(p)} in?`),{v:{t:'poly',k:'lak',id:p.id}})}},
+   if(Math.random()<.55)return mk(L,TT('Lago?','Lake?'),{t:'poly',k:'lak',id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('lak').map(nm)),{U:NA('lak').map(nm),k:'lk'+p.id,info:csTxt(p.cs)});
+   return countryQ(L,p,TT(`${/^lago/i.test(nm(p))?nm(p):'Lago '+nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:'lak',id:p.id}})}},
  {id:'mare',t:()=>TT('Mares, oceanos e golfos','Seas, oceans and gulfs'),size:14,items:()=>NA('sea').concat(NA('gul')),gen(p,L,g){
    const all=NA('sea').concat(NA('gul'));
-   if(Math.random()<.65||!(p.cs||[]).length)return mk(L,TT('Que mar ou golfo está assinalado?','Which sea or gulf is highlighted?'),{t:'poly',k:p.id.slice(0,3),id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),all.map(nm)),{U:all.map(nm),k:'se'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`Que país é banhado por ${nm(p)}?`,`Which country has a coast on the ${nm(p)}?`),{v:{t:'poly',k:p.id.slice(0,3),id:p.id}})}},
+   if(Math.random()<.65||!(p.cs||[]).length)return mk(L,TT('Mar ou golfo?','Sea or gulf?'),{t:'poly',k:p.id.slice(0,3),id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),all.map(nm)),{U:all.map(nm),k:'se'+p.id,info:csTxt(p.cs)});
+   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:p.id.slice(0,3),id:p.id}})}},
  {id:'estr',t:()=>TT('Estreitos e canais','Straits and canals'),size:12,items:()=>NA('str').concat((PHS.can||[])),gen(p,L,g){
    const all=NA('str').map(nm).concat((PHS.can||[]).map(nm));
    const v=p.k==='can'?{t:'pt',lon:p.lon,lat:p.lat,z:Math.max(2,L)}:{t:'poly',k:'str',id:p.id};
-   if(Math.random()<.65||!(p.cs||[]).length)return mk(L,TT('Que estreito ou canal está assinalado?','Which strait or canal is highlighted?'),v,nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),all),{U:all,k:'st'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`Junto a que país fica ${nm(p)}?`,`Which country is next to the ${nm(p)}?`),{v})}},
+   if(Math.random()<.65||!(p.cs||[]).length)return mk(L,TT('Estreito ou canal?','Strait or canal?'),v,nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),all),{U:all,k:'st'+p.id,info:csTxt(p.cs)});
+   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v})}},
  {id:'ilha',t:()=>TT('Ilhas e penínsulas','Islands and peninsulas'),size:15,items:()=>{const a=NA('isl'),b=NA('arc'),c=NA('pen');const out=[];for(let i=0;i<Math.max(a.length,b.length,c.length);i++){if(a[i])out.push(a[i]);if(b[i])out.push(b[i]);if(c[i])out.push(c[i])}return out},gen(p,L,g){
-   const kk=p.id.slice(0,3);const all=NA(kk).map(nm);const qq={isl:TT('Que ilha está assinalada?','Which island is highlighted?'),arc:TT('Que arquipélago está assinalado?','Which archipelago is highlighted?'),pen:TT('Que península está assinalada?','Which peninsula is highlighted?')}[kk];
+   const kk=p.id.slice(0,3);const all=NA(kk).map(nm);const qq={isl:TT('Ilha?','Island?'),arc:TT('Arquipélago?','Archipelago?'),pen:TT('Península?','Peninsula?')}[kk];
    if(Math.random()<.6||!(p.cs||[]).length)return mk(L,qq,{t:'poly',k:kk,id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p&&x.id.slice(0,3)===kk)).map(nm),all),{U:all,k:'is'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`A que país pertence ${nm(p)}?`,`Which country does ${nm(p)} belong to?`),{v:{t:'poly',k:kk,id:p.id}})}},
+   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:kk,id:p.id}})}},
  {id:'dese',t:()=>TT('Desertos','Deserts'),size:12,items:()=>NA('des'),gen(p,L,g){
-   if(Math.random()<.6)return mk(L,TT('Que deserto está assinalado?','Which desert is highlighted?'),{t:'poly',k:'des',id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('des').map(nm)),{U:NA('des').map(nm),k:'ds'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`Em que país fica ${nm(p)}?`,`Which country is ${nm(p)} in?`),{v:{t:'poly',k:'des',id:p.id}})}},
- {id:'cata',t:()=>TT('Cataratas e glaciares','Waterfalls and glaciers'),size:15,items:()=>(PHS.cata||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,p.k==='glac'?TT('Que glaciar é este?','Which glacier is this?'):TT('Que catarata é esta?','Which waterfall is this?'),x=>x.k===p.k)},
- {id:'monu',t:()=>TT('Monumentos','Landmarks'),size:20,items:()=>(PHS.monu||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,TT('Que monumento é este?','Which landmark is this?'))},
- {id:'unes',t:()=>TT('Património UNESCO','UNESCO World Heritage'),size:20,items:()=>(PHS.unes||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,TT('Que Património Mundial é este?','Which World Heritage Site is this?'))},
- {id:'parq',t:()=>TT('Parques nacionais','National parks'),size:15,items:()=>(PHS.parq||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,TT('Que parque nacional é este?','Which national park is this?'))}
+   if(Math.random()<.6)return mk(L,TT('Deserto?','Desert?'),{t:'poly',k:'des',id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('des').map(nm)),{U:NA('des').map(nm),k:'ds'+p.id,info:csTxt(p.cs)});
+   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:'des',id:p.id}})}},
+ {id:'cata',t:()=>TT('Cataratas e glaciares','Waterfalls and glaciers'),size:15,items:()=>(PHS.cata||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,p.k==='glac'?TT('Glaciar?','Glacier?'):TT('Catarata?','Waterfall?'),x=>x.k===p.k)},
+ {id:'monu',t:()=>TT('Monumentos','Landmarks'),size:20,items:()=>(PHS.monu||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,TT('Monumento?','Landmark?'))},
+ {id:'unes',t:()=>TT('Património UNESCO','UNESCO World Heritage'),size:20,items:()=>(PHS.unes||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,TT('Património Mundial?','World Heritage Site?'))},
+ {id:'parq',t:()=>TT('Parques nacionais','National parks'),size:15,items:()=>(PHS.parq||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,TT('Parque nacional?','National park?'))}
 ];
 function photoQ(p,L,g,qq,f){
-  const same=(PHS[p.cat]||[]).filter(x=>x.ph&&(!f||f(x)));if(same.length<4)return countryQ(L,p,TT(`Em que país fica: ${nm(p)}?`,`Which country is this in: ${nm(p)}?`),{v:{t:'photo',id:p.id}});const names=fill(shuf(g.filter(x=>x!==p&&(!f||f(x)))).map(nm),same.map(nm));
+  const same=(PHS[p.cat]||[]).filter(x=>x.ph&&(!f||f(x)));if(same.length<4)return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'photo',id:p.id}});const names=fill(shuf(g.filter(x=>x!==p&&(!f||f(x)))).map(nm),same.map(nm));
   if(Math.random()<.65)return mk(L,qq,{t:'photo',id:p.id},nm(p),names,{U:same.map(nm),k:'ph'+p.id,info:csTxt(p.cs)});
-  return countryQ(L,p,TT(`Em que país fica: ${nm(p)}?`,`Which country is this in: ${nm(p)}?`),{v:{t:'photo',id:p.id}});
+  return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'photo',id:p.id}});
 }
+// conjuntos maiores (40 perguntas); o progresso dos conjuntos antigos passa para os novos
+T.forEach(t=>{if(t.size&&!t.groupsFn){t.size0=t.size;t.size=Math.max(t.size,40)}});
+function regroupSets(){if(!S.sets||S.gv>=2){S.gv=2;return}
+  const ns={};let refund=0;
+  const put=(k,st)=>{const a=ns[k];if(!a){ns[k]=Object.assign({},st);return}refund+=Math.min(a.lv||1,st.lv||1);const sel=(a.sel||st.sel)?Math.max(a.sel||0,st.sel||0):0;a.lv=Math.max(a.lv||1,st.lv||1);a.sel=sel};
+  for(const k in S.sets){const p=k.split('|');const t=p[0],g=+p[1];const tp=TP[t];
+    if(!tp||!tp.size0||tp.size0===tp.size||isNaN(g)){put(k,S.sets[k]);continue}
+    let old;try{old=chunk(tp.items(),tp.size0)}catch(e){put(k,S.sets[k]);continue}
+    if(!old[g]){put(k,S.sets[k]);continue}
+    let idx=0;for(let i=0;i<g;i++)idx+=old[i].length;
+    const G=groups(tp);let ng=0,acc=0;for(let i=0;i<G.length;i++){if(idx<acc+G[i].length){ng=i;break}acc+=G[i].length;ng=i}
+    put(t+'|'+ng,S.sets[k])}
+  S.sets=ns;S.unl=(S.unl||0)+refund;S.gv=2}
 const TP={};T.forEach(t=>{TP[t.id]=t;Object.defineProperty(t,'tt',{get(){return t.t()}})});
 const groups=t=>t.G||(t.G=chunk(t.items(),t.size));
 const gk=(t,g,L)=>t+'|'+g+'|'+L;
 const sk=(t,g)=>t+'|'+g;
 const START=[['band',0],['mapa',0]];
 function ensureSets(){if(S.sets)return;S.sets={};START.forEach(([t,g])=>{S.sets[sk(t,g)]={lv:1,sel:1}});S.unl=lvlInfo(S.xp).L-1}
-function fixSets(){for(const k in S.sets){const st=S.sets[k];if(st.sel==null)st.sel=st.lv;if(st.sel>st.lv)st.sel=st.lv;const[t,g]=k.split('|');if(!TP[t]||!groups(TP[t])[+g])delete S.sets[k]}}
+function fixSets(){regroupSets();for(const k in S.sets){const st=S.sets[k];if(st.sel==null)st.sel=st.lv;if(st.sel>st.lv)st.sel=st.lv;const[t,g]=k.split('|');if(!TP[t]||!groups(TP[t])[+g])delete S.sets[k]}}
 const setLv=st=>Math.min(st.sel||st.lv,4);
 const setName=key=>{const[t,g]=key.split('|');const tp=TP[t];return tp.t()+(groups(tp).length>1?' '+(+g+1):'')};
 const onKeys=()=>Object.keys(S.sets).filter(k=>S.sets[k].sel>0);
@@ -1091,7 +1135,7 @@ const tBonus=tid=>{const a=ACHT.find(x=>x.tp.includes(tid));return genBonus()+(a
 const fmtP=x=>x.toLocaleString((LANG==='en'?'en-GB':'pt-PT'),{maximumFractionDigits:2});
 function checkAch(){
   if(!S.tc)S.tc={};if(!S.alv)S.alv={};
-  for(const a of ACHT.concat(ACHG)){const k=achLv(a).k,old=S.alv[a.id];if(old!=null&&k>old)toast(`${a.t} subiu ao nível ${k}! +${fmtP(ACHP)}% de XP`);S.alv[a.id]=k}
+  for(const a of ACHT.concat(ACHG)){const k=achLv(a).k,old=S.alv[a.id];if(old!=null&&k>old)toast(LANG==='en'?`${window.__tr?__tr(a.t):a.t} reached level ${k}! +${fmtP(ACHP)}% XP`:`${a.t} subiu ao nível ${k}! +${fmtP(ACHP)}% de XP`);S.alv[a.id]=k}
   save();
 }
 function renderAch(){
@@ -1235,7 +1279,7 @@ function buildQs(keys,N){
   const qs=[],seen=new Set(),bags={};let guard=0;
   while(qs.length<N&&guard<N*40){guard++;const key=rnd(keys);const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
     if(!bags[key]||!bags[key].length)bags[key]=shuf(grp);const it=bags[key].pop();let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}
-    if(!q)continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
+    if(!q||q.a==null||(q.o&&q.o.some(x=>x==null)))continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
     seen.add(q.k);q.L=L;q.tid=t;q.sk=key;qs.push(q)}
   return qs;
 }
@@ -1472,6 +1516,7 @@ function renderProf(){
   const au=AUTH.get();
   $('#pfBody').innerHTML=profHtml(me)+`<button class="btn" id="pfEdit" style="flex:none">Editar perfil</button>
    <div class="acct tile"><b style="font-family:var(--fh);font-size:17px">Conta</b>${au?`<span>Entraste como <b>${esc(au.email)}</b>. O progresso fica guardado na conta e podes continuar noutro telemóvel.</span><span class="muted" id="pfSync"></span><div class="row"><button class="btn alt" id="pfSyncB">Guardar agora</button><button class="btn alt" id="pfOut">Sair</button></div>`:`<span class="muted">Opcional: cria uma conta com email e palavra-passe para continuares o jogo noutro telemóvel.</span><div class="row"><button class="btn" id="pfReg">Criar conta</button><button class="btn alt" id="pfIn">Entrar</button></div>`}</div>`;
+  $('#pfBody').insertAdjacentHTML('beforeend',qOthersHtml('gw'));if(au)token().then(t=>qOthersCloud('gw',SB,SBK,t));
   $('#pfEdit').onclick=()=>editProfile(renderProf);
   if(au){$('#pfOut').onclick=()=>{AUTH.set(null);toast('Saíste da conta. O progresso continua neste telemóvel.');renderProf()};$('#pfSyncB').onclick=()=>cloudSave(true).then(()=>renderProf())}
   else{$('#pfReg').onclick=()=>authForm('up');$('#pfIn').onclick=()=>authForm('in')}
@@ -1488,13 +1533,13 @@ function editProfile(done){
     $('#peErr').textContent='A guardar…';const r=await submitScore();
     if(r==='nick_taken'){Object.assign(S,old);$('#peErr').textContent='Esse nome já existe. Escolhe outro.';return}
     if(r!=='ok'){Object.assign(S,old);$('#peErr').textContent=r==='offline'?'Sem ligação. Tenta mais tarde.':'Não foi possível guardar ('+r+').';return}
-    save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
+    qSetNick(S.nick);save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
   });
   const prev=()=>{const pm=byName[$('#pePlace').value.trim()];const kk=$('#peK .on').dataset.k;$('#pePrev').innerHTML=pm?`<img src="${cleanImg(pm.id,kk)||cleanImg(pm.id,'f')||''}" style="max-height:66px" alt="">`:''};
   $('#pePlace').oninput=prev;$('#peK').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;$$('#peK button').forEach(x=>x.classList.toggle('on',x===b));prev()};prev();
 }
 // ---------- conta (opcional) com email e palavra-passe ----------
-const AUTH={get(){return store.get('gw_auth',null)},set(v){if(v)store.set('gw_auth',v);else try{localStorage.removeItem('gw_auth')}catch(e){}}};
+const AUTH={get(){return qAuthGet('gw')},set(v){qAuthSet('gw',v)}};
 async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('erro '+r.status));return j}
 const keepAuth=j=>{AUTH.set({at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:j.user&&j.user.email,uid:j.user&&j.user.id})};
 async function token(){let a=AUTH.get();if(!a)return null;if(Date.now()>a.exp){try{keepAuth(await authReq('token?grant_type=refresh_token',{refresh_token:a.rt}));a=AUTH.get()}catch(e){return null}}return a}
@@ -1598,18 +1643,18 @@ $('#eList').onclick=async e=>{
   if(t==='pho'){const p=PH[id]||(PHS.vulc||[]).find(x=>x.id===id);title=nm(p);
     h=(p.ph?`<div class="tile" style="padding:6px;flex:none"><img src="${photoUrl(p.id)}" alt="" style="width:100%;max-height:260px;object-fit:contain;display:block"></div><p class="tdesc" style="font-size:12px">${TT('Foto','Photo')}: Wikimedia Commons${p.ph?` · <a class="lnk" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.ph)}" target="_blank" rel="noopener">${TT('autor e licença','author and licence')}</a>`:''}</p>`:'')+
     (p.lon!=null?vbox(drawPoint(p.lon,p.lat,2)):'')+dl([[TT('País','Country'),esc(csTxt(p.cs))],[TT('Altitude','Elevation'),p.alt?fmt(p.alt)+' m':null],[TT('Desde','Since'),p.y||null]])+wiki(nm(p))}
-  if(t==='nat'){const k=id.slice(0,3);const p=(k==='can'?(PHS.can||[]):NA(k)).find(x=>x.id===id);title=nm(p);
+  if(t==='nat'){let k=null,p=null;for(const kk of ['isl','arc','pen','sea','gul','str','pk','rng','riv','lak','des']){p=NA(kk).find(x=>x.id===id);if(p){k=kk;break}}if(!p){p=(PHS.can||[]).find(x=>x.id===id);k='can'}if(!p)return;title=nm(p);
     const v=k==='riv'?drawLine('riv',id):k==='pk'||k==='can'||!p.p?drawPoint(p.lon,p.lat,2):drawPoly(k,id);
     h=vbox(v)+dl([[TT('Países','Countries'),esc(csTxt(p.cs))||null],[TT('Altitude','Elevation'),p.alt?fmt(p.alt)+' m':null],[TT('Desagua','Flows into'),p.m?esc(L2(p.m)):null]])+wiki(nm(p))}
   $('#sTitle').textContent=title;$('#sBody').innerHTML=h;go('sheet');
 };
 
 // ================= LÍNGUA (botões nas definições) =================
-function setLang(l){try{localStorage.setItem('gw_lang',l)}catch(e){}location.reload()}
+function setLang(l){qSetLang('gw',l);location.reload()}
 $$('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.onclick=()=>{if(b.dataset.lang!==LANG)setLang(b.dataset.lang)}});
 
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));
-if(!S.since)S.since=today();ensureSets();fixSets();fixPuzzle();save();
+if(!S.since)S.since=today();if(!S.nick&&qNick())S.nick=qNick();ensureSets();fixSets();fixPuzzle();save();
 $$('[data-ico]').forEach(e=>{e.innerHTML=ICO[e.dataset.ico]});ensureQuests();checkAch();renderMenu();
 if(S.nick)submitScore();
 window.__cloud=()=>cloudSave();

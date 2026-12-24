@@ -441,6 +441,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="stBack" aria-label="Voltar">‹</button><h2>Definições</h2></div></header>
  <div class="set">
   <div class="setrow tile"><span>Aspeto</span><div class="seg" id="stTheme"><button data-th="auto">Auto</button><button data-th="light">Claro</button><button data-th="dark">Escuro</button></div></div>
+  <div class="setrow tile"><span>Língua</span><div class="seg" id="stLang"><button data-lang="pt">Português</button><button data-lang="en">English</button></div></div>
   <div class="setrow tile"><span>Nome no ranking<br><small class="muted" id="stNick"></small></span><button class="btn" style="flex:none;min-height:40px" id="stNickB">Mudar</button></div>
   <div class="row"><button class="btn alt" id="bVerif">Verificar imagens</button><button class="btn alt" id="bReset">Apagar progresso</button></div>
   <div class="cred tile scroll">
@@ -649,6 +650,129 @@ const IMGLIST=["img/f/0101.webp", "img/f/0102.webp", "img/f/0103.webp", "img/f/0
 
 </script>
 <script>
+// ================= PARTILHADO ENTRE TODOS OS QUIZZES =================
+// conta, nome e língua comuns; cada quiz tem o seu progresso e o seu ranking
+const QZ=[
+ {k:'gp',n:{pt:'Geografia de Portugal',en:'Portugal Geography'},u:'/Geografia-pt/',c:'#1546a0',t:'gp'},
+ {k:'gw',n:{pt:'Geografia do Mundo',en:'World Geography'},u:'/Geografia-pt/mundo/',c:'#1f6b40',t:'gw'},
+ {k:'ga',n:{pt:'Artes',en:'Arts'},u:'/Geografia-pt/artes/',c:'#8c2f39',t:'ga'},
+ {k:'gm',n:{pt:'Música',en:'Music'},u:'/Geografia-pt/musica/',c:'#2b2f36',t:'gm'},
+ {k:'gf',n:{pt:'Cinema',en:'Movies'},u:'/Geografia-pt/cinema/',c:'#c8960c',t:'gf'},
+ {k:'gc',n:{pt:'Ciências',en:'Science'},u:'/Geografia-pt/ciencias/',c:'#b4531f',t:'gc'}];
+function qGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function qSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function qLang(app){const v=qGet('q_lang')||qGet(app+'_lang');if(v==='pt'||v==='en')return v;return((navigator.language||'pt').slice(0,2)==='pt')?'pt':'en'}
+function qSetLang(app,l){qSet('q_lang',l);qSet(app+'_lang',l)}
+// sessão da conta comum (a do quiz antigo passa para a comum na primeira vez)
+function qAuthGet(app){let a=null;try{a=JSON.parse(qGet('q_auth')||'null')}catch(e){}if(!a){try{a=JSON.parse(qGet(app+'_auth')||'null')}catch(e){}if(a)qSet('q_auth',JSON.stringify(a))}return a}
+function qAuthSet(app,v){if(v)qSet('q_auth',JSON.stringify(v));else{qSet('q_auth',null);QZ.forEach(q=>qSet(q.k+'_auth',null))}}
+// nome comum
+const qNick=()=>qGet('q_nick')||'';
+const qSetNick=n=>{if(n)qSet('q_nick',n)};
+const qLvl=xp=>{let L=1,x=xp||0;const LN=l=>Math.round(37000*Math.pow(1.035,l-1));while(x>=LN(L)&&L<10000){x-=LN(L);L++}return L};
+const qFmt=n=>(n||0).toLocaleString(qLang('gp')==='en'?'en-GB':'pt-PT');
+function qLocalXp(k){try{const s=JSON.parse(qGet(k+'_save')||'null');return s&&s.xp||0}catch(e){return 0}}
+// lista "Os teus quizzes" para o perfil
+function qOthersHtml(cur){const en=qLang(cur)==='en';
+  return `<div class="tile qz-oth" style="padding:12px 14px;flex:none"><b style="font-family:var(--fh);font-size:17px">${en?'Your quizzes':'Os teus quizzes'}</b>`+
+  QZ.map(q=>{const xp=qLocalXp(q.k);return `<a href="${q.u}" class="qz-row" data-qz="${q.k}" style="display:flex;align-items:center;gap:10px;padding:8px 0;color:inherit;text-decoration:none;border-top:1px solid var(--line)"><span style="width:12px;height:12px;border-radius:3px;background:${q.c};flex:none"></span><span style="flex:1;font-weight:800">${q.n[en?'en':'pt']}${q.k===cur?(en?' (this one)':' (este)'):''}</span><span class="muted qz-xp" style="font-size:13px;font-weight:800">${xp?(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP':(en?'Not played':'Por jogar')}</span></a>`}).join('')+`</div>`}
+// com conta, junta o XP guardado na nuvem de cada quiz
+async function qOthersCloud(cur,SB,SBK,tok){if(!tok)return;const en=qLang(cur)==='en';
+  await Promise.all(QZ.map(async q=>{try{const r=await fetch(SB+'/rest/v1/'+q.t+'_saves?select=xp&user_id=eq.'+tok.uid,{headers:{apikey:SBK,Authorization:'Bearer '+tok.at}});const j=await r.json();const xp=Math.max(qLocalXp(q.k),j&&j[0]&&j[0].xp||0);
+    const el=document.querySelector(`.qz-row[data-qz="${q.k}"] .qz-xp`);if(el&&xp)el.textContent=(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP'}catch(e){}}))}
+
+const QAPP="gp";
+const XA={'Geografia':'Portugal','de Portugal':'Geography','Sem localidade':'No town','O teu concelho':'Your municipality',
+'Aldeias históricas':'Historic villages','Altitude':'Altitude','Área':'Area','Bandeiras':'Flags','Brasões':'Coats of arms','Cabos, praias e penínsulas':'Capes, beaches and peninsulas','Castelos':'Castles','Contornos':'Outlines','Distritos':'Districts','Gentílicos':'Demonyms','Ilhas':'Islands','Albufeiras e lagoas':'Reservoirs and lagoons','Municípios no mapa':'Municipalities on the map','Município e distrito':'Municipality and district','Monumentos':'Monuments','Parques naturais':'Nature parks','Pontes e barragens':'Bridges and dams','População':'Population','Rios':'Rivers','Serras':'Mountains','Património UNESCO':'UNESCO heritage',
+'Arquiteto':'Architect','Cartógrafo':'Cartographer','Cidadão':'Citizen','Demógrafo':'Demographer','Engenheiro':'Engineer','Marinheiro':'Sailor','Montanhista':'Mountaineer','Naturalista':'Naturalist','Vexilologista':'Vexillologist',
+'Altitude máxima':'Highest altitude','Desagua':'Mouth','Distrito':'District','Distrito / região':'District / region','Freguesias':'Parishes','Gentílico':'Demonym','Grupo':'Group','Ilha':'Island','Município':'Municipality','Municípios':'Municipalities','Nasce':'Source','Passa em':'Flows through','Património Mundial desde':'World Heritage since','Ponto mais alto':'Highest point','Superfície (aprox.)':'Surface (approx.)','Tipo':'Type','Área (aprox.)':'Area (approx.)','Área total':'Total area','Região':'Region','Brasão':'Coat of arms','Bandeira':'Flag'};
+const PA=[['Joga desde','Playing since'],['Foto: ver autor e licença','Photo: see author and licence']];
+const RA=[];
+// ================= TRADUÇÃO DA INTERFACE (inglês) =================
+// O texto gerado pelas perguntas já vem na língua certa (TT). Aqui traduz-se o texto fixo da interface:
+// primeiro frases inteiras, depois expressões dentro de frases (mais compridas primeiro) e padrões com números.
+(function(){
+let L=qLang(QAPP);
+if(L!=='en')return;
+document.documentElement.lang='en';
+const X={
+'Jogar':'Play','Outros quizzes':'Other quizzes','Voltar aos temas':'Back to topics','Dificuldade':'Difficulty','Nos temas com ▼ toca no nome para ver todos os conjuntos.':'For topics with ▼, tap the name to see all their sets.','Rankings':'Rankings','Definições':'Settings','Ajuda':'Help','Menu':'Menu','Voltar':'Back','Sair':'Quit','Continuar':'Continue','Seguinte':'Next','Anterior':'Previous','Instalar':'Install','Mudar':'Change','Perfil':'Profile','Loja':'Shop','Missões':'Quests','Conquistas':'Achievements','Enciclopédia':'Encyclopedia','Conjuntos':'Sets','Conjunto':'Set','Novo jogo':'New game','Treino':'Training','Treinar erros':'Practise mistakes','Saltar treino':'Skip training','Bónus':'Bonus','Bónus ×3':'Bonus ×3','Baús':'Chests','Pistas':'Hints','Puzzle':'Puzzle','Memória':'Memory','Jogo de memória':'Memory game','Jogo terminado':'Game over','Esta semana':'This week','Nível':'Level','Nível:':'Level:','XP':'XP','Aspeto':'Appearance','Auto':'Auto','Claro':'Light','Escuro':'Dark','Língua':'Language','Apagar progresso':'Delete progress','Nome no ranking':'Ranking name','Conjuntos de perguntas':'Question sets','Níveis dos conjuntos':'Set levels','Peças do puzzle':'Puzzle pieces','Procurar…':'Search…','Enviar sugestão ou erro':'Send a suggestion or report an error','Geografia':'World','do Mundo':'Geography','Missões e conquistas':'Quests and achievements','Bandeira':'Flag','Brasão':'Coat of arms','Brasões':'Coats of arms','Bandeiras':'Flags',
+'Encontra os 50 pares. Quanto mais depressa acabares, mais caixas escolhes no fim.':'Find the 50 pairs. The faster you finish, the more boxes you pick at the end.',
+'(sem resposta)':'(no answer)','A tua posição':'Your position','Abrir baú':'Open chest','Abrir prémios':'Open rewards','Agora não':'Not now','Ainda ninguém. Sê o primeiro!':'Nobody yet. Be the first!','Ainda não completaste nenhum puzzle.':"You haven't completed any puzzle yet.",'Ainda não confirmaste o email.':"You haven't confirmed your email yet.",'Ainda sem nome':'No name yet','Baú aberto!':'Chest opened!','Bónus diário':'Daily bonus','Criar perfil e entrar no ranking':'Create a profile and join the ranking','Experiência':'Experience','Tesouro':'Treasure','Treinador':'Trainer','Explorador':'Explorer','Viajante':'Traveller','Professor':'Teacher','Desafiante':'Challenger','Aventureiro':'Adventurer','Caçador de tesouros':'Treasure hunter','Assistente':'Assistant',
+'Vexilologista':'Vexillologist','Cidadão':'Citizen','Cartógrafo':'Cartographer','Marinheiro':'Sailor','Montanhista':'Mountaineer','Demógrafo':'Demographer','Arquiteto':'Architect','Naturalista':'Naturalist',
+'Missão diária':'Daily quest','Prémio da memória':'Memory reward','Prémio do puzzle':'Puzzle reward','Prémios recebidos!':'Rewards collected!','Que progresso usar?':'Which progress do you want to use?','Usar o da conta':"Use the account's",'Usar o deste telemóvel':"Use this phone's",'Volta amanhã para ganhar mais.':'Come back tomorrow for more.','Sem erros. Excelente!':'No mistakes. Excellent!','Sem ligação.':'No connection.','Sem ligação. Tenta mais tarde.':'No connection. Try again later.','Subiste de nível!':'Level up!','Sugestão ou erro':'Suggestion or error','Toca outra vez para apagar':'Tap again to delete','Total de níveis:':'Total levels:','Treino concluído!':'Training complete!','Previsão:':'Suggestion:','Guardado na conta.':'Saved to your account.','Nome guardado':'Name saved','Perfil guardado':'Profile saved','Obrigado! Mensagem enviada.':'Thank you! Message sent.','Conta criada. O progresso fica guardado nela.':'Account created. Your progress is saved in it.','Progresso da conta carregado.':'Account progress loaded.','Não foi possível criar perguntas.':'Could not create questions.','Não foi possível guardar.':'Could not save.',
+'Entrar':'Sign in','Criar conta':'Create account','Email':'Email','Palavra-passe':'Password','Guardar':'Save','Cancelar':'Cancel','Enviar':'Send','Fechar':'Close','Editar':'Edit','Editar perfil':'Edit profile','Sair da conta':'Sign out','Conta':'Account','Conta (opcional)':'Account (optional)','Estatísticas':'Statistics','Desde':'Since','Jogos':'Games','Respostas certas':'Correct answers','Puzzles':'Puzzles','Imagem':'Picture','Nome':'Name','País':'Country','Total':'Total','Semana':'Week','Por XP':'By XP','Por nível':'By level','Comprar':'Buy','Trocar':'Exchange','Escolhe':'Choose','Certas':'Correct','Erradas':'Wrong','Pergunta':'Question','Prémio':'Reward','Prémios':'Rewards','Completo':'Complete','Completos':'Completed','Puzzles completos':'Completed puzzles','Sem país':'No country','Boa!':'Nice!','Jogador':'Player','Gerais':'General','Temas':'Topics','A carregar…':'Loading…','Abrir':'Open','Fechar':'Close','Puzzle completo':'Puzzle complete','Não entra no jogo':'Not in the game','Opcional: cria uma conta com email e palavra-passe para continuares o jogo noutro telemóvel.':'Optional: create an account with email and password to continue the game on another phone.'
+};
+if(typeof XA!=='undefined')Object.assign(X,XA);
+const P=[
+['Diz o que encontraste (ex.: uma bandeira errada ou uma pergunta confusa).','Tell us what you found (e.g. a wrong flag or a confusing question).'],
+['Email válido e palavra-passe com pelo menos 6 caracteres.','A valid email and a password with at least 6 characters.'],
+['Enviámos um email de confirmação. Confirma e depois carrega em Entrar.','We sent you a confirmation email. Confirm it and then tap Sign in.'],
+['Esse email já tem conta. Carrega em Entrar.','That email already has an account. Tap Sign in.'],
+['Esse nome já existe. Escolhe outro.','That name is taken. Choose another.'],
+['Escolhe um conjunto novo ou sobe a dificuldade de um que já tens','Choose a new set or raise the difficulty of one you already have'],
+['As peças ganham-se no bónus e nos baús. Quando completares o puzzle descobres que sítio é e ganhas prémios a dobrar.','You win pieces in the bonus and in chests. When you complete the puzzle you find out which place it is and get double rewards.'],
+['A app foi renovada. O teu progresso foi mantido e recebeste 10 pistas e 2 baús de boas-vindas.','The app has been updated. Your progress was kept and you got 10 hints and 2 chests as a welcome gift.'],
+['Bem-vindo! Começas com 5 pistas e 1 baú.','Welcome! You start with 5 hints and 1 chest.'],
+['Imagem: a bandeira ou o brasão do teu país','Picture: the flag or coat of arms of your country'],
+['No treino as pistas são grátis e ganhas mais uma escolha no bónus.','Hints are free in training and you get one more pick in the bonus.'],
+['O nome tem de ter entre 2 e 16 letras.','The name must have 2 to 16 letters.'],
+['Saíste da conta. O progresso continua neste telemóvel.','You signed out. Your progress stays on this phone.'],
+['Se saíres perdes os 100 baús gastos.','If you quit you lose the 100 chests spent.'],
+['Sem ligação à internet. Os rankings precisam de rede; o jogo funciona sem ela.','No internet connection. Rankings need a connection; the game works without one.'],
+['Tem de ficar pelo menos um conjunto no jogo.','At least one set must stay in the game.'],
+['Não tens baús. Ganha-os no bónus e nas missões.',"You have no chests. Win them in the bonus and in quests."],
+['Não tens erros guardados. Muito bem!','No saved mistakes. Well done!'],
+['Toca num nível aberto para jogar esse conjunto nesse nível (os níveis mais baixos dão menos XP). Toca no nível aceso para tirar o conjunto do jogo. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um','Tap an unlocked level to play that set at that level (lower levels give less XP). Tap the lit level to take the set out of the game. Each time you level up you unlock a new set or raise the difficulty of one'],
+['O Bónus ×3 multiplica os prémios do próximo bónus no fim de um jogo. Tens','Bonus ×3 multiplies the rewards of the next bonus at the end of a game. You have'],
+['Encontra os 50 pares de imagens; quanto mais rápido acabares, mais caixas escolhes no fim (com prémios a dobrar).','Find the 50 pairs of pictures; the faster you finish, the more boxes you pick at the end (with double rewards).'],
+['peças. Ganham-se no bónus e nos baús. Toca para ver o puzzle e os que já completaste.','pieces. Win them in the bonus and in chests. Tap to see the puzzle and the ones you have completed.'],
+['Treino concluído! +1 escolha no bónus','Training complete! +1 bonus pick'],
+['Missão diária: +1 baú e +2 pistas','Daily quest: +1 chest and +2 hints'],
+['% de XP. As gerais contam em todas as perguntas (agora +','% XP. General ones count on every question (now +'],
+['%); as dos temas só nas perguntas desses temas.','%); topic ones only on questions from those topics.'],
+['Cada nível de conquista dá +','Each achievement level gives +'],
+['+1 por resposta certa no treino','+1 per correct answer in training'],['+1 por resposta certa no nível 4','+1 per correct answer at level 4'],['+1 por resposta certa em:','+1 per correct answer in:'],['+1 por resposta certa','+1 per correct answer'],['+1 por cada resposta','+1 per answer'],['+1 por cada nível do jogador','+1 per player level'],['+1 por missão cumprida','+1 per completed quest'],['+1 por cada baú ganho','+1 per chest won'],['+1 por pista usada','+1 per hint used'],
+['capitais, continentes, vizinhos, territórios, regiões e cidades','capitals, continents, neighbours, territories, regions and cities'],['bandeiras e brasões','flags and coats of arms'],['países no mapa e contornos','countries on the map and outlines'],['rios, lagos, mares, estreitos e ilhas','rivers, lakes, seas, straits and islands'],['montanhas, cordilheiras e vulcões','mountains, ranges and volcanoes'],['população, área, moedas e línguas','population, area, currencies and languages'],['monumentos e Património UNESCO','landmarks and UNESCO World Heritage'],['parques nacionais, desertos, cataratas e glaciares','national parks, deserts, waterfalls and glaciers'],
+['Precisas de 100 baús para jogar. Tens','You need 100 chests to play. You have'],['Na conta tens o nível','In your account you are level'],['Neste telemóvel tens o nível','On this phone you are level'],['Não foi possível guardar (','Could not save ('],['Erro ao começar:','Error starting:'],['caixas com prémios a dobrar.','boxes with double rewards.'],['níveis de conquistas','achievement levels'],['respostas em:','answers in:'],['Acabaste em','You finished in'],['Subiste ao nível','You reached level'],['passou ao nível','reached level'],['subiu ao nível','reached level'],['Puzzle completo:','Puzzle complete:'],['· Prémio:','· Reward:'],['— prémios ×','— rewards ×'],['no jogo','in the game'],
+['3 peças de puzzle','3 puzzle pieces'],['1 baú e 2 pistas','1 chest and 2 hints'],['e 1 baú','and 1 chest'],
+['Total de níveis:','Total levels:'],['Por abrir','Locked'],['Quantas perguntas?','How many questions?'],['para treinar','to practise'],['restantes','left'],['restante','left'],['Tempo esgotado',"Time's up"],['Errado','Wrong'],['Certo!','Correct!'],['Muito bem','Well done'],['Abrir caixas','Open boxes'],['Escolhe outro.','Choose another.'],['Escolhe','Pick'],['caixas','boxes'],['caixa','box'],['erros','mistakes'],['erro','mistake'],['perguntas','questions'],['conjuntos abertos','sets unlocked'],['respostas certas','correct answers'],['Puzzles completos','Completed puzzles'],['Joga desde','Playing since'],['Joga no nível','Plays at level'],['Completado a','Completed on'],['seguido:','in a row:'],['Dia','Day'],['Experiência','Experience'],['Tesouro','Treasure'],['Treinador','Trainer'],['Bónus ×3','Bonus ×3'],['Bónus','Bonus'],['conjuntos','sets'],['conjunto','set'],['jogos','games'],['Pergunta','Question'],['aberto!','unlocked!'],['Feito:','Done:'],['Baú:','Chest:'],
+['segundos','seconds'],['pistas','hints'],['pista','hint'],['baús','chests'],['baú','chest'],['peças','pieces'],['peça','piece'],['treinos','trainings'],['treino','training'],['níveis','levels'],['nível','level'],['Nível','Level'],['certas','correct'],['certa','correct'],
+];
+const R=[
+[/^Ganha (.+) XP\.$/,'Earn $1 XP.'],[/^Abre (\d+) baús\.$/,'Open $1 chests.'],[/^Completa (\d+) (treinos|treino)\.$/,(m,a,b)=>`Complete ${a} ${b==='treino'?'training':'trainings'}.`],
+[/^Acerta (\d+) respostas em: (.*)$/,'Get $1 correct answers in: $2'],[/^(\d+) de (\d+) peças$/,'$1 of $2 pieces'],[/^(\d+) de (\d+)$/,'$1 of $2'],
+[/^há (\d+) dias?$/,'$1 days ago'],[/^Desde (.+)$/,'Since $1']
+];
+if(typeof PA!=='undefined')P.push(...PA);if(typeof RA!=='undefined')R.unshift(...RA);
+const PL=P.slice().sort((a,b)=>b[0].length-a[0].length);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const PRE=PL.map(([a,b])=>[new RegExp((/^[\wÀ-ú]/.test(a)?'(^|[^\\wÀ-ú])':'()')+reEsc(a)+(/[\wÀ-ú]$/.test(a)?'(?![\\wÀ-ú])':''),'g'),b]);
+const cache=new Map();
+function tr(s){
+  const t=s.trim();if(!t||!/[A-Za-zÀ-ú]/.test(t))return s;
+  if(cache.has(s))return cache.get(s);
+  let out;
+  if(X[t])out=s.replace(t,X[t]);
+  else{for(const[re,rep]of R)if(re.test(t)){out=s.replace(t,t.replace(re,rep));break}
+    if(out==null){let u=s.replace(/(\d+) de (\d+)/g,'$1 of $2');for(const[re,rep]of PRE)u=u.replace(re,(m,p)=>(p||'')+rep);out=u}}
+  if(out==null)out=s;cache.set(s,out);return out;
+}
+window.__tr=tr;
+const SKIP=new Set(['SCRIPT','STYLE','svg','INPUT','TEXTAREA']);
+const DATA=el=>el&&el.closest&&!el.closest('dt')&&el.closest('[data-nt],.opts,.qtext,#eList,#sBody,#sTitle,.facts,.pics,.rr b');
+function walk(n){
+  if(n.nodeType===3){if(!DATA(n.parentElement)){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}return}
+  if(n.nodeType!==1||SKIP.has(n.nodeName)&&n.nodeName!=='INPUT'&&n.nodeName!=='TEXTAREA')return;
+  for(const a of['placeholder','aria-label','title'])if(n.hasAttribute&&n.hasAttribute(a)){const v=tr(n.getAttribute(a));if(v!==n.getAttribute(a))n.setAttribute(a,v)}
+  if(SKIP.has(n.nodeName))return;
+  for(const c of n.childNodes)walk(c);
+}
+const go=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();
+
+let LANG=qLang('gp');const TT=(pt,en)=>LANG==='en'?en:pt;
 {
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -658,7 +782,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const uniq=a=>[...new Set(a)];
-const fmt=n=>Number(n).toLocaleString('pt-PT');
+const fmt=n=>Number(n).toLocaleString((LANG==='en'?'en-GB':'pt-PT'));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
@@ -672,7 +796,30 @@ const DR=DISTN.concat(REGN);
 const CONT=MUN.filter(m=>m.r==='Continente');
 const inDist=d=>MUN.filter(m=>m.d===d);
 const ISLN=ILHAS.map(i=>i.n);
-const GRUPOS=['Grupo Oriental','Grupo Central','Grupo Ocidental','Arquipélago da Madeira'];
+const FQ={'Qual é o rio mais longo da Península Ibérica?':['Rio mais longo da Península Ibérica?','Longest river in Iberia?'],
+'Qual é o maior rio com nascente e foz em Portugal?':['Maior rio só português?','Longest river entirely in Portugal?'],
+'Que rio faz fronteira com Espanha no extremo norte?':['Rio da fronteira norte?','Northern border river?'],
+'Que rio faz fronteira com Espanha no Alentejo e Algarve?':['Rio da fronteira sul?','Southern border river?'],
+'Que rio corre de sul para norte e desagua em Setúbal?':['Rio que corre para norte até Setúbal?','River flowing north to Setúbal?'],
+'Que rio forma a Ria de Aveiro?':['Rio da Ria de Aveiro?','River of the Ria de Aveiro?'],
+'Em que rio ficam os Passadiços do Paiva?':['Rio dos Passadiços?','River of the Paiva Walkways?'],
+'Que rio passa pela região vinhateira do Alto Douro?':['Rio do Alto Douro Vinhateiro?','River of the Douro wine region?'],
+'Qual é o ponto mais alto de Portugal?':['Ponto mais alto de Portugal?','Highest point in Portugal?'],
+'Qual é o ponto mais alto de Portugal continental?':['Ponto mais alto do continente?','Highest point on the mainland?'],
+'Qual é o ponto mais alto da Madeira?':['Ponto mais alto da Madeira?','Highest point in Madeira?'],
+'Qual é o ponto mais alto do Algarve?':['Ponto mais alto do Algarve?','Highest point in the Algarve?'],
+'Onde fica o único parque nacional de Portugal?':['Único parque nacional?','The only national park?'],
+'Em que serra fica a aldeia do Piódão?':['Serra do Piódão?','Mountains of Piódão?'],
+'Que serra foi protegida por causa do lince-ibérico?':['Serra do lince-ibérico?','Iberian lynx mountains?'],
+'Qual é a maior ilha dos Açores?':['Maior ilha dos Açores?','Largest Azores island?'],
+'Qual é a ilha mais pequena dos Açores?':['Ilha mais pequena dos Açores?','Smallest Azores island?'],
+'Em que ilha fica o ponto mais alto de Portugal?':['Ilha do ponto mais alto?','Island of the highest point?'],
+'Em que ilha fica a cidade da Horta?':['Horta: ilha?','Horta: island?'],
+'Em que ilha fica Angra do Heroísmo?':['Angra do Heroísmo: ilha?','Angra do Heroísmo: island?'],
+'Em que ilha fica o vulcão dos Capelinhos?':['Capelinhos: ilha?','Capelinhos: island?']};
+const FQT=q=>FQ[q]?TT(FQ[q][0],FQ[q][1]):q;
+const GE=g=>LANG==='en'?({'Grupo Oriental':'Eastern Group','Grupo Central':'Central Group','Grupo Ocidental':'Western Group','Arquipélago da Madeira':'Madeira archipelago'}[g]||g):g;
+const GRUPOS=LANG==='en'?['Eastern Group','Central Group','Western Group','Madeira archipelago']:['Grupo Oriental','Grupo Central','Grupo Ocidental','Arquipélago da Madeira'];
 const RION=RIOS.map(r=>r.n);
 const FOZ=uniq(RIOS.map(r=>r.foz).filter(Boolean));
 const NASC=uniq(RIOS.map(r=>r.nasce).filter(Boolean));
@@ -758,7 +905,7 @@ const IC={
 };
 const icon=(id,sz)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${sz?`width="${sz}" height="${sz}"`:''}>${IC[id]}</svg>`;
 const NOPT=[4,6,8];
-const LVN=['4 opções','6 opções','8 opções','Escrever a resposta'];
+const LVN=LANG==='en'?['4 options','6 options','8 options','Type the answer']:['4 opções','6 opções','8 opções','Escrever a resposta'];
 // pergunta: cands já vêm por ordem de preferência; U = lista para as previsões do nível 4
 function mk(L,q,v,a,cands,extra){
   const o={q,v,a,...extra};
@@ -781,7 +928,7 @@ function photoQ(p,L,g,qq,f){
   const same=PHOTOS.filter(x=>x.cat===p.cat&&(!f||f(x)));const names=fill(shuf(g.filter(x=>x!==p&&(!f||f(x))).map(x=>x.n)),same.map(x=>x.n));
   const U=same.map(x=>x.n);
   if(Math.random()<.7||p.cat==='aldh'&&p.n===p.mn)return mk(L,qq,{t:'photo',id:p.id},p.n,names,{U,k:'ph'+p.id,info:p.mn+' · '+p.d});
-  const m=byId[p.m];return mk(L,`Em que município fica ${deN(p.n)}?`,{t:'photo',id:p.id},m.n,munC(m,3,[]),{U:ALLN,k:'phm'+p.id,info:m.d});
+  const m=byId[p.m];return mk(L,TT(`${p.n}: município?`,`${p.n}: municipality?`),{t:'photo',id:p.id},m.n,munC(m,3,[]),{U:ALLN,k:'phm'+p.id,info:m.d});
 }
 function cmpQ(L,grp,it,val,label,unit,big,key){
   const P=grp.filter(m=>val(m)!=null);const n=Math.min(NOPT[L-1],P.length);
@@ -789,100 +936,113 @@ function cmpQ(L,grp,it,val,label,unit,big,key){
     const s=uniq([it].concat(shuf(P))).filter(m=>val(m)!=null).slice(0,n);
     if(s.length<n||new Set(s.map(val)).size<n)continue;
     const best=s.reduce((a,b)=>(big?val(b)>val(a):val(b)<val(a))?b:a);
-    return{q:`Qual destes municípios tem ${label}?`,v:null,a:best.n,o:shuf(s.map(x=>x.n)),k:key+s.map(x=>x.id).sort().join(''),
+    return{q:label+'?',v:null,a:best.n,o:shuf(s.map(x=>x.n)),k:key+s.map(x=>x.id).sort().join(''),
       info:s.slice().sort((a,b)=>val(b)-val(a)).map(x=>x.n+': '+fmt(val(x))+' '+unit).join(' · ')};
   }
 }
 function cmpIn(d,val,label,unit,big,key){
   const ms=inDist(d).filter(m=>val(m)!=null);if(ms.length<2)return null;
   const best=ms.reduce((a,b)=>(big?val(b)>val(a):val(b)<val(a))?b:a);
-  return{q:`Qual é o município ${label} ${regDe(d)}?`,v:null,a:best.n,typ:1,sug:ms.map(m=>m.n),k:key+d,info:best.n+': '+fmt(val(best))+' '+unit};
+  return{q:label+' '+TT(`(${d})?`,`(${d})?`),v:null,a:best.n,typ:1,sug:ms.map(m=>m.n),k:key+d,info:best.n+': '+fmt(val(best))+' '+unit};
 }
 function imgQ(L,m,grp,k){
   const word=k==='f'?'bandeira':'brasão';
   if(L<4&&Math.random()<.3){
     const n=NOPT[L-1];const c=uniq(shuf(grp.filter(x=>x!==m&&hasImg(x,k))).concat(shuf(RANK.filter(x=>x!==m&&hasImg(x,k)))).map(x=>x.id)).slice(0,n-1);
-    return{q:`Qual é ${k==='f'?'a bandeira':'o brasão'} de ${m.n}?`,v:null,a:m.id,o:shuf([m.id].concat(c)),oi:k,k:'r'+k+m.id,info:m.n+' · '+m.d};
+    return{q:k==='f'?TT(`Bandeira: ${m.n}?`,`Flag: ${m.n}?`):TT(`Brasão: ${m.n}?`,`Coat of arms: ${m.n}?`),v:null,a:m.id,o:shuf([m.id].concat(c)),oi:k,k:'r'+k+m.id,info:m.n+' · '+m.d};
   }
-  return mk(L,`De que município é ${k==='f'?'esta bandeira':'este brasão'}?`,{t:'img',id:m.id,k},m.n,munC(m,L,grp),{U:ALLN,k:k+m.id,info:m.d});
+  return mk(L,TT('Município?','Municipality?'),{t:'img',id:m.id,k},m.n,munC(m,L,grp),{U:ALLN,k:k+m.id,info:m.d});
 }
 const T=[
  {id:'band',t:'Bandeiras',size:20,items:()=>RANK.filter(m=>hasImg(m,'f')),gen:(m,L,g)=>imgQ(L,m,g,'f')},
  {id:'bras',t:'Brasões',size:20,items:()=>RANK.filter(m=>hasImg(m,'c')),gen:(m,L,g)=>imgQ(L,m,g,'c')},
- {id:'mapa',t:'Municípios no mapa',size:20,items:()=>RANK,gen:(m,L,g)=>mk(L,'Que município está assinalado no mapa?',{t:'map',id:m.id},m.n,munC(m,L,g),{U:ALLN,k:'mapa'+m.id})},
- {id:'cont',t:'Contornos',size:20,items:()=>RANK,gen:(m,L,g)=>mk(L,'De que município é este contorno?',{t:'shape',id:m.id},m.n,munC(m,L,g),{U:ALLN,k:'cont'+m.id})},
+ {id:'mapa',t:'Municípios no mapa',size:20,items:()=>RANK,gen:(m,L,g)=>mk(L,TT('Município?','Municipality?'),{t:'map',id:m.id},m.n,munC(m,L,g),{U:ALLN,k:'mapa'+m.id})},
+ {id:'cont',t:'Contornos',size:20,items:()=>RANK,gen:(m,L,g)=>mk(L,TT('Município?','Municipality?'),{t:'shape',id:m.id},m.n,munC(m,L,g),{U:ALLN,k:'cont'+m.id})},
  {id:'dist',t:'Distritos',size:20,items:()=>DR,gen(d,L,g){
    if(L>=2&&Math.random()<.3){const c=inDist(d).length;const qq=`Quantos municípios tem ${regTxt(d)}?`;
     if(L===4)return{q:qq,v:{t:'dist',n:d},a:String(c),typ:1,sug:[],k:'dcnt'+d,num:1};
     const opts=shuf(uniq([-6,-4,-3,-2,-1,1,2,3,4,5,7].map(x=>c+x).filter(x=>x>0))).slice(0,NOPT[L-1]-1).map(String);
     return{q:qq,v:{t:'dist',n:d},a:String(c),o:shuf(opts.concat(String(c))),k:'dcnt'+d}}
-   return mk(L,'Que distrito ou região está assinalado?',{t:'dist',n:d},d,fill(shuf(g),DR),{U:DR,k:'dist'+d})}},
+   return mk(L,TT('Distrito ou região?','District or region?'),{t:'dist',n:d},d,fill(shuf(g),DR),{U:DR,k:'dist'+d})}},
  {id:'mdis',t:'Município e distrito',size:25,items:()=>RANK.filter(m=>m.r==='Continente'),gen(m,L,g){
-   if(L<4&&Math.random()<.25){const others=shuf(g.filter(x=>x.d!==m.d)).map(x=>x.n).concat(shuf(CONT.filter(x=>x.d!==m.d)).map(x=>x.n));return mk(L,`Qual destes municípios fica no distrito de ${m.d}?`,null,m.n,others,{k:'mdi2'+m.id})}
-   return mk(L,`Em que distrito fica o município de ${m.n}?`,null,m.d,shuf(DISTN),{U:DISTN,k:'mdis'+m.id})}},
+   if(L<4&&Math.random()<.25){const others=shuf(g.filter(x=>x.d!==m.d)).map(x=>x.n).concat(shuf(CONT.filter(x=>x.d!==m.d)).map(x=>x.n));return mk(L,TT(`Distrito de ${m.d}?`,`In ${m.d} district?`),null,m.n,others,{k:'mdi2'+m.id})}
+   return mk(L,TT(`${m.n}: distrito?`,`${m.n}: district?`),null,m.d,shuf(DISTN),{U:DISTN,k:'mdis'+m.id})}},
  {id:'ilha',t:'Ilhas',groupsFn:()=>[ILHAS.map(i=>({isl:i})),MUN.filter(m=>m.r==='Açores').map(m=>({mun:m})),MUN.filter(m=>m.r==='Madeira').map(m=>({mun:m}))],gen(it,L,g){
    if(it.isl){const i=it.isl;const r=Math.random();const fs=ILHA_FACTOS.filter(f=>f.a===i.n);const names=fill(shuf(g.map(x=>x.isl.n)),ISLN);
-    if(r<.55)return mk(L,'Que ilha está assinalada?',{t:'isl',n:i.n},i.n,names,{U:ISLN,k:'isl'+i.n});
-    if((r<.8||!fs.length)&&(L===1||L===4))return mk(L,`A que grupo pertence a ilha de ${i.n}?`,null,i.g,shuf(GRUPOS),{U:GRUPOS,k:'igrp'+i.n});
-    if(!fs.length)return mk(L,'Que ilha está assinalada?',{t:'isl',n:i.n},i.n,names,{U:ISLN,k:'isl'+i.n});
-    const f=rnd(fs);return mk(L,f.q,null,f.a,names,{U:ISLN,k:'ifac'+f.q,x:f.q.includes('Açores')?['Madeira','Porto Santo']:[]})}
+    if(r<.55)return mk(L,TT('Ilha?','Island?'),{t:'isl',n:i.n},i.n,names,{U:ISLN,k:'isl'+i.n});
+    if((r<.8||!fs.length)&&(L===1||L===4))return mk(L,TT(`${i.n}: grupo?`,`${i.n}: island group?`),null,GE(i.g),shuf(GRUPOS),{U:GRUPOS,k:'igrp'+i.n});
+    if(!fs.length)return mk(L,TT('Ilha?','Island?'),{t:'isl',n:i.n},i.n,names,{U:ISLN,k:'isl'+i.n});
+    const f=rnd(fs);return mk(L,FQT(f.q),null,f.a,names,{U:ISLN,k:'ifac'+f.q,x:f.q.includes('Açores')?['Madeira','Porto Santo']:[]})}
    const m=it.mun;const same=MUN.filter(x=>x.r===m.r&&x!==m);
-   if(Math.random()<.5){const isl=uniq(MUN.filter(x=>x.r===m.r).map(x=>x.i));return mk(L,`Em que ilha fica o município de ${m.n}?`,null,m.i,fill(shuf(isl),ISLN),{U:ISLN,k:'imun'+m.id})}
-   return mk(L,'Que município está assinalado no mapa?',{t:'map',id:m.id},m.n,fill(shuf(same).map(x=>x.n),ALLN),{U:ALLN,k:'imap'+m.id})}},
+   if(Math.random()<.5){const isl=uniq(MUN.filter(x=>x.r===m.r).map(x=>x.i));return mk(L,TT(`${m.n}: ilha?`,`${m.n}: island?`),null,m.i,fill(shuf(isl),ISLN),{U:ISLN,k:'imun'+m.id})}
+   return mk(L,TT('Município?','Municipality?'),{t:'map',id:m.id},m.n,fill(shuf(same).map(x=>x.n),ALLN),{U:ALLN,k:'imap'+m.id})}},
  {id:'rios',t:'Rios',size:9,items:()=>RIOS,gen(rv,L,g){
    const ms=RIO_MUN.filter(x=>x[1]===rv.n),fs=RIO_FACTOS.filter(f=>f.a===rv.n);
    const kinds=[];if(RIOPATH[rv.n])kinds.push('path','path');if(ms.length)kinds.push('mun');if(rv.foz&&L>=2&&(L===4||FOZ.length>=NOPT[L-1]))kinds.push('foz');if(rv.nasce&&L>=3&&(L===4||NASC.length>=NOPT[L-1]))kinds.push('nasce');if(fs.length)kinds.push('fact');
    const names=fill(shuf(g.map(x=>x.n)),RION);const k=rnd(kinds.length?kinds:['fact']);
-   if(k==='path')return mk(L,'Que rio está assinalado no mapa?',{t:'river',n:rv.n},rv.n,names,{U:RION,k:'rpath'+rv.n,info:rv.info});
-   if(k==='mun'){const[mn,rio,x]=rnd(ms);return mk(L,`Que rio passa em ${mn}?`,{t:'map',id:byName[mn].id,z:1},rio,names,{U:RION,x:x||[],k:'rmun'+mn})}
-   if(k==='foz')return mk(L,`Onde desagua ${rioDe(rv.n)}?`,null,rv.foz,shuf(FOZ),{U:FOZ,k:'rfoz'+rv.n,info:rv.info});
-   if(k==='nasce')return mk(L,`Onde nasce ${rioDe(rv.n)}?`,null,rv.nasce,shuf(NASC),{U:NASC,k:'rnas'+rv.n,info:rv.info});
-   if(!fs.length)return mk(L,'Que rio está assinalado no mapa?',{t:'river',n:rv.n},rv.n,names,{U:RION,k:'rpath'+rv.n});
-   const f=rnd(fs);return mk(L,f.q,null,f.a,names,{U:RION,k:'rfac'+f.q,info:rv.info})}},
+   if(k==='path')return mk(L,TT('Rio?','River?'),{t:'river',n:rv.n},rv.n,names,{U:RION,k:'rpath'+rv.n,info:rv.info});
+   if(k==='mun'){const[mn,rio,x]=rnd(ms);return mk(L,TT(`Rio em ${mn}?`,`River in ${mn}?`),{t:'map',id:byName[mn].id,z:1},rio,names,{U:RION,x:x||[],k:'rmun'+mn})}
+   if(k==='foz')return mk(L,TT(`${rv.n}: foz?`,`${rv.n}: mouth?`),null,rv.foz,shuf(FOZ),{U:FOZ,k:'rfoz'+rv.n,info:rv.info});
+   if(k==='nasce')return mk(L,TT(`${rv.n}: nascente?`,`${rv.n}: source?`),null,rv.nasce,shuf(NASC),{U:NASC,k:'rnas'+rv.n,info:rv.info});
+   if(!fs.length)return mk(L,TT('Rio?','River?'),{t:'river',n:rv.n},rv.n,names,{U:RION,k:'rpath'+rv.n});
+   const f=rnd(fs);return mk(L,FQT(f.q),null,f.a,names,{U:RION,k:'rfac'+f.q,info:rv.info})}},
  {id:'serr',t:'Serras',size:8,items:()=>SERRAS,gen(s,L,g){
    const r=Math.random();const fs=SERRA_FACTOS.filter(f=>f.a===s.n);
    if(L>=2&&L<4&&r<.3&&s.alt){const S2=uniq([s].concat(shuf(g.filter(x=>x.alt))).concat(shuf(SERRAS.filter(x=>x.alt))));const n=NOPT[L-1];const ss=[];for(const x of S2){if(ss.length>=n)break;if(!ss.some(y=>y.alt===x.alt))ss.push(x)}const b=ss.reduce((a,c)=>c.alt>a.alt?c:a);
-    return{q:'Qual destas é a mais alta?',v:null,a:b.n,o:shuf(ss.map(x=>x.n)),k:'salt'+ss.map(x=>x.n).sort().join(''),info:ss.slice().sort((a,c)=>c.alt-a.alt).map(x=>x.n+': '+fmt(x.alt)+' m').join(' · ')}}
-   if(s.x!=null&&r>=.3&&r<.65)return mk(L,'Que serra ou pico está assinalado no mapa?',{t:'pt',r:s.r,x:s.x,y:s.y},s.n,fill(shuf(g.map(x=>x.n)),SERN),{U:SERN,k:'smap'+s.n,info:s.info});
-   if(r<.7||!fs.length)return mk(L,`Em que distrito ou região fica ${deN(s.n)}?`,null,s.d[0],shuf(DR),{U:DR,x:s.d,acc:s.d,k:'sdis'+s.n,info:s.info});
-   const f=rnd(fs);return mk(L,f.q,null,f.a,fill(shuf(g.map(x=>x.n)),SERN),{U:SERN,k:'sfac'+f.q,info:s.info})}},
+    return{q:TT('A mais alta?','Highest?'),v:null,a:b.n,o:shuf(ss.map(x=>x.n)),k:'salt'+ss.map(x=>x.n).sort().join(''),info:ss.slice().sort((a,c)=>c.alt-a.alt).map(x=>x.n+': '+fmt(x.alt)+' m').join(' · ')}}
+   if(s.x!=null&&r>=.3&&r<.65)return mk(L,TT('Serra ou pico?','Mountain or peak?'),{t:'pt',r:s.r,x:s.x,y:s.y},s.n,fill(shuf(g.map(x=>x.n)),SERN),{U:SERN,k:'smap'+s.n,info:s.info});
+   if(r<.7||!fs.length)return mk(L,TT(`${s.n}: distrito?`,`${s.n}: district?`),null,s.d[0],shuf(DR),{U:DR,x:s.d,acc:s.d,k:'sdis'+s.n,info:s.info});
+   const f=rnd(fs);return mk(L,FQT(f.q),null,f.a,fill(shuf(g.map(x=>x.n)),SERN),{U:SERN,k:'sfac'+f.q,info:s.info})}},
  {id:'lago',t:'Albufeiras e lagoas',size:10,items:()=>LAGOS,gen(l,L,g){
    const r=Math.random();const names=fill(shuf(g.map(x=>x.n)),LAGN);
-   if(r<.55)return mk(L,'Que albufeira ou lagoa está assinalada?',{t:'lake',n:l.n},l.n,names,{U:LAGN,k:'lmap'+l.n,info:l.ds.join(', ')+' · '+fmt(l.a)+' km²'});
-   if(r<.85||L===4)return mk(L,`Em que distrito ou região fica a ${l.n}?`,null,l.ds[0],shuf(DR),{U:DR,acc:l.ds,x:l.ds,k:'ldis'+l.n,info:l.ds.join(', ')});
+   if(r<.55)return mk(L,TT('Albufeira ou lagoa?','Reservoir or lagoon?'),{t:'lake',n:l.n},l.n,names,{U:LAGN,k:'lmap'+l.n,info:l.ds.join(', ')+' · '+fmt(l.a)+' km²'});
+   if(r<.85||L===4)return mk(L,TT(`${l.n}: distrito?`,`${l.n}: district?`),null,l.ds[0],shuf(DR),{U:DR,acc:l.ds,x:l.ds,k:'ldis'+l.n,info:l.ds.join(', ')});
    const n=NOPT[L-1];const s=uniq([l].concat(shuf(g)).concat(shuf(LAGOS))).slice(0,n);const b=s.reduce((a,c)=>c.a>a.a?c:a);
-   return{q:'Qual destas tem a maior superfície de água?',v:null,a:b.n,o:shuf(s.map(x=>x.n)),k:'lare'+s.map(x=>x.n).sort().join(''),info:s.slice().sort((a,c)=>c.a-a.a).slice(0,4).map(x=>x.n+': '+fmt(x.a)+' km²').join(' · ')}}},
+   return{q:TT('A maior?','Largest?'),v:null,a:b.n,o:shuf(s.map(x=>x.n)),k:'lare'+s.map(x=>x.n).sort().join(''),info:s.slice().sort((a,c)=>c.a-a.a).slice(0,4).map(x=>x.n+': '+fmt(x.a)+' km²').join(' · ')}}},
  {id:'cabo',t:'Cabos, praias e penínsulas',size:10,items:()=>{const by={cabo:[],pen:[],praia:[]};PONTOS.forEach(p=>by[p.k].push(p));const out=[];while(by.cabo.length||by.pen.length||by.praia.length){for(const k of ['cabo','praia','praia','pen'])if(by[k].length)out.push(by[k].shift())}return out},gen(p,L,g){
    const same=PONTOS.filter(x=>x.k===p.k).map(x=>x.n);let names=fill(shuf(g.filter(x=>x.k===p.k).map(x=>x.n)),same);if(p.k==='pen')names=names.concat(shuf(PONTOS.filter(x=>x.k==='cabo').map(x=>x.n)));
    const mq=!p.nm&&p.k!=='pen';
-   if(Math.random()<.65||!mq)return mk(L,p.k==='praia'?'Que praia está assinalada no mapa?':p.k==='pen'?'Que península está assinalada no mapa?':'Que cabo ou ponta está assinalado no mapa?',{t:'pt',r:p.r,x:p.x,y:p.y},p.n,names,{U:same,k:'pmap'+p.n,info:p.mn+' · '+p.d});
-   const m=byId[p.m];return mk(L,`Em que município fica ${/^(Praia|Ponta|Península)/.test(p.n)?'a':'o'} ${p.n}?`,null,m.n,munC(m,3,[]),{U:ALLN,k:'pmun'+p.n,info:m.d})}},
+   if(Math.random()<.65||!mq)return mk(L,p.k==='praia'?TT('Praia?','Beach?'):p.k==='pen'?TT('Península?','Peninsula?'):TT('Cabo ou ponta?','Cape or point?'),{t:'pt',r:p.r,x:p.x,y:p.y},p.n,names,{U:same,k:'pmap'+p.n,info:p.mn+' · '+p.d});
+   const m=byId[p.m];return mk(L,TT(`${p.n}: município?`,`${p.n}: municipality?`),null,m.n,munC(m,3,[]),{U:ALLN,k:'pmun'+p.n,info:m.d})}},
  {id:'unes',t:'Património UNESCO',size:6,items:()=>UNESCO,gen(u,L,g){
    const r=Math.random();const names=fill(shuf(g.map(x=>x.n)),UNEN);
-   if(r<.45)return mk(L,'Que Património Mundial está assinalado no mapa?',{t:'pt',r:u.r,x:u.x,y:u.yv},u.n,names,{U:UNEN,k:'umap'+u.n,info:u.mn+' · classificado em '+u.y});
-   if((r<.75||L<2)&&!u.nm){const m=byId[u.m];return mk(L,`Em que município fica: ${u.n}?`,null,m.n,munC(m,3,[]),{U:ALLN,k:'umun'+u.n,info:m.d})}
-   const Y=uniq(UNESCO.map(x=>String(x.y)).concat(['1990','2007','2016','1979','2023']));return mk(L,`Em que ano entrou na lista da UNESCO: ${u.n}?`,null,String(u.y),shuf(Y),{U:Y,k:'uano'+u.n,num:L===4?1:0})}},
- {id:'monu',t:'Monumentos',size:20,items:()=>phOf('monu'),gen:(p,L,g)=>photoQ(p,L,g,'Que monumento é este?')},
- {id:'cast',t:'Castelos',size:20,items:()=>phOf('cast'),gen:(p,L,g)=>photoQ(p,L,g,'Que castelo é este?')},
- {id:'pont',t:'Pontes e barragens',size:17,items:()=>phOf('pont'),gen:(p,L,g)=>photoQ(p,L,g,p.k==='barragem'?'Que barragem é esta?':'Que ponte é esta?',x=>x.k===p.k)},
- {id:'aldh',t:'Aldeias históricas',size:12,items:()=>phOf('aldh'),gen:(p,L,g)=>photoQ(p,L,g,'Que aldeia é esta?')},
+   if(r<.45)return mk(L,TT('Património Mundial?','World Heritage Site?'),{t:'pt',r:u.r,x:u.x,y:u.yv},u.n,names,{U:UNEN,k:'umap'+u.n,info:u.mn+' · classificado em '+u.y});
+   if((r<.75||L<2)&&!u.nm){const m=byId[u.m];return mk(L,TT(`${u.n}: município?`,`${u.n}: municipality?`),null,m.n,munC(m,3,[]),{U:ALLN,k:'umun'+u.n,info:m.d})}
+   const Y=uniq(UNESCO.map(x=>String(x.y)).concat(['1990','2007','2016','1979','2023']));return mk(L,TT(`${u.n}: ano UNESCO?`,`${u.n}: UNESCO year?`),null,String(u.y),shuf(Y),{U:Y,k:'uano'+u.n,num:L===4?1:0})}},
+ {id:'monu',t:'Monumentos',size:20,items:()=>phOf('monu'),gen:(p,L,g)=>photoQ(p,L,g,TT('Monumento?','Monument?'))},
+ {id:'cast',t:'Castelos',size:20,items:()=>phOf('cast'),gen:(p,L,g)=>photoQ(p,L,g,TT('Castelo?','Castle?'))},
+ {id:'pont',t:'Pontes e barragens',size:17,items:()=>phOf('pont'),gen:(p,L,g)=>photoQ(p,L,g,p.k==='barragem'?TT('Barragem?','Dam?'):TT('Ponte?','Bridge?'),x=>x.k===p.k)},
+ {id:'aldh',t:'Aldeias históricas',size:12,items:()=>phOf('aldh'),gen:(p,L,g)=>photoQ(p,L,g,TT('Aldeia?','Village?'))},
  {id:'gent',t:'Gentílicos',size:20,items:()=>GENT,gen(it,L,g){
    const others=fill(shuf(g.filter(x=>x!==it).map(x=>x.g[0])),GENTN.filter(x=>!it.g.includes(x)));
-   if(Math.random()<.55)return mk(L,`Como se chama quem é natural de ${it.m.n}?`,null,it.g[0],others,{U:GENTN,acc:it.g,x:it.g,k:'gent'+it.m.id,info:it.g.join(' ou ')});
-   return mk(L,`Um ${it.g[0]} é natural de que município?`,null,it.m.n,fill(shuf(g.filter(x=>x!==it).map(x=>x.m.n)),GENT.map(x=>x.m.n).filter(x=>x!==it.m.n)),{U:ALLN,k:'gmun'+it.m.id,info:it.g.join(' ou ')+' · '+it.m.d})}},
+   if(Math.random()<.55)return mk(L,TT(`Natural de ${it.m.n}?`,`Demonym of ${it.m.n}?`),null,it.g[0],others,{U:GENTN,acc:it.g,x:it.g,k:'gent'+it.m.id,info:it.g.join(TT(' ou ',' or '))});
+   return mk(L,TT(`${it.g[0]}: município?`,`${it.g[0]}: municipality?`),null,it.m.n,fill(shuf(g.filter(x=>x!==it).map(x=>x.m.n)),GENT.map(x=>x.m.n).filter(x=>x!==it.m.n)),{U:ALLN,k:'gmun'+it.m.id,info:it.g.join(TT(' ou ',' or '))+' · '+it.m.d})}},
  {id:'parq',t:'Parques naturais',size:15,items:()=>PARKS,gen(p,L,g){
-   if(Math.random()<.6)return mk(L,'Que parque natural está assinalado?',{t:'park',n:p.n},p.n,shuf(PARKN),{U:PARKN,k:'pkmap'+p.n,info:p.ds.join(', ')+' · '+fmt(p.a)+' km²'});
-   return mk(L,`Em que distrito fica ${deN(p.n)}?`,null,p.ds[0],shuf(DR),{U:DR,acc:p.ds,x:p.ds,k:'pkdis'+p.n,info:p.ds.join(', ')})}},
+   if(Math.random()<.6)return mk(L,TT('Parque natural?','Nature park?'),{t:'park',n:p.n},p.n,shuf(PARKN),{U:PARKN,k:'pkmap'+p.n,info:p.ds.join(', ')+' · '+fmt(p.a)+' km²'});
+   return mk(L,TT(`${p.n}: distrito?`,`${p.n}: district?`),null,p.ds[0],shuf(DR),{U:DR,acc:p.ds,x:p.ds,k:'pkdis'+p.n,info:p.ds.join(', ')})}},
  {id:'area',t:'Área',size:30,items:()=>RANK,gen(m,L,g){
-   if(L===4)return Math.random()<.5?cmpIn(m.d,x=>x.a,'com maior área','km²',1,'adb'):cmpIn(m.d,x=>x.a,'com menor área','km²',0,'ads');
-   const big=Math.random()<.6;return cmpQ(L,g,m,x=>x.a,big?'a maior área':'a menor área','km²',big,big?'ab':'as')}},
+   if(L===4)return Math.random()<.5?cmpIn(m.d,x=>x.a,TT('Maior área','Largest area'),'km²',1,'adb'):cmpIn(m.d,x=>x.a,TT('Menor área','Smallest area'),'km²',0,'ads');
+   const big=Math.random()<.6;return cmpQ(L,g,m,x=>x.a,big?TT('Maior área','Largest area'):TT('Menor área','Smallest area'),'km²',big,big?'ab':'as')}},
  {id:'popu',t:'População',size:30,items:()=>RANK.filter(m=>pop(m.id)),gen(m,L,g){
-   const f=x=>pop(x.id);if(L===4)return cmpIn(m.d,f,'mais populoso','habitantes',1,'pdb');
-   const big=Math.random()<.7;return cmpQ(L,g,m,f,big?'mais habitantes':'menos habitantes','habitantes',big,big?'pb':'ps')}},
+   const f=x=>pop(x.id);if(L===4)return cmpIn(m.d,f,TT('Mais populoso','Most populous'),'habitantes',1,'pdb');
+   const big=Math.random()<.7;return cmpQ(L,g,m,f,big?TT('Mais habitantes','Most people'):TT('Menos habitantes','Fewest people'),'habitantes',big,big?'pb':'ps')}},
  {id:'alti',t:'Altitude',size:30,items:()=>RANK.filter(m=>m.h!=null),gen(m,L,g){
-   if(L===4)return cmpIn(m.d,x=>x.h,'com o ponto mais alto','m',1,'hdb');
-   return cmpQ(L,g,m,x=>x.h,'o ponto mais alto','m',1,'hb')}}
+   if(L===4)return cmpIn(m.d,x=>x.h,TT('Ponto mais alto','Highest point'),'m',1,'hdb');
+   return cmpQ(L,g,m,x=>x.h,TT('Ponto mais alto','Highest point'),'m',1,'hb')}}
 ];
+// conjuntos maiores (40 perguntas); o progresso dos conjuntos antigos passa para os novos
+T.forEach(t=>{if(t.size&&!t.groupsFn){t.size0=t.size;t.size=Math.max(t.size,40)}});
+function regroupSets(){if(!S.sets||S.gv>=2){S.gv=2;return}
+  const ns={};let refund=0;
+  const put=(k,st)=>{const a=ns[k];if(!a){ns[k]=Object.assign({},st);return}refund+=Math.min(a.lv||1,st.lv||1);const sel=(a.sel||st.sel)?Math.max(a.sel||0,st.sel||0):0;a.lv=Math.max(a.lv||1,st.lv||1);a.sel=sel};
+  for(const k in S.sets){const p=k.split('|');const t=p[0],g=+p[1];const tp=TP[t];
+    if(!tp||!tp.size0||tp.size0===tp.size||isNaN(g)){put(k,S.sets[k]);continue}
+    let old;try{old=chunk(tp.items(),tp.size0)}catch(e){put(k,S.sets[k]);continue}
+    if(!old[g]){put(k,S.sets[k]);continue}
+    let idx=0;for(let i=0;i<g;i++)idx+=old[i].length;
+    const G=groups(tp);let ng=0,acc=0;for(let i=0;i<G.length;i++){if(idx<acc+G[i].length){ng=i;break}acc+=G[i].length;ng=i}
+    put(t+'|'+ng,S.sets[k])}
+  S.sets=ns;S.unl=(S.unl||0)+refund;S.gv=2}
 const TP={};T.forEach(t=>{TP[t.id]=t});
 const groups=t=>t.G||(t.G=t.groupsFn?t.groupsFn().map(g=>g.length?g:null).filter(Boolean):chunk(t.items(),t.size));
 const unwrap=g=>g.map(x=>x.isl||x.mun?x:x);
@@ -896,7 +1056,7 @@ function ensureSets(){
   S.unl=lvlInfo(S.xp).L-1;
 }
 // versão anterior: on/off passa a ser o nível escolhido (sel); 0 = não entra no jogo
-function fixSets(){for(const k in S.sets){const st=S.sets[k];if(st.sel==null){st.sel=st.on===0?0:st.lv;delete st.on}if(st.sel>st.lv)st.sel=st.lv}}
+function fixSets(){regroupSets();for(const k in S.sets){const st=S.sets[k];if(st.sel==null){st.sel=st.on===0?0:st.lv;delete st.on}if(st.sel>st.lv)st.sel=st.lv}}
 const setLv=st=>Math.min(st.sel||st.lv,4);
 const setName=key=>{const[t,g]=key.split('|');const tp=TP[t];return tp.t+(groups(tp).length>1?' '+(+g+1):'')};
 const onKeys=()=>Object.keys(S.sets).filter(k=>S.sets[k].sel>0);
@@ -1097,10 +1257,10 @@ const ACHG=[
 function achLv(a){let t=a.v(),k=0;const need=k=>a.flat?a.u:a.u*(k+1);while(t>=need(k)){t-=need(k);k++}return{k,cur:t,need:need(k),tot:a.v()}}
 const genBonus=()=>ACHG.reduce((s,a)=>s+achLv(a).k,0)*ACHP;
 const tBonus=tid=>{const a=ACHT.find(x=>x.tp.includes(tid));return genBonus()+(a?achLv(a).k*ACHP:0)};
-const fmtP=x=>x.toLocaleString('pt-PT',{maximumFractionDigits:2});
+const fmtP=x=>x.toLocaleString((LANG==='en'?'en-GB':'pt-PT'),{maximumFractionDigits:2});
 function checkAch(){
   if(!S.tc)S.tc={};if(!S.alv)S.alv={};
-  for(const a of ACHT.concat(ACHG)){const k=achLv(a).k,old=S.alv[a.id];if(old!=null&&k>old)toast(`${a.t} subiu ao nível ${k}! +${fmtP(ACHP)}% de XP`);S.alv[a.id]=k}
+  for(const a of ACHT.concat(ACHG)){const k=achLv(a).k,old=S.alv[a.id];if(old!=null&&k>old)toast(LANG==='en'?`${window.__tr?__tr(a.t):a.t} reached level ${k}! +${fmtP(ACHP)}% XP`:`${a.t} subiu ao nível ${k}! +${fmtP(ACHP)}% de XP`);S.alv[a.id]=k}
   save();
 }
 function renderAch(){
@@ -1126,7 +1286,7 @@ function renderPuz(){
    ${S.pzDone.length?`<div class="pzgal">${S.pzDone.slice().reverse().map(x=>PH[x.id]?`<button class="tile" data-pz="${x.id}"><img src="${photoUrl(x.id)}" alt="" loading="lazy"><span>${esc(PH[x.id].n)}</span></button>`:'').join('')}</div>`:'<p class="muted">Ainda não completaste nenhum puzzle.</p>'}`;
 }
 $('#pzBody').onclick=e=>{const b=e.target.closest('[data-pz]');if(!b)return;const x=S.pzDone.find(y=>y.id===b.dataset.pz);
-  modal(`<h2>Puzzle completo</h2>${placeInfo(PH[b.dataset.pz])}${x?`<p class="muted" style="font-size:12px">Completado a ${new Date(x.d+'T12:00').toLocaleDateString('pt-PT')}</p>`:''}<button class="btn" data-m="ok">Fechar</button>`,()=>closeModal())};
+  modal(`<h2>Puzzle completo</h2>${placeInfo(PH[b.dataset.pz])}${x?`<p class="muted" style="font-size:12px">Completado a ${new Date(x.d+'T12:00').toLocaleDateString((LANG==='en'?'en-GB':'pt-PT'))}</p>`:''}<button class="btn" data-m="ok">Fechar</button>`,()=>closeModal())};
 function renderShop(){
   fixPuzzle();const p=PH[S.pz.id];
   $('#sWallet').innerHTML=`<span class="res">${ICO.hint} ${S.hints} pistas</span><span class="res">${ICO.chest} ${S.chests} baús</span>`;
@@ -1245,7 +1405,7 @@ function buildQs(keys,N){
   const qs=[],seen=new Set(),bags={};let guard=0;
   while(qs.length<N&&guard<N*40){guard++;const key=rnd(keys);const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
     if(!bags[key]||!bags[key].length)bags[key]=shuf(grp);const it=bags[key].pop();let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}
-    if(!q)continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
+    if(!q||q.a==null||(q.o&&q.o.some(x=>x==null)))continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
     seen.add(q.k);q.L=L;q.tid=t;q.sk=key;qs.push(q)}
   return qs;
 }
@@ -1340,7 +1500,7 @@ function answer(v,btn){
     setTimeout(()=>{if(cur==='quiz'&&G&&G.qs[G.i]===q)next()},q.info?1100:650);
     if(q.info){fb.className='sheetfb on ok';$('#qFbT').textContent='Certo!';$('#qFbI').textContent=q.info;$('#qNext').style.display='none'}
   }else{
-    const ans=q.acc&&q.acc.length>1?q.acc.join(' ou '):label(q,q.a);
+    const ans=q.acc&&q.acc.length>1?q.acc.join(TT(' ou ',' or ')):label(q,q.a);
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?'Tempo esgotado':'Errado')+' · '+ans;$('#qFbI').textContent=q.info||'';$('#qNext').style.display='';
     if(G.mode==='play'){S.st.ans=(S.st.ans||0)+1;G.miss.push({q,given:v==null?'(sem resposta)':label(q,v)});if(!S.err.some(x=>x.k===q.k)){S.err.unshift(q);S.err=S.err.slice(0,120)}}
     else G.qs.push(q); // treino: volta ao fim da fila
@@ -1376,7 +1536,7 @@ function finish(){
   $('#rScore').textContent=G.ok+' / '+n;
   $('#rStars').innerHTML='★'.repeat(stars)+'<span style="opacity:.35">'+'★'.repeat(3-stars)+'</span>';
   $('#rMsg').innerHTML=`+${fmt(G.xp)} XP`+(G.adv.length?'<br>'+G.adv.map(esc).join('<br>'):'');
-  $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class="c">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(' ou '):label(m.q,m.q.a))}</span> <span class="w">${esc(m.given)}</span></li>`).join('')}</ul><p class="muted" style="font-size:13px">No treino as pistas são grátis e ganhas mais uma escolha no bónus.</p>`:'<h3>Sem erros. Excelente!</h3>';
+  $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class="c">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(TT(' ou ',' or ')):label(m.q,m.q.a))}</span> <span class="w">${esc(m.given)}</span></li>`).join('')}</ul><p class="muted" style="font-size:13px">No treino as pistas são grátis e ganhas mais uma escolha no bónus.</p>`:'<h3>Sem erros. Excelente!</h3>';
   $('#rRow1').style.display=G.miss.length?'':'none';$('#rRow2').style.display=G.miss.length?'none':'';
   go('result');
 }
@@ -1471,7 +1631,7 @@ $('#rkBack').onclick=()=>go(prevScr==='rank'?'hub':prevScr);
 // ---------- perfil ----------
 function profHtml(p){
   const pl=p.place&&byId[p.place];const st=p.st||{};const acc=st.a?Math.round(st.c/st.a*100)+'%':'—';
-  const sinceTxt=p.since?new Date(p.since+'T12:00').toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'}):'—';
+  const sinceTxt=p.since?new Date(p.since+'T12:00').toLocaleDateString((LANG==='en'?'en-GB':'pt-PT'),{day:'numeric',month:'long',year:'numeric'}):'—';
   return `<div class="pfh tile">${avTag(p.avatar,'')}<div><b>${esc(p.nick||'Jogador')}</b><small>${pl?esc(pl.n)+' · '+esc(pl.d):'Sem localidade'}</small><small>Joga desde ${sinceTxt}</small></div></div>
    <div class="pst"><div class="tile"><b>${p.lvl}</b><span>nível</span></div><div class="tile"><b>${fmt(p.xp)}</b><span>XP</span></div><div class="tile"><b>${fmt(st.g||0)}</b><span>jogos</span></div>
    <div class="tile"><b>${acc}</b><span>respostas certas</span></div><div class="tile"><b>${fmt(st.ach||0)}</b><span>níveis de conquistas</span></div><div class="tile"><b>${fmt(st.sets||0)}</b><span>conjuntos abertos</span></div></div>`;
@@ -1481,6 +1641,7 @@ function renderProf(){
   const au=AUTH.get();
   $('#pfBody').innerHTML=profHtml(me)+`<button class="btn" id="pfEdit" style="flex:none">Editar perfil</button>
    <div class="acct tile"><b style="font-family:var(--fh);font-size:17px">Conta</b>${au?`<span>Entraste como <b>${esc(au.email)}</b>. O progresso fica guardado na conta e podes continuar noutro telemóvel.</span><span class="muted" id="pfSync"></span><div class="row"><button class="btn alt" id="pfSyncB">Guardar agora</button><button class="btn alt" id="pfOut">Sair</button></div>`:`<span class="muted">Opcional: cria uma conta com email e palavra-passe para continuares o jogo noutro telemóvel.</span><div class="row"><button class="btn" id="pfReg">Criar conta</button><button class="btn alt" id="pfIn">Entrar</button></div>`}</div>`;
+  $('#pfBody').insertAdjacentHTML('beforeend',qOthersHtml('gp'));if(au)token().then(t=>qOthersCloud('gp',SB,SBK,t));
   $('#pfEdit').onclick=()=>editProfile(renderProf);
   if(au){$('#pfOut').onclick=()=>{AUTH.set(null);toast('Saíste da conta. O progresso continua neste telemóvel.');renderProf()};$('#pfSyncB').onclick=()=>cloudSave(true).then(()=>renderProf())}
   else{$('#pfReg').onclick=()=>authForm('up');$('#pfIn').onclick=()=>authForm('in')}
@@ -1497,13 +1658,13 @@ function editProfile(done){
     $('#peErr').textContent='A guardar…';const r=await submitScore();
     if(r==='nick_taken'){Object.assign(S,old);$('#peErr').textContent='Esse nome já existe. Escolhe outro.';return}
     if(r!=='ok'){Object.assign(S,old);$('#peErr').textContent=r==='offline'?'Sem ligação. Tenta mais tarde.':'Não foi possível guardar ('+r+').';return}
-    save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
+    qSetNick(S.nick);save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
   });
   const prev=()=>{const pm=byName[$('#pePlace').value.trim()];const kk=$('#peK .on').dataset.k;$('#pePrev').innerHTML=pm?`<img src="${cleanImg(pm.id,kk)||cleanImg(pm.id,'f')||''}" style="max-height:66px" alt="">`:''};
   $('#pePlace').oninput=prev;$('#peK').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;$$('#peK button').forEach(x=>x.classList.toggle('on',x===b));prev()};prev();
 }
 // ---------- conta (opcional) com email e palavra-passe ----------
-const AUTH={get(){return store.get('gp_auth',null)},set(v){if(v)store.set('gp_auth',v);else try{localStorage.removeItem('gp_auth')}catch(e){}}};
+const AUTH={get(){return qAuthGet('gp')},set(v){qAuthSet('gp',v)}};
 async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('erro '+r.status));return j}
 const keepAuth=j=>{AUTH.set({at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:j.user&&j.user.email,uid:j.user&&j.user.id})};
 async function token(){let a=AUTH.get();if(!a)return null;if(Date.now()>a.exp){try{keepAuth(await authReq('token?grant_type=refresh_token',{refresh_token:a.rt}));a=AUTH.get()}catch(e){return null}}return a}
@@ -1579,14 +1740,14 @@ function renderList(){
   const s=normFull($('#eSearch').value);const f=n=>!s||normFull(n).includes(s);let h='';
   if(eTab==='mun')h=MUN.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt')).filter(m=>f(m.n)).map(m=>{const u=imgUrl(m.id,'f');return row('mun:'+m.id,m.n,m.i?'Ilha de '+m.i:m.d,u?`<img src="${u}" alt="" loading="lazy">`:'')}).join('');
   if(eTab==='dis')h=DR.filter(f).map(d=>row('dis:'+d,d,inDist(d).length+' municípios')).join('');
-  if(eTab==='isl')h=ILHAS.filter(i=>f(i.n)).map(i=>row('isl:'+i.n,i.n,i.g)).join('');
+  if(eTab==='isl')h=ILHAS.filter(i=>f(i.n)).map(i=>row('isl:'+i.n,i.n,GE(i.g))).join('');
   if(eTab==='rio')h=RIOS.filter(r=>f(r.n)).map(r=>row('rio:'+r.n,'Rio '+r.n,r.foz?'Desagua: '+r.foz:r.info)).join('');
   if(eTab==='ser')h=SERRAS.filter(r=>f(r.n)).map(r=>row('ser:'+r.n,r.n,r.d.join(', ')+(r.alt?' · '+fmt(r.alt)+' m':''))).join('');
   if(eTab==='lag')h=LAGOS.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt')).filter(l=>f(l.n)).map(l=>row('lag:'+l.n,l.n,l.ds.join(', ')+' · '+fmt(l.a)+' km²')).join('');
   if(eTab==='cos')h=PONTOS.filter(p=>f(p.n)).map(p=>row('cos:'+p.n,p.n,p.mn+' · '+p.d)).join('');
   const phRow=c=>phOf(c).filter(p=>f(p.n)).map(p=>row('pho:'+p.id,p.n,p.mn+' · '+p.d,`<img src="${photoUrl(p.id)}" alt="" loading="lazy" style="object-fit:cover;border-radius:6px">`)).join('');
   if(eTab==='mon')h=phRow('monu');if(eTab==='cas')h=phRow('cast');if(eTab==='pon')h=phRow('pont');if(eTab==='ald')h=phRow('aldh');
-  if(eTab==='gen')h=GENT.slice().sort((a,b)=>a.m.n.localeCompare(b.m.n,'pt')).filter(x=>f(x.m.n+' '+x.g.join(' '))).map(x=>row('mun:'+x.m.id,x.m.n,x.g.join(' ou '))).join('');
+  if(eTab==='gen')h=GENT.slice().sort((a,b)=>a.m.n.localeCompare(b.m.n,'pt')).filter(x=>f(x.m.n+' '+x.g.join(' '))).map(x=>row('mun:'+x.m.id,x.m.n,x.g.join(TT(' ou ',' or ')))).join('');
   if(eTab==='par')h=PARKS.filter(p=>f(p.n)).map(p=>row('par:'+p.n,p.n,p.ds.join(', ')+' · '+fmt(p.a)+' km²')).join('');
   if(eTab==='une')h=UNESCO.filter(u=>f(u.n)).map(u=>row('une:'+u.n,u.n,u.mn+' · '+u.y)).join('');
   $('#eList').innerHTML=h||'<p class="muted" style="font-weight:700">Nada encontrado.</p>';
@@ -1596,16 +1757,16 @@ const vbox=h=>`<div class="smap tile">${h}</div>`;
 $('#eList').onclick=e=>{
   const b=e.target.closest('.it');if(!b)return;const[t,id]=b.dataset.e.split(/:(.*)/s);let title='',h='';
   if(t==='mun'){const m=byId[id];title=m.n;
-    h=`<div class="pics"><figure class="tile">${imgTag(m.id,'f')}<figcaption>Bandeira</figcaption></figure><figure class="tile">${imgTag(m.id,'c')}<figcaption>Brasão</figcaption></figure></div>`+vbox(drawMap(m,1))+
+    h=`<div class="pics"><figure class="tile">${imgTag(m.id,'f')}<figcaption>${TT('Bandeira','Flag')}</figcaption></figure><figure class="tile">${imgTag(m.id,'c')}<figcaption>${TT('Brasão','Coat of arms')}</figcaption></figure></div>`+vbox(drawMap(m,1))+
     dl([[m.r==='Continente'?'Distrito':'Região',esc(m.d)],['Ilha',m.i?esc(m.i):null],['Área',fmt(m.a)+' km²'],['População',pop(m.id)?fmt(pop(m.id)):'—'],['Altitude máxima',m.h!=null?fmt(m.h)+' m':null],['Freguesias',m.nf],['Gentílico',(GENT.find(x=>x.m===m)||{g:[]}).g.join(' ou ')||null]])+(AVAIL[m.id]?`<p class="tdesc" style="font-size:12px">Imagens: FOTW — ${esc([AVAIL[m.id].f,AVAIL[m.id].c].filter(Boolean).join('; '))}</p>`:'')+
-    `<a class="lnk" href="https://pt.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(m.n.replace(/ \(.*\)/,'')+' município')}" target="_blank" rel="noopener">Ler na Wikipédia ›</a>`}
+    `<a class="lnk" href="https://${LANG}.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(m.n.replace(/ \(.*\)/,'')+TT(' município',''))}" target="_blank" rel="noopener">${TT('Ler na Wikipédia','Read on Wikipedia')} ›</a>`}
   if(t==='dis'){title=id;const ms=inDist(id);h=vbox(drawDist(id))+dl([['Municípios',ms.length],['Área total',fmt(Math.round(ms.reduce((s,m)=>s+m.a,0)))+' km²']])+`<p>${ms.map(m=>esc(m.n)).sort((a,b)=>a.localeCompare(b,'pt')).join(' · ')}</p>`}
-  if(t==='isl'){const i=ILHAS.find(x=>x.n===id);title=i.n;const ms=MUN.filter(m=>m.i===i.n);h=vbox(drawIsl(i.n))+dl([['Grupo',esc(i.g)],['Municípios',ms.map(m=>esc(m.n)).join(', ')],['Área',fmt(Math.round(ms.reduce((s,m)=>s+m.a,0)))+' km²']])+`<p class="tdesc">${esc(i.info)}</p>`}
-  if(t==='rio'){const r=RIOS.find(x=>x.n===id);title='Rio '+r.n;h=(RIOPATH[r.n]?vbox(drawRiver(r.n)):'')+dl([['Nasce',r.nasce?esc(r.nasce):'—'],['Desagua',r.foz?esc(r.foz):'—'],['Passa em',RIO_MUN.filter(x=>x[1]===r.n).map(x=>esc(x[0])).join(', ')||'—']])+`<p class="tdesc">${esc(r.info)}</p>`}
+  if(t==='isl'){const i=ILHAS.find(x=>x.n===id);title=i.n;const ms=MUN.filter(m=>m.i===i.n);h=vbox(drawIsl(i.n))+dl([['Grupo',esc(GE(i.g))],['Municípios',ms.map(m=>esc(m.n)).join(', ')],['Área',fmt(Math.round(ms.reduce((s,m)=>s+m.a,0)))+' km²']])+`<p class="tdesc">${esc(i.info)}</p>`}
+  if(t==='rio'){const r=RIOS.find(x=>x.n===id);title=TT('Rio ','')+r.n+TT('',' river');h=(RIOPATH[r.n]?vbox(drawRiver(r.n)):'')+dl([['Nasce',r.nasce?esc(r.nasce):'—'],['Desagua',r.foz?esc(r.foz):'—'],['Passa em',RIO_MUN.filter(x=>x[1]===r.n).map(x=>esc(x[0])).join(', ')||'—']])+`<p class="tdesc">${esc(r.info)}</p>`}
   if(t==='ser'){const r=SERRAS.find(x=>x.n===id);title=r.n;h=dl([['Distrito / região',esc(r.d.join(', '))],['Ponto mais alto',r.pt?esc(r.pt):null],['Altitude',r.alt?fmt(r.alt)+' m':null]])+`<p class="tdesc">${esc(r.info)}</p>`}
   if(t==='lag'){const l=LAGOS.find(x=>x.n===id);title=l.n;h=vbox(drawLake(l.n))+dl([['Distrito / região',esc(l.ds.join(', '))],['Superfície (aprox.)',fmt(l.a)+' km²']])}
   if(t==='cos'){const p=PONTOS.find(x=>x.n===id);title=p.n;h=vbox(drawPoint(p.r,p.x,p.y,1))+dl([['Tipo',KIND[p.k]],['Município',esc(p.mn)],['Distrito / região',esc(p.d)]])}
-  if(t==='pho'){const p=PH[id];title=p.n;h=`<div class="tile" style="padding:6px;flex:none"><img src="${photoUrl(p.id)}" alt="" style="width:100%;max-height:260px;object-fit:contain;display:block"></div><p class="tdesc" style="font-size:12px">Foto: ${p.au?esc(p.au)+(p.li?' · '+esc(p.li):''):'ver autor e licença'} · <a class="lnk" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.f)}" target="_blank" rel="noopener">Wikimedia Commons ›</a></p>`+vbox(drawPoint(p.r,p.x,p.y,1))+dl([['Município',esc(p.mn)],['Distrito / região',esc(p.d)]])}
+  if(t==='pho'){const p=PH[id];title=p.n;h=`<div class="tile" style="padding:6px;flex:none"><img src="${photoUrl(p.id)}" alt="" style="width:100%;max-height:260px;object-fit:contain;display:block"></div><p class="tdesc" style="font-size:12px">${TT('Foto','Photo')}: ${p.au?esc(p.au)+(p.li?' · '+esc(p.li):''):'ver autor e licença'} · <a class="lnk" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.f)}" target="_blank" rel="noopener">Wikimedia Commons ›</a></p>`+vbox(drawPoint(p.r,p.x,p.y,1))+dl([['Município',esc(p.mn)],['Distrito / região',esc(p.d)]])}
   if(t==='par'){const p=PARKS.find(x=>x.n===id);title=p.n;h=vbox(drawPark(p.n))+dl([['Distrito',esc(p.ds.join(', '))],['Área (aprox.)',fmt(p.a)+' km²']])}
   if(t==='une'){const u=UNESCO.find(x=>x.n===id);title=u.n;h=vbox(drawPoint(u.r,u.x,u.yv,1))+dl([['Município',esc(u.mn)],['Distrito / região',esc(u.d)],['Património Mundial desde',u.y]])}
   $('#sTitle').textContent=title;$('#sBody').innerHTML=h;go('sheet');
@@ -1624,9 +1785,10 @@ $('#bVerif').onclick=()=>{go('verif');renderVerif()};
 
 window.addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
 if(S.st.chE==null)S.st.chE=(S.st.chests||0)+(S.chests||0);if(S.st.ans==null)S.st.ans=S.st.correct||0;
-if(!S.since)S.since=today();ensureSets();fixSets();fixPuzzle();save();
+if(!S.since)S.since=today();if(!S.nick&&qNick())S.nick=qNick();ensureSets();fixSets();fixPuzzle();save();
 $$('[data-ico]').forEach(e=>{e.innerHTML=ICO[e.dataset.ico]});ensureQuests();checkAch();renderMenu();
 if(S.nick)submitScore();
+document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.onclick=()=>{if(b.dataset.lang!==LANG){qSetLang('gp',b.dataset.lang);location.reload()}}});
 window.__cloud=()=>cloudSave();
 window.__T={showQ:()=>showQ(),T,TP,groups,S:()=>S,startGame,startTrain,startBonus,go,buildQs,answer:v=>answer(v),G:()=>G,lvlInfo};
 }

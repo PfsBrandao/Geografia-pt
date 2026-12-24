@@ -1,5 +1,5 @@
 // Cinema: guarda a app para funcionar sem internet (caches próprias, gf-*)
-const V='gf-v1',IMG='gf-img',GEO='gf-geo';
+const V='gf-v2',IMG='gf-img',GEO='gf-geo';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{

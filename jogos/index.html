@@ -46,28 +46,31 @@ a.q div{flex:none}a.q b{font-size:30px}a.q small{font-size:14px;margin-top:8px}a
 #dots{display:flex;justify-content:center;gap:4px;padding:10px 0 0}#dots button{width:28px;height:28px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}#dots button i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:transform .2s,background .2s}#dots button.on i{background:var(--ink);transform:scale(1.25)}
 #dots button:focus-visible{outline:2px solid var(--ink);border-radius:50%}
 footer{color:var(--mute);font-size:12px;text-align:center;padding-top:12px}
+.lg{margin-left:auto;display:flex;gap:4px;align-self:flex-start}.lg button{font:inherit;font-weight:800;font-size:13px;padding:6px 9px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit;opacity:.55;cursor:pointer}.lg button.on{opacity:1}
 </style>
 </head>
 <body>
-<header><img src="icons/icon-192.png?v=2" alt=""><div><h1>Quizzes</h1><p>Escolhe um quiz. O progresso de cada um fica guardado.</p></div></header>
+<header><img src="icons/icon-192.png?v=2" alt=""><div><h1>Quizzes</h1><p id="sub">Escolhe um quiz. O progresso de cada um fica guardado.</p></div><div class="lg"><button data-l="pt">PT</button><button data-l="en">EN</button></div></header>
 <main id="list" aria-label="Quizzes"></main>
 <div id="dots" role="tablist" aria-label="Escolher quiz"></div>
-<div id="inst"><span>Instala esta página para teres os quatro quizzes num só ícone.</span><button id="instB">Instalar</button></div>
+<div id="inst"><span>Instala esta página para teres todos os quizzes num só ícone.</span><button id="instB">Instalar</button></div>
 <footer>Sem anúncios</footer>
 <script>
+let LANG='pt';try{LANG=localStorage.getItem('q_lang')||((navigator.language||'pt').slice(0,2)==='pt'?'pt':'en')}catch(e){}
+const TT=(p,e)=>LANG==='en'?e:p;
 const svg=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
 const Q=[
- {n:'Geografia de Portugal',s:'Concelhos, distritos, bandeiras, brasões, rios, serras e monumentos',u:'../',ic:'../icons/icon-192.png?v=2',k:'gp_save',c:'#1546a0',
+ {n:TT('Geografia de Portugal','Portugal Geography'),s:TT('Concelhos, distritos, bandeiras, brasões, rios, serras e monumentos','Municipalities, districts, flags, coats of arms, rivers, mountains and monuments'),u:'../',ic:'../icons/icon-192.png?v=2',k:'gp_save',c:'#1546a0',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><g fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="5" width="50" height="50"/><circle cx="30" cy="30" r="13"/><path d="M30 5v12M30 43v12M5 30h12M43 30h12"/></g></svg>'),ps:'60px'},
- {n:'Geografia do Mundo',s:'Países, capitais, bandeiras, mapas, cidades, rios e montanhas',u:'../mundo/',ic:'../mundo/icons/icon-192.png?v=2',k:'gw_save',c:'#1f6b40',
+ {n:TT('Geografia do Mundo','World Geography'),s:TT('Países, capitais, bandeiras, mapas, cidades, rios e montanhas','Countries, capitals, flags, maps, cities, rivers and mountains'),u:'../mundo/',ic:'../mundo/icons/icon-192.png?v=2',k:'gw_save',c:'#1f6b40',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><g fill="none" stroke="#fff" stroke-width="1.6"><path d="M0 35h70M35 0v70M0 17h70M0 53h70" stroke-dasharray="3 4"/><circle cx="35" cy="35" r="22"/></g></svg>'),ps:'70px'},
- {n:'Artes',s:'Pintura, escultura, arquitetura, música e mitologia',u:'../artes/',ic:'../artes/icons/icon-192.png?v=2',k:'ga_save',c:'#8c2f39',
+ {n:TT('Artes','Arts'),s:TT('Pintura, escultura, arquitetura, música e mitologia','Painting, sculpture, architecture, music and mythology'),u:'../artes/',ic:'../artes/icons/icon-192.png?v=2',k:'ga_save',c:'#8c2f39',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="48" height="48"/><rect x="16" y="16" width="32" height="32"/><path d="M8 8l8 8M56 8l-8 8M8 56l8-8M56 56l-8-8"/></g></svg>'),ps:'64px'},
- {n:'Música',s:'Ouve 30 segundos: rock, pop, fado, hip-hop, Eurovisão, bandas sonoras e mais',u:'../musica/',ic:'../musica/icons/icon-192.png?v=2',k:'gm_save',c:'#2b2f36',
+ {n:TT('Música','Music'),s:TT('Ouve 30 segundos: rock, pop, fado, hip-hop, Eurovisão, bandas sonoras e mais','Hear 30 seconds: rock, pop, fado, hip-hop, Eurovision, soundtracks and more'),u:'../musica/',ic:'../musica/icons/icon-192.png?v=2',k:'gm_save',c:'#2b2f36',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><g fill="#fff"><rect x="6" y="30" width="5" height="22"/><rect x="16" y="18" width="5" height="34"/><rect x="26" y="36" width="5" height="16"/><rect x="36" y="10" width="5" height="42"/><rect x="46" y="26" width="5" height="26"/></g></svg>'),ps:'60px'},
- {n:'Cinema',s:'Cenas de filmes e séries, atores, atrizes e realizadores',u:'../cinema/',ic:'../cinema/icons/icon-192.png?v=2',k:'gf_save',c:'#c8960c',
+ {n:TT('Cinema','Movies'),s:TT('Cenas de filmes e séries, atores, atrizes e realizadores','Scenes from movies and series, actors, actresses and directors'),u:'../cinema/',ic:'../cinema/icons/icon-192.png?v=2',k:'gf_save',c:'#c8960c',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><g fill="none" stroke="#fff" stroke-width="2"><rect x="10" y="26" width="44" height="28" rx="2"/><path d="M10 26l3-12h44l-3 12M20 14l-4 12M32 14l-4 12M44 14l-4 12"/></g></svg>'),ps:'70px'},
- {n:'Ciências',s:'Animais, plantas, corpo humano, elementos, minerais e cientistas',u:'../ciencias/',ic:'../ciencias/icons/icon-192.png?v=2',k:'gc_save',c:'#b4531f',
+ {n:TT('Ciências','Science'),s:TT('Animais, plantas, corpo humano, elementos, minerais e cientistas','Animals, plants, human body, elements, minerals and scientists'),u:'../ciencias/',ic:'../ciencias/icons/icon-192.png?v=2',k:'gc_save',c:'#b4531f',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><g fill="none" stroke="#fff" stroke-width="1.8"><ellipse cx="40" cy="40" rx="24" ry="9"/><ellipse cx="40" cy="40" rx="24" ry="9" transform="rotate(60 40 40)"/><ellipse cx="40" cy="40" rx="24" ry="9" transform="rotate(120 40 40)"/></g></svg>'),ps:'80px'}
 ];
 const LN=L=>Math.round(37000*Math.pow(1.035,L-1));
@@ -75,7 +78,7 @@ function lvl(xp){let L=1,x=xp;while(x>=LN(L)&&L<10000){x-=LN(L);L++}return{L,p:x
 const fmt=n=>n.toLocaleString('pt-PT');
 document.getElementById('list').innerHTML=Q.map(q=>{let st=null;try{st=JSON.parse(localStorage.getItem(q.k)||'null')}catch(e){}
   const xp=st&&st.xp||0;const v=lvl(xp);
-  const prog=xp?`<span class="lv">Nível ${v.L} · ${fmt(xp)} XP</span><span class="bar"><i style="width:${Math.round(v.p*100)}%"></i></span>`:`<span class="lv">Ainda não jogaste</span>`;
+  const prog=xp?`<span class="lv">${TT('Nível','Level')} ${v.L} · ${fmt(xp)} XP</span><span class="bar"><i style="width:${Math.round(v.p*100)}%"></i></span>`:`<span class="lv">${TT('Ainda não jogaste','Not played yet')}</span>`;
   return `<a class="q" href="${q.u}" style="--c:${q.c};--pat:${q.p};--ps:${q.ps}"><img src="${q.ic}" alt=""><div><b>${q.n}</b><small>${q.s}</small>${prog}</div><span class="go" aria-hidden="true">›</span></a>`}).join('');
 const L=document.getElementById('list'),DT=document.getElementById('dots');const cards=[...L.children];
 DT.innerHTML=Q.map((q,i)=>`<button role="tab" aria-label="${q.n}"><i></i></button>`).join('');
@@ -89,7 +92,10 @@ requestAnimationFrame(()=>{go(last,false);mark()});window.addEventListener('resi
 let dp=null;const ib=document.getElementById('inst');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.style.display='flex'});
 document.getElementById('instB').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;ib.style.display='none'};
-if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone){ib.style.display='flex';ib.querySelector('span').textContent='No iPhone: toca em Partilhar e depois em "Adicionar ao ecrã principal".';document.getElementById('instB').style.display='none'}
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone){ib.style.display='flex';ib.querySelector('span').textContent=TT('No iPhone: toca em Partilhar e depois em "Adicionar ao ecrã principal".','On iPhone: tap Share and then "Add to Home Screen".');document.getElementById('instB').style.display='none'}
+if(LANG==='en'){document.documentElement.lang='en';document.getElementById('sub').textContent='Pick a quiz. One account for all of them; each keeps its own progress.';document.querySelector('#inst span').textContent='Install this page to have all the quizzes under one icon.';document.getElementById('instB').textContent='Install';document.querySelector('footer').textContent='No ads';DT.setAttribute('aria-label','Choose quiz')}
+else document.getElementById('sub').textContent='Escolhe um quiz. Uma conta para todos; cada um guarda o seu progresso.';
+document.querySelectorAll('.lg button').forEach(b=>{b.classList.toggle('on',b.dataset.l===LANG);b.onclick=()=>{try{localStorage.setItem('q_lang',b.dataset.l)}catch(e){}location.reload()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 </script>
 </body>

@@ -535,7 +535,7 @@ const IMGLIST=[];
 // O texto gerado pelas perguntas já vem na língua certa (TT). Aqui traduz-se o texto fixo da interface:
 // primeiro frases inteiras, depois expressões dentro de frases (mais compridas primeiro) e padrões com números.
 (function(){
-let L='pt';try{L=localStorage.getItem('ga_lang')||((navigator.language||'pt').slice(0,2)==='pt'?'pt':'en')}catch(e){}
+let L=qLang('ga');
 if(L!=='en')return;
 document.documentElement.lang='en';
 const X={
@@ -613,6 +613,37 @@ const go=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){i
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
 })();
 
+// ================= PARTILHADO ENTRE TODOS OS QUIZZES =================
+// conta, nome e língua comuns; cada quiz tem o seu progresso e o seu ranking
+const QZ=[
+ {k:'gp',n:{pt:'Geografia de Portugal',en:'Portugal Geography'},u:'/Geografia-pt/',c:'#1546a0',t:'gp'},
+ {k:'gw',n:{pt:'Geografia do Mundo',en:'World Geography'},u:'/Geografia-pt/mundo/',c:'#1f6b40',t:'gw'},
+ {k:'ga',n:{pt:'Artes',en:'Arts'},u:'/Geografia-pt/artes/',c:'#8c2f39',t:'ga'},
+ {k:'gm',n:{pt:'Música',en:'Music'},u:'/Geografia-pt/musica/',c:'#2b2f36',t:'gm'},
+ {k:'gf',n:{pt:'Cinema',en:'Movies'},u:'/Geografia-pt/cinema/',c:'#c8960c',t:'gf'},
+ {k:'gc',n:{pt:'Ciências',en:'Science'},u:'/Geografia-pt/ciencias/',c:'#b4531f',t:'gc'}];
+function qGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function qSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function qLang(app){const v=qGet('q_lang')||qGet(app+'_lang');if(v==='pt'||v==='en')return v;return((navigator.language||'pt').slice(0,2)==='pt')?'pt':'en'}
+function qSetLang(app,l){qSet('q_lang',l);qSet(app+'_lang',l)}
+// sessão da conta comum (a do quiz antigo passa para a comum na primeira vez)
+function qAuthGet(app){let a=null;try{a=JSON.parse(qGet('q_auth')||'null')}catch(e){}if(!a){try{a=JSON.parse(qGet(app+'_auth')||'null')}catch(e){}if(a)qSet('q_auth',JSON.stringify(a))}return a}
+function qAuthSet(app,v){if(v)qSet('q_auth',JSON.stringify(v));else{qSet('q_auth',null);QZ.forEach(q=>qSet(q.k+'_auth',null))}}
+// nome comum
+const qNick=()=>qGet('q_nick')||'';
+const qSetNick=n=>{if(n)qSet('q_nick',n)};
+const qLvl=xp=>{let L=1,x=xp||0;const LN=l=>Math.round(37000*Math.pow(1.035,l-1));while(x>=LN(L)&&L<10000){x-=LN(L);L++}return L};
+const qFmt=n=>(n||0).toLocaleString(qLang('gp')==='en'?'en-GB':'pt-PT');
+function qLocalXp(k){try{const s=JSON.parse(qGet(k+'_save')||'null');return s&&s.xp||0}catch(e){return 0}}
+// lista "Os teus quizzes" para o perfil
+function qOthersHtml(cur){const en=qLang(cur)==='en';
+  return `<div class="tile qz-oth" style="padding:12px 14px;flex:none"><b style="font-family:var(--fh);font-size:17px">${en?'Your quizzes':'Os teus quizzes'}</b>`+
+  QZ.map(q=>{const xp=qLocalXp(q.k);return `<a href="${q.u}" class="qz-row" data-qz="${q.k}" style="display:flex;align-items:center;gap:10px;padding:8px 0;color:inherit;text-decoration:none;border-top:1px solid var(--line)"><span style="width:12px;height:12px;border-radius:3px;background:${q.c};flex:none"></span><span style="flex:1;font-weight:800">${q.n[en?'en':'pt']}${q.k===cur?(en?' (this one)':' (este)'):''}</span><span class="muted qz-xp" style="font-size:13px;font-weight:800">${xp?(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP':(en?'Not played':'Por jogar')}</span></a>`}).join('')+`</div>`}
+// com conta, junta o XP guardado na nuvem de cada quiz
+async function qOthersCloud(cur,SB,SBK,tok){if(!tok)return;const en=qLang(cur)==='en';
+  await Promise.all(QZ.map(async q=>{try{const r=await fetch(SB+'/rest/v1/'+q.t+'_saves?select=xp&user_id=eq.'+tok.uid,{headers:{apikey:SBK,Authorization:'Bearer '+tok.at}});const j=await r.json();const xp=Math.max(qLocalXp(q.k),j&&j[0]&&j[0].xp||0);
+    const el=document.querySelector(`.qz-row[data-qz="${q.k}"] .qz-xp`);if(el&&xp)el.textContent=(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP'}catch(e){}}))}
+
 {
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -625,7 +656,7 @@ const uniq=a=>[...new Set(a)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // ================= LÍNGUA =================
-let LANG=(()=>{try{return localStorage.getItem('ga_lang')||(navigator.language||'pt').slice(0,2)==='pt'?(localStorage.getItem('ga_lang')||'pt'):'en'}catch(e){return'pt'}})();
+let LANG=qLang('ga');
 if(LANG!=='pt'&&LANG!=='en')LANG='pt';
 document.documentElement.lang=LANG==='pt'?'pt-PT':'en';
 const TT=(pt,en)=>LANG==='en'?en:pt;
@@ -744,71 +775,84 @@ function oldestQ(L,g,it,label){
   const P=g.filter(x=>x.y!=null);const n=Math.min(NOPT[Math.min(L,3)-1],P.length);
   for(let t=0;t<40;t++){const s=uniq([it].concat(shuf(P))).filter(x=>x.y!=null).slice(0,n);if(s.length<n||new Set(s.map(x=>x.y)).size<n)continue;
     const old=Math.random()<.6;const b=s.reduce((a,c)=>(old?c.y<a.y:c.y>a.y)?c:a);
-    return{q:old?TT('Qual destas obras é a mais antiga?','Which of these works is the oldest?'):TT('Qual destas obras é a mais recente?','Which of these works is the most recent?'),v:null,a:label(b),o:shuf(s.map(label)),k:'dt'+s.map(x=>x.id).sort().join(''),info:s.slice().sort((a,c)=>a.y-c.y).map(x=>label(x)+': '+x.y).join(' · ')}}
+    return{q:old?TT('A mais antiga?','Oldest?'):TT('A mais recente?','Newest?'),v:null,a:label(b),o:shuf(s.map(label)),k:'dt'+s.map(x=>x.id).sort().join(''),info:s.slice().sort((a,c)=>a.y-c.y).map(x=>label(x)+': '+x.y).join(' · ')}}
 }
 const T=[
  // ---- Pintura ----
- {id:'qpin',t:()=>TT('Quadros: pintor','Paintings: painter'),size:20,items:()=>QD,gen:(q,L,g)=>mk(L,TT('Quem pintou este quadro?','Who painted this?'),imgQ('pa',q.id),PN(q.a),painterC(q.a,g,q.mv),{U:PAINTERS.map(PN),k:'qp'+q.id,info:Q(ttl(q))+(q.y?' · '+q.y:'')})},
+ {id:'qpin',t:()=>TT('Quadros: pintor','Paintings: painter'),size:20,items:()=>QD,gen:(q,L,g)=>mk(L,TT('Pintor?','Painter?'),imgQ('pa',q.id),PN(q.a),painterC(q.a,g,q.mv),{U:PAINTERS.map(PN),k:'qp'+q.id,info:Q(ttl(q))+(q.y?' · '+q.y:'')})},
  {id:'qtit',t:()=>TT('Quadros: título','Paintings: title'),size:20,items:()=>QD.filter(q=>LANG==='en'||q.tpt),gen(q,L,g){const same=shuf(QD.filter(x=>x!==q&&(x.a===q.a||x.mv===q.mv)&&(LANG==='en'||x.tpt)));
-   return mk(L,TT('Como se chama este quadro?','What is this painting called?'),imgQ('pa',q.id),ttl(q),fill(same.slice(0,4).map(ttl).concat(shuf(g.filter(x=>x!==q)).map(ttl)),QD.slice(0,300).filter(x=>LANG==='en'||x.tpt).map(ttl)),{U:QD.filter(x=>LANG==='en'||x.tpt).map(ttl),k:'qt'+q.id,info:PN(q.a)})}},
+   return mk(L,TT('Título?','Title?'),imgQ('pa',q.id),ttl(q),fill(same.slice(0,4).map(ttl).concat(shuf(g.filter(x=>x!==q)).map(ttl)),QD.slice(0,300).filter(x=>LANG==='en'||x.tpt).map(ttl)),{U:QD.filter(x=>LANG==='en'||x.tpt).map(ttl),k:'qt'+q.id,info:PN(q.a)})}},
  {id:'qmov',t:()=>TT('Quadros: movimento','Paintings: movement'),size:20,items:()=>QD.filter(q=>q.mv>=0),gen(q,L,g){const all=D.MOV.map((_,i)=>MOVN(i));
    const near=[q.mv-2,q.mv-1,q.mv+1,q.mv+2].filter(i=>i>=0&&i<D.MOV.length).map(MOVN);
-   return mk(L,TT('A que movimento pertence este quadro?','Which movement does this painting belong to?'),imgQ('pa',q.id),MOVN(q.mv),fill(shuf(near),all),{U:all,k:'qm'+q.id,info:Q(ttl(q))+' · '+PN(q.a)})}},
+   return mk(L,TT('Movimento?','Movement?'),imgQ('pa',q.id),MOVN(q.mv),fill(shuf(near),all),{U:all,k:'qm'+q.id,info:Q(ttl(q))+' · '+PN(q.a)})}},
  {id:'qmus',t:()=>TT('Quadros: museu','Paintings: museum'),size:20,items:()=>QD.filter(q=>q.mu&&D.MUS[q.mu]),gen(q,L,g){const all=uniq(QD.filter(x=>x.mu&&D.MUS[x.mu]).map(x=>MUSN(x.mu)));
-   return mk(L,TT('Em que museu está este quadro?','Which museum holds this painting?'),imgQ('pa',q.id),MUSN(q.mu),fill(uniq(shuf(g).filter(x=>x.mu&&x.mu!==q.mu).map(x=>MUSN(x.mu))),all.slice(0,60)),{U:all,k:'qu'+q.id,info:Q(ttl(q))+(D.MUS[q.mu].c?' · '+CITYN(D.MUS[q.mu].c):'')})}},
+   return mk(L,TT('Museu?','Museum?'),imgQ('pa',q.id),MUSN(q.mu),fill(uniq(shuf(g).filter(x=>x.mu&&x.mu!==q.mu).map(x=>MUSN(x.mu))),all.slice(0,60)),{U:all,k:'qu'+q.id,info:Q(ttl(q))+(D.MUS[q.mu].c?' · '+CITYN(D.MUS[q.mu].c):'')})}},
  {id:'pmov',t:()=>TT('Pintores: movimento','Painters: movement'),size:20,items:()=>D.PNT.map(([a,m])=>({id:a,a,mv:m,n:{pt:D.P[a].n[0],en:D.P[a].n[1]}})),gen(p,L,g){const all=D.MOV.map((_,i)=>MOVN(i));const near=[p.mv-2,p.mv-1,p.mv+1,p.mv+2].filter(i=>i>=0&&i<D.MOV.length).map(MOVN);
    const pq=paintsOf[p.a]&&paintsOf[p.a][0];
-   return mk(L,TT(`A que movimento pertence o pintor ${PN(p.a)}?`,`Which movement does the painter ${PN(p.a)} belong to?`),pq?imgQ('pa',pq.id):null,MOVN(p.mv),fill(shuf(near),all),{U:all,k:'pm'+p.a})}},
+   return mk(L,TT(`${PN(p.a)}: movimento?`,`${PN(p.a)}: movement?`),pq?imgQ('pa',pq.id):null,MOVN(p.mv),fill(shuf(near),all),{U:all,k:'pm'+p.a})}},
  {id:'mito',t:()=>TT('Mitologia na arte','Mythology in art'),size:15,items:()=>MY,gen(m,L,g){const a=D.FIG[m.f[0]];const all=FIGL.map(f=>LANG==='en'?D.FIG[f][1]:D.FIG[f][0]);
-   return mk(L,TT('Que figura mitológica está representada neste quadro?','Which mythological figure is shown in this painting?'),imgQ('pa',m.p),LANG==='en'?a[1]:a[0],shuf(all),{U:all,acc:m.f.map(f=>LANG==='en'?D.FIG[f][1]:D.FIG[f][0]),x:m.f.map(f=>LANG==='en'?D.FIG[f][1]:D.FIG[f][0]),k:'my'+m.p,info:Q(ttl(byQ[m.p]))+' · '+PN(byQ[m.p].a)})}},
+   return mk(L,TT('Figura?','Figure?'),imgQ('pa',m.p),LANG==='en'?a[1]:a[0],shuf(all),{U:all,acc:m.f.map(f=>LANG==='en'?D.FIG[f][1]:D.FIG[f][0]),x:m.f.map(f=>LANG==='en'?D.FIG[f][1]:D.FIG[f][0]),k:'my'+m.p,info:Q(ttl(byQ[m.p]))+' · '+PN(byQ[m.p].a)})}},
  // ---- Escultura ----
  {id:'escart',t:()=>TT('Esculturas: artista','Sculptures: artist'),size:15,items:()=>SC.filter(s=>s.a&&D.P[s.a]),gen(s,L,g){const all=uniq(SC.filter(x=>x.a&&D.P[x.a]).map(x=>PN(x.a)));
-   return mk(L,TT('Quem fez esta escultura?','Who made this sculpture?'),imgQ('sc',s.id),PN(s.a),fill(uniq(shuf(g).filter(x=>x.a!==s.a).map(x=>PN(x.a))),all),{U:all,k:'sa'+s.id,info:Q(ttl(s))})}},
- {id:'escnom',t:()=>TT('Esculturas: nome','Sculptures: name'),size:15,items:()=>SC,gen:(s,L,g)=>mk(L,TT('Que escultura é esta?','Which sculpture is this?'),imgQ('sc',s.id),ttl(s),fill(shuf(g.filter(x=>x!==s)).map(ttl),SC.slice(0,200).map(ttl)),{U:SC.map(ttl),k:'sn'+s.id,info:s.a&&D.P[s.a]?PN(s.a):''})},
+   return mk(L,TT('Escultor?','Sculptor?'),imgQ('sc',s.id),PN(s.a),fill(uniq(shuf(g).filter(x=>x.a!==s.a).map(x=>PN(x.a))),all),{U:all,k:'sa'+s.id,info:Q(ttl(s))})}},
+ {id:'escnom',t:()=>TT('Esculturas: nome','Sculptures: name'),size:15,items:()=>SC,gen:(s,L,g)=>mk(L,TT('Escultura?','Sculpture?'),imgQ('sc',s.id),ttl(s),fill(shuf(g.filter(x=>x!==s)).map(ttl),SC.slice(0,200).map(ttl)),{U:SC.map(ttl),k:'sn'+s.id,info:s.a&&D.P[s.a]?PN(s.a):''})},
  {id:'esccid',t:()=>TT('Esculturas: cidade','Sculptures: city'),size:15,items:()=>SC.filter(s=>s.c),gen(s,L,g){const all=uniq(SC.concat(ED).filter(x=>x.c).map(x=>CITYN(x.c)));
-   return mk(L,TT('Em que cidade está esta escultura?','Which city is this sculpture in?'),imgQ('sc',s.id),CITYN(s.c),fill(uniq(shuf(g).filter(x=>x.c!==s.c).map(x=>CITYN(x.c))),all),{U:all,k:'sc'+s.id,info:Q(ttl(s))})}},
+   return mk(L,TT('Cidade?','City?'),imgQ('sc',s.id),CITYN(s.c),fill(uniq(shuf(g).filter(x=>x.c!==s.c).map(x=>CITYN(x.c))),all),{U:all,k:'sc'+s.id,info:Q(ttl(s))})}},
  // ---- Arquitetura ----
  {id:'edarq',t:()=>TT('Edifícios: arquiteto','Buildings: architect'),size:15,items:()=>ED.filter(e=>e.ar.length&&D.P[e.ar[0]]),gen(e,L,g){const all=uniq(ED.filter(x=>x.ar.length&&D.P[x.ar[0]]).map(x=>PN(x.ar[0])));
-   return mk(L,TT('Quem projetou este edifício?','Who designed this building?'),imgQ('ed',e.id),PN(e.ar[0]),fill(uniq(shuf(g).filter(x=>x.ar[0]!==e.ar[0]).map(x=>PN(x.ar[0]))),all),{U:all,acc:e.ar.map(PN),x:e.ar.map(PN),k:'ea'+e.id,info:Q(ttl(e))+(e.c?' · '+CITYN(e.c):'')})}},
+   return mk(L,TT('Arquiteto?','Architect?'),imgQ('ed',e.id),PN(e.ar[0]),fill(uniq(shuf(g).filter(x=>x.ar[0]!==e.ar[0]).map(x=>PN(x.ar[0]))),all),{U:all,acc:e.ar.map(PN),x:e.ar.map(PN),k:'ea'+e.id,info:Q(ttl(e))+(e.c?' · '+CITYN(e.c):'')})}},
  {id:'edest',t:()=>TT('Edifícios: estilo','Buildings: style'),size:15,items:()=>ED.filter(e=>e.st>=0),gen(e,L,g){const all=uniq(D.STY.map((_,i)=>STYN(i)));
-   return mk(L,TT('Qual é o estilo deste edifício?','What style is this building?'),imgQ('ed',e.id),STYN(e.st),fill(uniq(shuf(g).filter(x=>x.st>=0&&x.st!==e.st).map(x=>STYN(x.st))),all),{U:all,k:'es'+e.id,info:Q(ttl(e))})}},
+   return mk(L,TT('Estilo?','Style?'),imgQ('ed',e.id),STYN(e.st),fill(uniq(shuf(g).filter(x=>x.st>=0&&x.st!==e.st).map(x=>STYN(x.st))),all),{U:all,k:'es'+e.id,info:Q(ttl(e))})}},
  {id:'edcid',t:()=>TT('Edifícios: cidade','Buildings: city'),size:15,items:()=>ED.filter(e=>e.c),gen(e,L,g){const all=uniq(ED.filter(x=>x.c).map(x=>CITYN(x.c)));
-   return mk(L,TT('Em que cidade fica este edifício?','Which city is this building in?'),imgQ('ed',e.id),CITYN(e.c),fill(uniq(shuf(g).filter(x=>x.c!==e.c).map(x=>CITYN(x.c))),all),{U:all,k:'ec'+e.id,info:Q(ttl(e))})}},
+   return mk(L,TT('Cidade?','City?'),imgQ('ed',e.id),CITYN(e.c),fill(uniq(shuf(g).filter(x=>x.c!==e.c).map(x=>CITYN(x.c))),all),{U:all,k:'ec'+e.id,info:Q(ttl(e))})}},
  {id:'musobr',t:()=>TT('Música: compositor','Music: composer'),size:20,items:()=>MS,gen(m,L,g){const all=uniq(MS.map(x=>PN(x.cm)));const same=shuf(MS.filter(x=>CPE[x.cm]===CPE[m.cm]&&x.cm!==m.cm).map(x=>PN(x.cm)));
-   return mk(L,TT(`Quem compôs ${Q(ttl(m))}?`,`Who composed ${Q(ttl(m))}?`),null,PN(m.cm),fill(uniq(same.slice(0,4).concat(shuf(g).map(x=>PN(x.cm)))).filter(x=>x!==PN(m.cm)),all),{U:all,k:'mo'+m.id,info:m.y?String(m.y):''})}},
+   return mk(L,TT(`${Q(ttl(m))}: compositor?`,`${Q(ttl(m))}: composer?`),null,PN(m.cm),fill(uniq(same.slice(0,4).concat(shuf(g).map(x=>PN(x.cm)))).filter(x=>x!==PN(m.cm)),all),{U:all,k:'mo'+m.id,info:m.y?String(m.y):''})}},
  {id:'musepo',t:()=>TT('Compositores: época','Composers: era'),size:20,items:()=>COMPOSERS,gen(c,L,g){const all=D.EPO.map(e=>LANG==='en'?e[1]:e[0]);const e=CPE[c.id];
    return mk(Math.min(L,2),TT(`A que época pertence o compositor ${nm(c)}?`,`Which era does the composer ${nm(c)} belong to?`),null,all[e],shuf(all),{k:'me'+c.id,info:D.P[c.id].b?TT('Nasceu em ','Born in ')+D.P[c.id].b:''})}},
  {id:'opera',t:()=>TT('Óperas e bailados','Operas and ballets'),size:20,items:()=>OP,gen(o,L,g){const all=uniq(OP.map(x=>PN(x.cm)));
-   return mk(L,o.k==='b'?TT(`Quem compôs o bailado ${Q(ttl(o))}?`,`Who composed the ballet ${Q(ttl(o))}?`):TT(`Quem compôs a ópera ${Q(ttl(o))}?`,`Who composed the opera ${Q(ttl(o))}?`),null,PN(o.cm),fill(uniq(shuf(g).map(x=>PN(x.cm))).filter(x=>x!==PN(o.cm)),all),{U:all,k:'op'+o.id,info:o.y?String(o.y):''})}},
+   return mk(L,o.k==='b'?TT(`${Q(ttl(o))}: compositor?`,`${Q(ttl(o))}: composer?`):TT(`${Q(ttl(o))}: compositor?`,`${Q(ttl(o))}: composer?`),null,PN(o.cm),fill(uniq(shuf(g).map(x=>PN(x.cm))).filter(x=>x!==PN(o.cm)),all),{U:all,k:'op'+o.id,info:o.y?String(o.y):''})}},
  // ---- Outras artes ----
- {id:'foto',t:()=>TT('Fotografia','Photography'),size:10,items:()=>PHO,gen(p,L,g){if(p.y&&Math.random()<.3&&L<4){const ys=[p.y];while(ys.length<NOPT[L-1]){const d=ri(-40,40);if(d&&!ys.includes(p.y+d)&&p.y+d<=2026)ys.push(p.y+d)}return mk(L,TT('Em que ano foi tirada esta fotografia?','In which year was this photograph taken?'),imgQ('ph',p.id),String(p.y),shuf(ys.slice(1).map(String)),{k:'fy'+p.id,info:Q(ttl(p))})}
-   return mk(L,TT('Que fotografia famosa é esta?','Which famous photograph is this?'),imgQ('ph',p.id),ttl(p),fill(shuf(g.filter(x=>x!==p)).map(ttl),PHO.map(ttl)),{U:PHO.map(ttl),k:'fn'+p.id,info:p.y?String(p.y):''})}},
+ {id:'foto',t:()=>TT('Fotografia','Photography'),size:10,items:()=>PHO,gen(p,L,g){if(p.y&&Math.random()<.3&&L<4){const ys=[p.y];while(ys.length<NOPT[L-1]){const d=ri(-40,40);if(d&&!ys.includes(p.y+d)&&p.y+d<=2026)ys.push(p.y+d)}return mk(L,TT('Ano?','Year?'),imgQ('ph',p.id),String(p.y),shuf(ys.slice(1).map(String)),{k:'fy'+p.id,info:Q(ttl(p))})}
+   return mk(L,TT('Fotografia?','Photo?'),imgQ('ph',p.id),ttl(p),fill(shuf(g.filter(x=>x!==p)).map(ttl),PHO.map(ttl)),{U:PHO.map(ttl),k:'fn'+p.id,info:p.y?String(p.y):''})}},
  {id:'teatro',t:()=>TT('Teatro','Theatre'),size:15,items:()=>PL,gen(p,L,g){const all=uniq(PL.map(x=>PN(x.a)));
-   return mk(L,TT(`Quem escreveu a peça ${Q(ttl(p))}?`,`Who wrote the play ${Q(ttl(p))}?`),null,PN(p.a),fill(uniq(shuf(g).map(x=>PN(x.a))).filter(x=>x!==PN(p.a)),all),{U:all,k:'tp'+p.id})}},
+   return mk(L,TT(`${Q(ttl(p))}: autor?`,`${Q(ttl(p))}: author?`),null,PN(p.a),fill(uniq(shuf(g).map(x=>PN(x.a))).filter(x=>x!==PN(p.a)),all),{U:all,k:'tp'+p.id})}},
  {id:'datas',t:()=>TT('Datas','Dates'),size:20,items:()=>{const a=QD.filter(x=>x.y&&x.y>1000).slice(0,400).map(x=>({...x,kd:'q'})),b=[],c=MS.filter(x=>x.y&&x.y>=500).slice(0,200).map(x=>({...x,kd:'m'}));return shuf(a.concat(b,c))},gen(it,L,g){
    const lab=x=>ttl(x)+' ('+(x.kd==='q'?PN(x.a):x.kd==='b'?PN(x.a):PN(x.cm))+')';
-   if(L===4){const c=centuryTxt(it.y);const cs=uniq([c].concat([-3,-2,-1,1,2,3].map(d=>centuryTxt(it.y+d*100)))).filter(x=>x!==c);return{q:TT(`Em que século foi criada ${Q(ttl(it))}?`,`In which century was ${Q(ttl(it))} created?`),v:it.kd==='q'?imgQ('pa',it.id):null,a:c,o:shuf([c].concat(cs.slice(0,5))),k:'dc'+it.id,info:String(it.y)}}
+   if(L===4){const c=centuryTxt(it.y);const cs=uniq([c].concat([-3,-2,-1,1,2,3].map(d=>centuryTxt(it.y+d*100)))).filter(x=>x!==c);return{q:it.kd==='q'?TT('Século?','Century?'):TT(`${Q(ttl(it))}: século?`,`${Q(ttl(it))}: century?`),v:it.kd==='q'?imgQ('pa',it.id):null,a:c,o:shuf([c].concat(cs.slice(0,5))),k:'dc'+it.id,info:String(it.y)}}
    return oldestQ(L,g,it,lab)}},
  // ---- Portugal e museus ----
  {id:'artpt',t:()=>TT('Arte portuguesa','Portuguese art'),size:15,items:()=>{const a=QD.filter(q=>q.pt),b=ED.filter(e=>e.pt),o=[];let i=0,j=0;while(i<a.length||j<b.length){if(i<a.length)o.push(a[i++]);if(j<b.length)o.push(b[j++])}return o},gen(it,L,g){
-   if(it.a){const pts=uniq(QD.filter(q=>q.pt).map(q=>PN(q.a)));return mk(L,TT('Quem pintou este quadro?','Who painted this?'),imgQ('pa',it.id),PN(it.a),fill(shuf(pts.filter(x=>x!==PN(it.a))),PAINTERS.slice(0,80).map(PN)),{U:pts,k:'ap'+it.id,info:Q(ttl(it))})}
+   if(it.a){const pts=uniq(QD.filter(q=>q.pt).map(q=>PN(q.a)));return mk(L,TT('Pintor?','Painter?'),imgQ('pa',it.id),PN(it.a),fill(shuf(pts.filter(x=>x!==PN(it.a))),PAINTERS.slice(0,80).map(PN)),{U:pts,k:'ap'+it.id,info:Q(ttl(it))})}
    const r=Math.random();
-   if(it.st>=0&&r<.5){const all=uniq(D.STY.map((_,i)=>STYN(i)));const pref=uniq(ED.filter(x=>x.pt&&x.st>=0&&x.st!==it.st).map(x=>STYN(x.st)));return mk(L,TT('Qual é o estilo deste edifício?','What style is this building?'),imgQ('ed',it.id),STYN(it.st),fill(shuf(pref),all),{U:all,k:'aps'+it.id,info:Q(ttl(it))})}
-   if(it.ar.length&&D.P[it.ar[0]]&&r<.75){const pts=uniq(ED.filter(x=>x.pt&&x.ar.length).map(x=>PN(x.ar[0])));return mk(L,TT('Quem projetou este edifício?','Who designed this building?'),imgQ('ed',it.id),PN(it.ar[0]),fill(shuf(pts.filter(x=>x!==PN(it.ar[0]))),ED.filter(x=>x.ar.length).slice(0,80).map(x=>PN(x.ar[0]))),{U:pts,k:'apa'+it.id,info:Q(ttl(it))})}
-   const pts=uniq(ED.filter(x=>x.pt).map(ttl));return mk(L,TT('Que edifício português é este?','Which Portuguese building is this?'),imgQ('ed',it.id),ttl(it),fill(shuf(pts.filter(x=>x!==ttl(it))),pts),{U:pts,k:'apn'+it.id,info:it.c?CITYN(it.c):''})}},
+   if(it.st>=0&&r<.5){const all=uniq(D.STY.map((_,i)=>STYN(i)));const pref=uniq(ED.filter(x=>x.pt&&x.st>=0&&x.st!==it.st).map(x=>STYN(x.st)));return mk(L,TT('Estilo?','Style?'),imgQ('ed',it.id),STYN(it.st),fill(shuf(pref),all),{U:all,k:'aps'+it.id,info:Q(ttl(it))})}
+   if(it.ar.length&&D.P[it.ar[0]]&&r<.75){const pts=uniq(ED.filter(x=>x.pt&&x.ar.length).map(x=>PN(x.ar[0])));return mk(L,TT('Arquiteto?','Architect?'),imgQ('ed',it.id),PN(it.ar[0]),fill(shuf(pts.filter(x=>x!==PN(it.ar[0]))),ED.filter(x=>x.ar.length).slice(0,80).map(x=>PN(x.ar[0]))),{U:pts,k:'apa'+it.id,info:Q(ttl(it))})}
+   const pts=uniq(ED.filter(x=>x.pt).map(ttl));return mk(L,TT('Edifício?','Building?'),imgQ('ed',it.id),ttl(it),fill(shuf(pts.filter(x=>x!==ttl(it))),pts),{U:pts,k:'apn'+it.id,info:it.c?CITYN(it.c):''})}},
  {id:'museu',t:()=>TT('Museus: cidade','Museums: city'),size:20,items:()=>MZ.filter(m=>!m.pt),gen(m,L,g){const all=uniq(MZ.map(x=>CITYN(x.c)));
-   return mk(L,TT(`Em que cidade fica ${Q(nm(m))}?`,`Which city is ${Q(nm(m))} in?`),null,CITYN(m.c),fill(uniq(shuf(g).map(x=>CITYN(x.c))).filter(x=>x!==CITYN(m.c)),all),{U:all,k:'mz'+m.id})}},
+   return mk(L,TT(`${Q(nm(m))}: cidade?`,`${Q(nm(m))}: city?`),null,CITYN(m.c),fill(uniq(shuf(g).map(x=>CITYN(x.c))).filter(x=>x!==CITYN(m.c)),all),{U:all,k:'mz'+m.id})}},
  {id:'muspt',t:()=>TT('Museus portugueses','Portuguese museums'),size:15,items:()=>MZ.filter(m=>m.pt),gen(m,L,g){const all=uniq(MZ.filter(x=>x.pt).map(x=>CITYN(x.c)));
-   return mk(L,TT(`Em que cidade fica ${Q(nm(m))}?`,`Which city is ${Q(nm(m))} in?`),null,CITYN(m.c),fill(uniq(shuf(g).map(x=>CITYN(x.c))).filter(x=>x!==CITYN(m.c)),all),{U:all,k:'mp'+m.id})}}
+   return mk(L,TT(`${Q(nm(m))}: cidade?`,`${Q(nm(m))}: city?`),null,CITYN(m.c),fill(uniq(shuf(g).map(x=>CITYN(x.c))).filter(x=>x!==CITYN(m.c)),all),{U:all,k:'mp'+m.id})}}
 ];
 
+// conjuntos maiores (40 perguntas); o progresso dos conjuntos antigos passa para os novos
+T.forEach(t=>{if(t.size&&!t.groupsFn){t.size0=t.size;t.size=Math.max(t.size,40)}});
+function regroupSets(){if(!S.sets||S.gv>=2){S.gv=2;return}
+  const ns={};let refund=0;
+  const put=(k,st)=>{const a=ns[k];if(!a){ns[k]=Object.assign({},st);return}refund+=Math.min(a.lv||1,st.lv||1);const sel=(a.sel||st.sel)?Math.max(a.sel||0,st.sel||0):0;a.lv=Math.max(a.lv||1,st.lv||1);a.sel=sel};
+  for(const k in S.sets){const p=k.split('|');const t=p[0],g=+p[1];const tp=TP[t];
+    if(!tp||!tp.size0||tp.size0===tp.size||isNaN(g)){put(k,S.sets[k]);continue}
+    let old;try{old=chunk(tp.items(),tp.size0)}catch(e){put(k,S.sets[k]);continue}
+    if(!old[g]){put(k,S.sets[k]);continue}
+    let idx=0;for(let i=0;i<g;i++)idx+=old[i].length;
+    const G=groups(tp);let ng=0,acc=0;for(let i=0;i<G.length;i++){if(idx<acc+G[i].length){ng=i;break}acc+=G[i].length;ng=i}
+    put(t+'|'+ng,S.sets[k])}
+  S.sets=ns;S.unl=(S.unl||0)+refund;S.gv=2}
 const TP={};T.forEach(t=>{TP[t.id]=t;Object.defineProperty(t,'tt',{get(){return t.t()}})});
 const groups=t=>t.G||(t.G=chunk(t.items(),t.size));
 const gk=(t,g,L)=>t+'|'+g+'|'+L;
 const sk=(t,g)=>t+'|'+g;
 const START=[['qpin',0],['musobr',0]];
 function ensureSets(){if(S.sets)return;S.sets={};START.forEach(([t,g])=>{S.sets[sk(t,g)]={lv:1,sel:1}});S.unl=lvlInfo(S.xp).L-1}
-function fixSets(){if(S.sets&&!Object.keys(S.sets).some(k=>TP[k.split('|')[0]]))S.sets[sk(START[1][0],0)]={lv:1,sel:1};for(const k in S.sets){const st=S.sets[k];if(st.sel==null)st.sel=st.lv;if(st.sel>st.lv)st.sel=st.lv;const[t,g]=k.split('|');if(!TP[t]||!groups(TP[t])[+g])delete S.sets[k]}}
+function fixSets(){regroupSets();if(S.sets&&!Object.keys(S.sets).some(k=>TP[k.split('|')[0]]))S.sets[sk(START[1][0],0)]={lv:1,sel:1};for(const k in S.sets){const st=S.sets[k];if(st.sel==null)st.sel=st.lv;if(st.sel>st.lv)st.sel=st.lv;const[t,g]=k.split('|');if(!TP[t]||!groups(TP[t])[+g])delete S.sets[k]}}
 const setLv=st=>Math.min(st.sel||st.lv,4);
 const setName=key=>{const[t,g]=key.split('|');const tp=TP[t];return tp.t()+(groups(tp).length>1?' '+(+g+1):'')};
 const onKeys=()=>Object.keys(S.sets).filter(k=>S.sets[k].sel>0);
@@ -923,7 +967,7 @@ const tBonus=tid=>{const a=ACHT.find(x=>x.tp.includes(tid));return genBonus()+(a
 const fmtP=x=>x.toLocaleString((LANG==='en'?'en-GB':'pt-PT'),{maximumFractionDigits:2});
 function checkAch(){
   if(!S.tc)S.tc={};if(!S.alv)S.alv={};
-  for(const a of ACHT.concat(ACHG)){const k=achLv(a).k,old=S.alv[a.id];if(old!=null&&k>old)toast(`${a.t} subiu ao nível ${k}! +${fmtP(ACHP)}% de XP`);S.alv[a.id]=k}
+  for(const a of ACHT.concat(ACHG)){const k=achLv(a).k,old=S.alv[a.id];if(old!=null&&k>old)toast(LANG==='en'?`${window.__tr?__tr(a.t):a.t} reached level ${k}! +${fmtP(ACHP)}% XP`:`${a.t} subiu ao nível ${k}! +${fmtP(ACHP)}% de XP`);S.alv[a.id]=k}
   save();
 }
 function renderAch(){
@@ -1067,7 +1111,7 @@ function buildQs(keys,N){
   const qs=[],seen=new Set(),bags={};let guard=0;
   while(qs.length<N&&guard<N*40){guard++;const key=rnd(keys);const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
     if(!bags[key]||!bags[key].length)bags[key]=shuf(grp);const it=bags[key].pop();let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}
-    if(!q)continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
+    if(!q||q.a==null||(q.o&&q.o.some(x=>x==null)))continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
     seen.add(q.k);q.L=L;q.tid=t;q.sk=key;qs.push(q)}
   return qs;
 }
@@ -1304,6 +1348,7 @@ function renderProf(){
   const au=AUTH.get();
   $('#pfBody').innerHTML=profHtml(me)+`<button class="btn" id="pfEdit" style="flex:none">Editar perfil</button>
    <div class="acct tile"><b style="font-family:var(--fh);font-size:17px">Conta</b>${au?`<span>Entraste como <b>${esc(au.email)}</b>. O progresso fica guardado na conta e podes continuar noutro telemóvel.</span><span class="muted" id="pfSync"></span><div class="row"><button class="btn alt" id="pfSyncB">Guardar agora</button><button class="btn alt" id="pfOut">Sair</button></div>`:`<span class="muted">Opcional: cria uma conta com email e palavra-passe para continuares o jogo noutro telemóvel.</span><div class="row"><button class="btn" id="pfReg">Criar conta</button><button class="btn alt" id="pfIn">Entrar</button></div>`}</div>`;
+  $('#pfBody').insertAdjacentHTML('beforeend',qOthersHtml('ga'));if(au)token().then(t=>qOthersCloud('ga',SB,SBK,t));
   $('#pfEdit').onclick=()=>editProfile(renderProf);
   if(au){$('#pfOut').onclick=()=>{AUTH.set(null);toast('Saíste da conta. O progresso continua neste telemóvel.');renderProf()};$('#pfSyncB').onclick=()=>cloudSave(true).then(()=>renderProf())}
   else{$('#pfReg').onclick=()=>authForm('up');$('#pfIn').onclick=()=>authForm('in')}
@@ -1320,13 +1365,13 @@ function editProfile(done){
     $('#peErr').textContent='A guardar…';const r=await submitScore();
     if(r==='nick_taken'){Object.assign(S,old);$('#peErr').textContent='Esse nome já existe. Escolhe outro.';return}
     if(r!=='ok'){Object.assign(S,old);$('#peErr').textContent=r==='offline'?'Sem ligação. Tenta mais tarde.':'Não foi possível guardar ('+r+').';return}
-    save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
+    qSetNick(S.nick);save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
   });
   const prev=()=>{const pm=byName[$('#pePlace').value.trim()];const kk=$('#peK .on').dataset.k;$('#pePrev').innerHTML=pm?`<img src="${cleanImg(pm.id,kk)||cleanImg(pm.id,'f')||''}" style="max-height:66px" alt="">`:''};
   $('#pePlace').oninput=prev;$('#peK').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;$$('#peK button').forEach(x=>x.classList.toggle('on',x===b));prev()};prev();
 }
 // ---------- conta (opcional) com email e palavra-passe ----------
-const AUTH={get(){return store.get('ga_auth',null)},set(v){if(v)store.set('ga_auth',v);else try{localStorage.removeItem('ga_auth')}catch(e){}}};
+const AUTH={get(){return qAuthGet('ga')},set(v){qAuthSet('ga',v)}};
 async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('erro '+r.status));return j}
 const keepAuth=j=>{AUTH.set({at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:j.user&&j.user.email,uid:j.user&&j.user.id})};
 async function token(){let a=AUTH.get();if(!a)return null;if(Date.now()>a.exp){try{keepAuth(await authReq('token?grant_type=refresh_token',{refresh_token:a.rt}));a=AUTH.get()}catch(e){return null}}return a}
@@ -1439,11 +1484,11 @@ $('#eList').onclick=e=>{
 };
 
 // ================= LÍNGUA (botões nas definições) =================
-function setLang(l){try{localStorage.setItem('ga_lang',l)}catch(e){}location.reload()}
+function setLang(l){qSetLang('ga',l);location.reload()}
 $$('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.onclick=()=>{if(b.dataset.lang!==LANG)setLang(b.dataset.lang)}});
 
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));
-if(!S.since)S.since=today();ensureSets();fixSets();fixPuzzle();save();
+if(!S.since)S.since=today();if(!S.nick&&qNick())S.nick=qNick();ensureSets();fixSets();fixPuzzle();save();
 $$('[data-ico]').forEach(e=>{e.innerHTML=ICO[e.dataset.ico]});ensureQuests();checkAch();renderMenu();
 if(S.nick)submitScore();
 window.__cloud=()=>cloudSave();
