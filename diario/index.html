@@ -294,6 +294,15 @@ function qOthersHtml(cur){const en=qLang(cur)==='en';
 async function qOthersCloud(cur,SB,SBK,tok){if(!tok)return;const en=qLang(cur)==='en';
   await Promise.all(QZ.map(async q=>{try{const r=await fetch(SB+'/rest/v1/'+q.t+'_saves?select=xp&user_id=eq.'+tok.uid,{headers:{apikey:SBK,Authorization:'Bearer '+tok.at}});const j=await r.json();const xp=Math.max(qLocalXp(q.k),j&&j[0]&&j[0].xp||0);
     const el=document.querySelector(`.qz-row[data-qz="${q.k}"] .qz-xp`);if(el&&xp)el.textContent=(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP'}catch(e){}}))}
+// aviso para criar conta: só a quem já tem progresso e não tem conta; no máximo de 3 em 3 dias (em todos os quizzes)
+function qNag(app,hasProg,show){
+  if(qAuthGet(app)||!hasProg)return;const t=+(qGet('q_nag')||0);if(Date.now()-t<3*864e5)return;
+  let n=0;const tick=()=>{const m=document.getElementById('modal');const scr=document.querySelector('.scr.on');
+    if((m&&m.classList.contains('on'))||(scr&&scr.id==='quiz')){if(++n<40)setTimeout(tick,3000);return}
+    if(qAuthGet(app))return;qSet('q_nag',String(Date.now()));show()};
+  setTimeout(tick,3000)}
+function qNagHtml(en){return en?`<h2>Keep your progress safe</h2><p>Right now your progress is only on this phone. If you change or lose your phone, it is gone.</p><p>Create a free account (email and password): it works for all the quizzes and you can carry on on any phone.</p><button class="btn" data-m="up">Create account</button><button class="btn alt" data-m="in">I already have an account</button><button class="btn alt" data-m="x">Not now</button>`
+  :`<h2>Guarda o teu progresso</h2><p>Neste momento o progresso está só neste telemóvel. Se mudares de telemóvel ou o perderes, perde-se.</p><p>Cria uma conta grátis (email e palavra-passe): serve para todos os quizzes e continuas em qualquer telemóvel.</p><button class="btn" data-m="up">Criar conta</button><button class="btn alt" data-m="in">Já tenho conta</button><button class="btn alt" data-m="x">Agora não</button>`}
 
 {
 // ================= QUIZ DO DIA =================
@@ -638,6 +647,7 @@ window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')
 $('#qNextT').textContent=TT('Continuar','Continue');$('#rShare').textContent=TT('Partilhar resultado','Share result');$('#rRev').textContent=TT('Ver respostas','See answers');$('#rMenu').textContent='Menu';$('#rvT').textContent=TT('Respostas','Answers');
 save();renderMenu();
 if(AUTH.get())afterLogin(true);else SYNCED=true;
+qNag('gd',Object.keys(S.days).length>0,()=>modal(qNagHtml(LANG==='en'),mm=>{closeModal();if(mm==='up')authForm('up');else if(mm==='in')authForm('in')}));
 for(const k of Object.keys(S.days).sort().slice(-2))submit(k);
 window.__D={S:()=>S,G:()=>G,startDay,answer:v=>answer(v),next,loadDay,today,go};
 }

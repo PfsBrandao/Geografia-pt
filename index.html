@@ -681,6 +681,15 @@ function qOthersHtml(cur){const en=qLang(cur)==='en';
 async function qOthersCloud(cur,SB,SBK,tok){if(!tok)return;const en=qLang(cur)==='en';
   await Promise.all(QZ.map(async q=>{try{const r=await fetch(SB+'/rest/v1/'+q.t+'_saves?select=xp&user_id=eq.'+tok.uid,{headers:{apikey:SBK,Authorization:'Bearer '+tok.at}});const j=await r.json();const xp=Math.max(qLocalXp(q.k),j&&j[0]&&j[0].xp||0);
     const el=document.querySelector(`.qz-row[data-qz="${q.k}"] .qz-xp`);if(el&&xp)el.textContent=(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP'}catch(e){}}))}
+// aviso para criar conta: só a quem já tem progresso e não tem conta; no máximo de 3 em 3 dias (em todos os quizzes)
+function qNag(app,hasProg,show){
+  if(qAuthGet(app)||!hasProg)return;const t=+(qGet('q_nag')||0);if(Date.now()-t<3*864e5)return;
+  let n=0;const tick=()=>{const m=document.getElementById('modal');const scr=document.querySelector('.scr.on');
+    if((m&&m.classList.contains('on'))||(scr&&scr.id==='quiz')){if(++n<40)setTimeout(tick,3000);return}
+    if(qAuthGet(app))return;qSet('q_nag',String(Date.now()));show()};
+  setTimeout(tick,3000)}
+function qNagHtml(en){return en?`<h2>Keep your progress safe</h2><p>Right now your progress is only on this phone. If you change or lose your phone, it is gone.</p><p>Create a free account (email and password): it works for all the quizzes and you can carry on on any phone.</p><button class="btn" data-m="up">Create account</button><button class="btn alt" data-m="in">I already have an account</button><button class="btn alt" data-m="x">Not now</button>`
+  :`<h2>Guarda o teu progresso</h2><p>Neste momento o progresso está só neste telemóvel. Se mudares de telemóvel ou o perderes, perde-se.</p><p>Cria uma conta grátis (email e palavra-passe): serve para todos os quizzes e continuas em qualquer telemóvel.</p><button class="btn" data-m="up">Criar conta</button><button class="btn alt" data-m="in">Já tenho conta</button><button class="btn alt" data-m="x">Agora não</button>`}
 
 const QAPP="gp";
 const XA={'Geografia':'Portugal','de Portugal':'Geography','Sem localidade':'No town','O teu concelho':'Your municipality',
@@ -1790,6 +1799,7 @@ window.addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
 if(S.st.chE==null)S.st.chE=(S.st.chests||0)+(S.chests||0);if(S.st.ans==null)S.st.ans=S.st.correct||0;
 if(!S.since)S.since=today();if(!S.nick&&qNick())S.nick=qNick();ensureSets();fixSets();fixPuzzle();save();
 if(AUTH.get())afterLogin(true);else SYNCED=true;
+qNag('gp',(S.xp||0)>=20000,()=>modal(qNagHtml(LANG==='en'),mm=>{closeModal();if(mm==='up')authForm('up');else if(mm==='in')authForm('in')}));
 try{const P=JSON.parse(localStorage.getItem('q_pend')||'{}');const n=P['gp'];if(n>0){delete P['gp'];localStorage.setItem('q_pend',JSON.stringify(P));addXP(n);save();setTimeout(()=>toast('+'+fmt(n)+' XP · '+TT('Quiz do dia','Daily quiz')),1200)}}catch(e){}
 
 $$('[data-ico]').forEach(e=>{e.innerHTML=ICO[e.dataset.ico]});ensureQuests();checkAch();renderMenu();
