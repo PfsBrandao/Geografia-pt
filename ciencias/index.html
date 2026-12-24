@@ -1313,7 +1313,7 @@ window.__inGame2=()=>cur==='memo';
 // ================= RANKINGS (Supabase) =================
 const SB='https://kdyyulklbzzkkervguju.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkeXl1bGtsYnp6a2tlcnZndWp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MDQ3NDAsImV4cCI6MjEwOTM4MDc0MH0.w3uIli0x1DfnrgVABVivlSRPOJBmjvi61y571JQPoAQ';
 const SBH={apikey:SBK,Authorization:'Bearer '+SBK};
-async function sbRpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+async function sbRpc(fn,body){const tk=/_submit2$/.test(fn)&&AUTH.get()?await token():null;const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,...(tk?{Authorization:'Bearer '+tk.at}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
 function submitScore(){
   if(!S.nick)return Promise.resolve('nonick');const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};
   const st={g:S.st.games||0,a:S.st.ans||0,c:S.st.correct||0,ach:ACHT.concat(ACHG).reduce((s,a)=>s+achLv(a).k,0),sets:Object.keys(S.sets||{}).length,pz:S.st.puzzles||0};
@@ -1399,7 +1399,9 @@ async function afterLogin(silent){
   SYNCED=true;
   const cx=cloud&&cloud.save?(cloud.save.xp||0):-1;
   if(cx>(S.xp||0)){try{localStorage.setItem('gc_save_local_bak',JSON.stringify(S))}catch(e){}S=cloud.save;save();if(!silent)toast(TT('Progresso da conta carregado.','Account progress loaded.'));setTimeout(()=>location.reload(),silent?50:800);return}
+  let ch=false;try{const r=await fetch(SB+'/rest/v1/rpc/q_mine',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+a.at,'Content-Type':'application/json'},body:JSON.stringify({p_tbl:'gc_scores'})});const m=r.ok?(await r.json())[0]:null;if(m){if(m.nick&&S.nick!==m.nick){S.nick=m.nick;ch=true}if((m.xp||0)>(S.xp||0)){S.xp=m.xp;ch=true}if(ch){save();await submitScore()}}}catch(e){}
   await cloudSave(true);
+  if(ch){if(!silent)toast(TT('Nome e pontos da conta recuperados.','Account name and points restored.'));setTimeout(()=>location.reload(),silent?50:800);return}
   if(!silent){toast(cx<0?TT('Conta ligada. O progresso fica guardado nela.','Account linked. Your progress is saved to it.'):TT('Progresso guardado na conta.','Progress saved to your account.'));try{renderProf()}catch(e){}}
 }
 function authForm(mode){
