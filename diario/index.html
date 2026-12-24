@@ -272,7 +272,8 @@ const QZ=[
  {k:'gm',n:{pt:'Música',en:'Music'},u:'/Geografia-pt/musica/',c:'#2b2f36',t:'gm'},
  {k:'gf',n:{pt:'Cinema',en:'Movies'},u:'/Geografia-pt/cinema/',c:'#c8960c',t:'gf'},
  {k:'gc',n:{pt:'Ciências',en:'Science'},u:'/Geografia-pt/ciencias/',c:'#b4531f',t:'gc'},
- {k:'gh',n:{pt:'História',en:'History'},u:'/Geografia-pt/historia/',c:'#7a4a22',t:'gh'}];
+ {k:'gh',n:{pt:'História',en:'History'},u:'/Geografia-pt/historia/',c:'#7a4a22',t:'gh'},
+ {k:'gs',n:{pt:'Desporto',en:'Sport'},u:'/Geografia-pt/desporto/',c:'#4b2c91',t:'gs'}];
 function qGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function qSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function qLang(app){const v=qGet('q_lang')||qGet(app+'_lang');if(v==='pt'||v==='en')return v;return((navigator.language||'pt').slice(0,2)==='pt')?'pt':'en'}
@@ -324,6 +325,8 @@ function qFix(q,lab){if(q&&q.v&&q.v.u&&QBADIMG.has(q.v.u))return null;if(!q||!q.
   if(keep.length===q.o.length)return q;
   if(keep.length%2&&keep.length>4){const i=keep.map((o,j)=>ans.has(o)?-1:j).filter(j=>j>=0).pop();keep.splice(i,1)}
   if(keep.length<3)return null;q.o=keep;return q}
+// nome automático para quem não escolheu nome: aparece no ranking como "Jogador 123456"
+function qAutoNick(uid,r){const h=parseInt(String(uid||'').replace(/-/g,'').slice(0,8),16);const n=r||!h?Math.floor(Math.random()*900000)+100000:h%900000+100000;return 'Jogador '+n}
 
 {
 // ================= QUIZ DO DIA =================
@@ -407,7 +410,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)try{AU.paus
 
 // ---------- jogo (igual aos outros quizzes, sem pistas) ----------
 let G=null,timer=null;
-const PTS=left=>Math.round(500+500*Math.max(0,Math.min(60,left))/60);
+// a partir de 25/12/2026 a rapidez pesa muito: 1000 pontos na hora, cai depressa (5 s ≈ 650, 10 s ≈ 430, 20 s ≈ 220, 60 s = 100)
+const PTS=(left,day)=>{const l=Math.max(0,Math.min(60,left));if(day&&day<'2026-12-25')return Math.round(500+500*l/60);return Math.round(100+900*Math.exp(-(60-l)/10))};
 const XPB=[1200,1800,2400,3600];
 const XPF=(L,left)=>Math.round(XPB[(L||1)-1]*(.5+.5*Math.max(0,Math.min(60,left))/60));
 async function startDay(){
@@ -475,7 +479,7 @@ function answer(v,btn){
   $$('.opt').forEach(b=>{b.disabled=true;if((q.acc||[q.a]).includes(b.dataset.v))b.classList.add('ok');else if(b===btn)b.classList.add('bad')});
   const fb=$('#qFb');
   if(G.mode==='play'){
-    const p=good?PTS(left):0;G.pts+=p;if(good){G.ok++;G.xp[q.app]=(G.xp[q.app]||0)+XPF(q.L,left);flyPts(p)}
+    const p=good?PTS(left,G.day):0;G.pts+=p;if(good){G.ok++;G.xp[q.app]=(G.xp[q.app]||0)+XPF(q.L,left);flyPts(p)}
     G.res.push({a:q.app,ok:good?1:0,g:v==null?null:lbl(q,v)});
     if(!good){const raw={...q};delete raw.n;S.err=[raw].concat(S.err.filter(x=>!(x.q===q.q&&x.a===q.a))).slice(0,80)}
     S.cur={day:G.day,i:G.i+1,pts:G.pts,ok:G.ok,res:G.res,xp:G.xp};save();
@@ -518,12 +522,13 @@ function showResult(day,fresh){
   $('#rMsg').textContent=`${d.ok} ${TT('certas em','correct out of')} ${d.n}`;
   $('#rPer').innerHTML=perHtml(d);
   go('result');
-  if(S.nick)rpc('gd_me',{p_id:S.uid,p_month:day.slice(0,7),p_day:day}).then(m=>{if(m&&m.dpos&&RDAY===day)$('#rMsg').textContent=`${d.ok} ${TT('certas em','correct out of')} ${d.n} · ${m.dpos}.º ${TT('de','of')} ${m.dn} ${TT('hoje','today')}`}).catch(()=>{});
-  else if(fresh)setTimeout(()=>askNick(()=>submit(day)),700);
+  if(S.nick)setTimeout(()=>rpc('gd_me',{p_id:S.uid,p_month:day.slice(0,7),p_day:day}).then(m=>{if(m&&m.dpos)RPOS={day,p:m.dpos,n:m.dn};if(m&&m.dpos&&RDAY===day)$('#rMsg').textContent=`${d.ok} ${TT('certas em','correct out of')} ${d.n} · ${m.dpos}.º ${TT('de','of')} ${m.dn} ${TT('hoje','today')}`}).catch(()=>{}),1500);
+  if(fresh&&(!S.nick||S.autoNick)&&!S.askedNick){S.askedNick=1;save();setTimeout(()=>askNick(()=>{d.sent=0;submit(day)}),700)}
 }
 $('#rMenu').onclick=()=>go('menu');
+var RPOS=null;
 $('#rShare').onclick=async()=>{const d=S.days[RDAY];if(!d)return;const dd=RDAY.split('-');
-  const txt=`${TT('Quiz do dia','Daily quiz')} ${dd[2]}/${dd[1]} · ${fmt(d.pts)} ${TT('pontos','points')} (${d.ok}/${d.n})\n`+APPS.filter(([k])=>(d.per[k]||[]).length).map(([k,,,e])=>e+' '+(d.per[k]||[]).map(x=>x?'🟩':'🟥').join('')).join('\n')+'\n'+location.origin+location.pathname;
+  const txt=`${TT('Quiz do dia','Daily quiz')} ${dd[2]}/${dd[1]} · ${fmt(d.pts)} ${TT('pontos','points')} (${d.ok}/${d.n})\n`+APPS.filter(([k])=>(d.per[k]||[]).length).map(([k,,,e])=>e+' '+(d.per[k]||[]).map(x=>x?'🟩':'🟥').join('')).join('\n')+(RPOS&&RPOS.day===RDAY?`\n🏆 ${RPOS.p}.º ${TT('de','of')} ${RPOS.n}`:'')+(RDAY===today()&&streak()>1?`\n🔥 ${streak()} ${TT('dias seguidos','days in a row')}`:'')+'\n'+location.origin+location.pathname;
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt);toast(TT('Copiado. Cola onde quiseres.','Copied. Paste it anywhere.'))}catch(e){modal(`<h2>${TT('Partilhar','Share')}</h2><textarea readonly>${esc(txt)}</textarea><button class="btn" data-m="x">OK</button>`,()=>closeModal())}};
 $('#rRev').onclick=async()=>{const day=RDAY,d=S.days[day];let qs;try{qs=await loadDay(day)}catch(e){toast(TT('Sem ligação.','No connection.'));return}
@@ -533,9 +538,9 @@ $('#rRev').onclick=async()=>{const day=RDAY,d=S.days[day];let qs;try{qs=await lo
 $('#rvBack').onclick=()=>showResult(RDAY);
 // ---------- liga (Supabase) ----------
 async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
-async function submit(day){const d=S.days[day];if(!d||d.sent||!S.nick)return;
+async function submit(day){const d=S.days[day];if(!d||d.sent)return;if(!S.nick){if(!S.uid)return;S.nick=qAutoNick(S.uid);S.autoNick=1;save()}
   try{const r=await rpc('gd_submit',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_day:day,p_pts:d.pts,p_ok:d.ok,p_per:d.per});
-    if(r==='ok'||r==='bad_day'){d.sent=1;save()}else if(r==='nick_taken'){toast(TT('Esse nome já existe na liga. Escolhe outro.','That name is taken in the league. Pick another.'));askNick(()=>submit(day))}}catch(e){}}
+    if(r==='ok'||r==='bad_day'){d.sent=1;save()}else if(r==='nick_taken'&&S.autoNick&&(S._an=(S._an||0)+1)<4){S.nick=qAutoNick(S.uid,1);save();return submit(day)}else if(r==='nick_taken'){toast(TT('Esse nome já existe na liga. Escolhe outro.','That name is taken in the league. Pick another.'));askNick(()=>submit(day))}}catch(e){}}
 function askNick(done){
   modal(`<h2>${TT('Nome na liga','League name')}</h2><p class="muted">${TT('Entre 2 e 16 letras. Todos o podem ver.','Between 2 and 16 letters. Everyone can see it.')}</p><input id="nkIn" maxlength="16" autocomplete="off" value="${esc(S.nick||qNick()||'')}"><p id="nkErr" style="color:var(--bad);min-height:1.2em"></p><button class="btn" data-m="ok">${TT('Guardar','Save')}</button><button class="btn alt" data-m="x">${TT('Agora não','Not now')}</button>`,async k=>{
     if(k==='x'){closeModal();return}
@@ -544,7 +549,7 @@ function askNick(done){
     let r;try{r=await rpc('gd_nick',{p_id:S.uid,p_secret:S.sec,p_nick:v})}catch(e){r='offline'}
     if(r==='nick_taken'){$('#nkErr').textContent=TT('Esse nome já existe. Escolhe outro.','That name is taken. Pick another.');return}
     if(r!=='ok'){$('#nkErr').textContent=TT('Sem ligação. Tenta mais tarde.','No connection. Try again later.');return}
-    S.nick=v;qSetNick(v);save();closeModal();toast(TT('Nome guardado','Name saved'));if(done)done();
+    S.nick=v;S.autoNick=0;qSetNick(v);save();closeModal();toast(TT('Nome guardado','Name saved'));if(done)done();
   });setTimeout(()=>$('#nkIn')&&$('#nkIn').focus(),50);
 }
 let lgTab='m';
@@ -662,8 +667,8 @@ function renderSettings(){
 }
 function renderHelp(){
   $('#hpT').textContent=TT('Ajuda','Help');
-  $('#hpBody').innerHTML=LANG==='en'?`<h3>How it works</h3><p>Every day there is a new quiz with 70 questions: 10 from each quiz (Portugal, World, Arts, Music, Movies, Science and History). Everyone gets the same questions. A new quiz starts at midnight (Lisbon time).</p><p>You only get one go per day. If you leave halfway, you carry on where you were, but the question that was on screen counts as wrong.</p><h3>Points</h3><p>Only correct answers score: between 500 and 1 000 points, more the faster you answer (60 seconds per question). There are no hints. Questions get harder as you go: 4, then 6, then 8 options.</p><h3>League</h3><p>The points of every day add up in the monthly league. On the 1st, a new league starts. Pick a name to enter.</p><h3>Extras</h3><p>Each correct answer also gives XP in the quiz the question comes from. Your mistakes are saved so you can practise them, without points.</p>`
-   :`<h3>Como funciona</h3><p>Todos os dias há um quiz novo com 70 perguntas: 10 de cada quiz (Portugal, Mundo, Artes, Música, Cinema, Ciências e História). As perguntas são iguais para todos. Muda à meia-noite (hora de Lisboa).</p><p>Só há uma tentativa por dia. Se saíres a meio, continuas onde ias, mas a pergunta que estava no ecrã conta como errada.</p><h3>Pontos</h3><p>Só as certas contam: entre 500 e 1 000 pontos, mais quanto mais depressa respondes (60 segundos por pergunta). Não há pistas. As perguntas ficam mais difíceis ao longo do jogo: 4, depois 6 e depois 8 opções.</p><h3>Liga</h3><p>Os pontos de todos os dias somam-se na liga do mês. No dia 1 começa uma liga nova. Para entrar, escolhe um nome.</p><h3>Extras</h3><p>Cada resposta certa dá também XP no quiz de onde vem a pergunta. Os erros ficam guardados para treinares, sem pontos.</p>`;
+  $('#hpBody').innerHTML=LANG==='en'?`<h3>How it works</h3><p>Every day there is a new quiz with 70 questions: 10 from each quiz (Portugal, World, Arts, Music, Movies, Science and History). Everyone gets the same questions. A new quiz starts at midnight (Lisbon time).</p><p>You only get one go per day. If you leave halfway, you carry on where you were, but the question that was on screen counts as wrong.</p><h3>Points</h3><p>Only correct answers score, and speed matters a lot: up to 1 000 points if you answer at once, about 650 after 5 seconds, 430 after 10 and 220 after 20 (60 seconds per question). There are no hints. Questions get harder as you go: 4, then 6, then 8 options.</p><h3>League</h3><p>The points of every day add up in the monthly league. On the 1st, a new league starts. Pick a name to enter.</p><h3>Extras</h3><p>Each correct answer also gives XP in the quiz the question comes from. Your mistakes are saved so you can practise them, without points.</p>`
+   :`<h3>Como funciona</h3><p>Todos os dias há um quiz novo com 70 perguntas: 10 de cada quiz (Portugal, Mundo, Artes, Música, Cinema, Ciências e História). As perguntas são iguais para todos. Muda à meia-noite (hora de Lisboa).</p><p>Só há uma tentativa por dia. Se saíres a meio, continuas onde ias, mas a pergunta que estava no ecrã conta como errada.</p><h3>Pontos</h3><p>Só as certas contam, e a rapidez pesa muito: até 1 000 pontos se respondes logo, cerca de 650 aos 5 segundos, 430 aos 10 e 220 aos 20 (60 segundos por pergunta). Não há pistas. As perguntas ficam mais difíceis ao longo do jogo: 4, depois 6 e depois 8 opções.</p><h3>Liga</h3><p>Os pontos de todos os dias somam-se na liga do mês. No dia 1 começa uma liga nova. Para entrar, escolhe um nome.</p><h3>Extras</h3><p>Cada resposta certa dá também XP no quiz de onde vem a pergunta. Os erros ficam guardados para treinares, sem pontos.</p>`;
 }
 // ---------- arranque ----------
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));

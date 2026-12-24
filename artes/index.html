@@ -622,7 +622,8 @@ const QZ=[
  {k:'gm',n:{pt:'Música',en:'Music'},u:'/Geografia-pt/musica/',c:'#2b2f36',t:'gm'},
  {k:'gf',n:{pt:'Cinema',en:'Movies'},u:'/Geografia-pt/cinema/',c:'#c8960c',t:'gf'},
  {k:'gc',n:{pt:'Ciências',en:'Science'},u:'/Geografia-pt/ciencias/',c:'#b4531f',t:'gc'},
- {k:'gh',n:{pt:'História',en:'History'},u:'/Geografia-pt/historia/',c:'#7a4a22',t:'gh'}];
+ {k:'gh',n:{pt:'História',en:'History'},u:'/Geografia-pt/historia/',c:'#7a4a22',t:'gh'},
+ {k:'gs',n:{pt:'Desporto',en:'Sport'},u:'/Geografia-pt/desporto/',c:'#4b2c91',t:'gs'}];
 function qGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function qSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function qLang(app){const v=qGet('q_lang')||qGet(app+'_lang');if(v==='pt'||v==='en')return v;return((navigator.language||'pt').slice(0,2)==='pt')?'pt':'en'}
@@ -674,6 +675,8 @@ function qFix(q,lab){if(q&&q.v&&q.v.u&&QBADIMG.has(q.v.u))return null;if(!q||!q.
   if(keep.length===q.o.length)return q;
   if(keep.length%2&&keep.length>4){const i=keep.map((o,j)=>ans.has(o)?-1:j).filter(j=>j>=0).pop();keep.splice(i,1)}
   if(keep.length<3)return null;q.o=keep;return q}
+// nome automático para quem não escolheu nome: aparece no ranking como "Jogador 123456"
+function qAutoNick(uid,r){const h=parseInt(String(uid||'').replace(/-/g,'').slice(0,8),16);const n=r||!h?Math.floor(Math.random()*900000)+100000:h%900000+100000;return 'Jogador '+n}
 
 {
 const $=s=>document.querySelector(s);
@@ -1340,9 +1343,9 @@ const SB='https://kdyyulklbzzkkervguju.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR
 const SBH={apikey:SBK,Authorization:'Bearer '+SBK};
 async function sbRpc(fn,body){const tk=/_submit2$/.test(fn)&&AUTH.get()?await token():null;const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,...(tk?{Authorization:'Bearer '+tk.at}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
 function submitScore(){
-  if(!S.nick)return Promise.resolve('nonick');const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};
+  if(!S.nick){if(!S.uid)return Promise.resolve('nonick');S.nick=qAutoNick(S.uid);S.autoNick=1;save()}const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};
   const st={g:S.st.games||0,a:S.st.ans||0,c:S.st.correct||0,ach:ACHT.concat(ACHG).reduce((s,a)=>s+achLv(a).k,0),sets:Object.keys(S.sets||{}).length,pz:S.st.puzzles||0};
-  return sbRpc('ga_submit2',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_xp:S.xp,p_lvl:lvlInfo(S.xp).L,p_week:w,p_week_xp:Math.min(S.wk.xp,S.xp),p_avatar:S.avatar||null,p_place:S.place||null,p_since:S.since||today(),p_stats:st}).catch(()=>'offline');
+  return sbRpc('ga_submit2',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_xp:S.xp,p_lvl:lvlInfo(S.xp).L,p_week:w,p_week_xp:Math.min(S.wk.xp,S.xp),p_avatar:S.avatar||null,p_place:S.place||null,p_since:S.since||today(),p_stats:st}).then(r=>{if(r==='nick_taken'&&S.autoNick&&(S._an=(S._an||0)+1)<4){S.nick=qAutoNick(S.uid,1);save();return submitScore()}return r}).catch(()=>'offline');
 }
 let rkMode='xp';
 const avTag=(av,cls)=>{if(!av)return `<span class="${cls} ph"></span>`;const[k,id]=av.split(':');const u=cleanImg(id,k);return u?`<img class="${cls}" src="${u}" alt="">`:`<span class="${cls} ph"></span>`};
@@ -1398,7 +1401,7 @@ function editProfile(done){
     $('#peErr').textContent='A guardar…';const r=await submitScore();
     if(r==='nick_taken'){Object.assign(S,old);$('#peErr').textContent='Esse nome já existe. Escolhe outro.';return}
     if(r!=='ok'){Object.assign(S,old);$('#peErr').textContent=r==='offline'?'Sem ligação. Tenta mais tarde.':'Não foi possível guardar ('+r+').';return}
-    qSetNick(S.nick);save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
+    S.autoNick=0;qSetNick(S.nick);save();cloudSave();closeModal();toast('Perfil guardado');if(done)done();
   });
   const prev=()=>{const pm=byName[$('#pePlace').value.trim()];const kk=$('#peK .on').dataset.k;$('#pePrev').innerHTML=pm?`<img src="${cleanImg(pm.id,kk)||cleanImg(pm.id,'f')||''}" style="max-height:66px" alt="">`:''};
   $('#pePlace').oninput=prev;$('#peK').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;$$('#peK button').forEach(x=>x.classList.toggle('on',x===b));prev()};prev();
@@ -1531,7 +1534,7 @@ qNag('ga',(S.xp||0)>=20000,()=>modal(qNagHtml(LANG==='en'),mm=>{closeModal();if(
 try{const P=JSON.parse(localStorage.getItem('q_pend')||'{}');const n=P['ga'];if(n>0){delete P['ga'];localStorage.setItem('q_pend',JSON.stringify(P));addXP(n);save();setTimeout(()=>toast('+'+fmt(n)+' XP · '+TT('Quiz do dia','Daily quiz')),1200)}}catch(e){}
 
 $$('[data-ico]').forEach(e=>{e.innerHTML=ICO[e.dataset.ico]});ensureQuests();checkAch();renderMenu();
-if(S.nick)submitScore();
+if(S.nick||(S.xp||0)>0)submitScore();
 window.__cloud=()=>cloudSave();
 window.__T={label,cleanTag:typeof cleanTag!=='undefined'?cleanTag:null,drawVis,showQ:()=>showQ(),T,TP,groups,S:()=>S,startGame,startTrain,startBonus,go,buildQs,answer:v=>answer(v),G:()=>G,lvlInfo,drawVis,loadRG,RG,LANG};
 }
