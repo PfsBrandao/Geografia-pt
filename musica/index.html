@@ -1232,7 +1232,7 @@ $('#qQuit').onclick=()=>{clearInterval(timer);
   else if(G.mode==='train'){const p=G.from;G=p;startBonus(bonusPicks(false))}
   else go('hub')};
 const starsOf=(ok,n)=>ok>=n?3:ok>=n*.8?2:ok>=n*.6?1:0;
-function bonusPicks(trained){const p=G&&G.mode==='play'?G:G&&G.from;let n=1;if(p&&p.stars===3)n++;if(trained)n++;return n}
+function bonusPicks(trained){const p=G&&G.mode==='play'?G:G&&G.from;const N=p&&p.qs?p.qs.length:10;let n=N>=100?8:N>=50?4:N>=25?2:1;if(p&&p.stars===3)n++;if(trained)n++;return n}
 function finish(){
   clearInterval(timer);
   if(G.mode==='train'||G.mode==='saved'){
@@ -1245,7 +1245,7 @@ function finish(){
   $('#rTitle').textContent='Jogo terminado';
   $('#rScore').textContent=G.ok+' / '+n;
   $('#rStars').innerHTML='★'.repeat(stars)+'<span style="opacity:.35">'+'★'.repeat(3-stars)+'</span>';
-  $('#rMsg').innerHTML=`+${fmt(G.xp)} XP`+(G.adv.length?'<br>'+G.adv.map(esc).join('<br>'):'');
+  $('#rMsg').innerHTML=`+${fmt(G.xp)} XP · 🎁 ${bonusPicks(false)} ${bonusPicks(false)>1?TT('caixas no bónus','bonus boxes'):TT('caixa no bónus','bonus box')}`+(G.adv.length?'<br>'+G.adv.map(esc).join('<br>'):'');
   $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class="c">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(' ou '):label(m.q,m.q.a))}</span> <span class="w">${esc(m.given)}</span></li>`).join('')}</ul><p class="muted" style="font-size:13px">No treino as pistas são grátis e ganhas mais uma escolha no bónus.</p>`:'<h3>Sem erros. Excelente!</h3>';
   $('#rRow1').style.display=G.miss.length?'':'none';$('#rRow2').style.display=G.miss.length?'none':'';
   go('result');
