@@ -818,7 +818,7 @@ function genTopic(id){const d=TOPD[id];return{id,t:()=>d.t,size:40,items:()=>ITE
     return mk(L,TI(d.q),{t:'vid',s:src,c:it.f.pais},it.a,shuf(g.filter(o=>o!==it).map(o=>o.a)).concat(shuf(names)),{U:names,k:id+it.id})}
   if(fk.length&&L<4&&Math.random()<.35){const k=rnd(fk);const pool=uniq(all.map(o=>o.f[k]).filter(Boolean));
     if(pool.length>=4){const isYear=k==='ano';let c=shuf(pool.filter(x=>x!==it.f[k]));
-      if(isYear){const y=+it.f[k];c=shuf(uniq([y-1,y+1,y-2,y+2,y-3,y+3,y+5,y-5].map(String)))}
+      if(isYear){const y=+it.f[k];const st=[[15,30,45,60],[10,20,30,40],[6,12,18,25]][Math.min(L,3)-1];c=shuf(uniq(st.flatMap(d=>[y-d,y+d]).filter(x=>x<=2026&&(y<0||x>0)).map(String)))}
       const vis=it.u?{t:'img',u:k==='ano'&&it.h?it.h:it.u,c:it.a}:it.au?{t:'aud',u:it.au,c:it.a}:{t:'big',x:it.x||it.a,c:it.a};
       return mk(Math.min(L,3),TI(d.F[k]),vis,it.f[k],c,{U:isYear?undefined:pool,k:id+k+it.id,info:it.a})}}
   let vis;
