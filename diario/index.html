@@ -538,7 +538,7 @@ $('#rRev').onclick=async()=>{const day=RDAY,d=S.days[day];let qs;try{qs=await lo
   go('rev')};
 $('#rvBack').onclick=()=>showResult(RDAY);
 // ---------- liga (Supabase) ----------
-async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+async function rpc(fn,body){const tk=(fn==='gd_submit'||fn==='gd_nick')&&AUTH.get()?await token():null;const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,...(tk?{Authorization:'Bearer '+tk.at}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
 async function submit(day){const d=S.days[day];if(!d||d.sent)return;if(!S.nick){if(!S.uid)return;S.nick=qAutoNick(S.uid);S.autoNick=1;save()}
   try{const r=await rpc('gd_submit',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_day:day,p_pts:d.pts,p_ok:d.ok,p_per:d.per});
     if(r==='ok'||r==='bad_day'){d.sent=1;save()}else if(r==='nick_taken'&&S.autoNick&&(S._an=(S._an||0)+1)<4){S.nick=qAutoNick(S.uid,1);save();return submit(day)}else if(r==='nick_taken'){toast(TT('Esse nome já existe na liga. Escolhe outro.','That name is taken in the league. Pick another.'));askNick(()=>submit(day))}}catch(e){}}
