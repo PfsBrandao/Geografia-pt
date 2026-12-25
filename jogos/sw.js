@@ -1,5 +1,5 @@
 // Página inicial dos quizzes: só guarda esta página e os ícones (cada quiz tem a sua cache)
-const V='gq-v9';
+const V='gq-v10';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./','icons/icon-192.png?v=2'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('gq-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
