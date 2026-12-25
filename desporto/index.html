@@ -1225,8 +1225,7 @@ function answer(v,btn){
     if(G.mode!=='play')S.st.trc=(S.st.trc||0)+1;
     if(G.mode!=='play'||G.mode==='saved')S.err=S.err.filter(x=>x.k!==q.k);
     save();
-    setTimeout(()=>{if(cur==='quiz'&&G&&G.qs[G.i]===q)next()},q.info?1100:650);
-    if(q.info){fb.className='sheetfb on ok';$('#qFbT').textContent='Certo!';$('#qFbI').textContent=q.info;$('#qNext').style.display='none'}
+    {fb.className='sheetfb on ok';$('#qFbT').textContent='Certo!';$('#qFbI').textContent=q.info||'';$('#qNext').style.display='';$('#qNext').focus({preventScroll:true})}
   }else{
     const ans=q.acc&&q.acc.length>1?q.acc.join(' ou '):label(q,q.a);
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?'Tempo esgotado':'Errado')+' · '+ans;$('#qFbI').textContent=q.info||'';$('#qNext').style.display='';
@@ -1240,6 +1239,7 @@ $('#qNext').onclick=next;
 
 $('#qRep').onclick=()=>{if(!G||!G.qs)return;const q=G.qs[G.i];const en=LANG==='en';modal(qRepHtml(en,false),async m=>{if(m==='x'){closeModal();return}const ok=await qRepSend('gs',SB,SBK,m,qRepPayload(q,label(q,q.a)),S&&S.nick,LANG);closeModal();toast(ok?(en?'Thanks! We will check this question.':'Obrigado! Vamos rever esta pergunta.'):(en?'No connection. Try again later.':'Sem ligação. Tenta mais tarde.'))})};
 $('#qFbRep').textContent=TT('⚑ Pergunta errada? Reportar','⚑ Wrong question? Report it');$('#qFbRep').onclick=()=>$('#qRep').click();
+$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio'))return;next()});
 $('#qHint').onclick=()=>{
   if(G.lock)return;const q=G.qs[G.i];const free=training();if(!free&&!S.hints)return;
   let used=false;
