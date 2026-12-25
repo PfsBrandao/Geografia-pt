@@ -487,7 +487,7 @@ function answer(v,btn){
   }else if(good){S.err=S.err.filter(x=>!(x.q===q.q&&x.a===q.a));save()}
   const ans=q.ol?(q.accl||[q.al]).join(TT(' ou ',' or ')):(q.acc&&q.acc.length>1?q.acc.join(TT(' ou ',' or ')):q.a);
   if(good){
-    {fb.className='sheetfb on ok';$('#qFbT').textContent=TT('Certo!','Correct!');$('#qFbI').textContent=q.i||'';$('#qNext').style.display='';$('#qNext').focus({preventScroll:true})}
+    {fb.className='sheetfb on ok';$('#qFbT').textContent=TT('Certo!','Correct!');{const acc=[...new Set(q.ol?(q.accl||[q.al]):(q.acc||[q.a]))],g=normFull(lbl(q,v)),rest=acc.filter(x=>normFull(x)!==g),inf=q.i||'',dup=inf&&inf.split(/,\s*/).every(p=>acc.some(a=>normFull(a)===normFull(p)));$('#qFbI').textContent=acc.length>1&&rest.length?TT('Também se aceitava: ','Also accepted: ')+rest.join(', ')+(inf&&!dup?' · '+inf:''):inf}$('#qNext').style.display='';$('#qNext').focus({preventScroll:true})}
   }else{
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?TT('Tempo esgotado','Time is up'):TT('Errado','Wrong'))+' · '+ans;$('#qFbI').textContent=q.i||'';$('#qNext').style.display='';
     if(G.mode==='train')G.qs.push(q);

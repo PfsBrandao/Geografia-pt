@@ -1189,6 +1189,8 @@ const label=(q,v)=>q.oi?nm(byId[v]):v;
 // nível 1: entre 600 e 1 200 XP; cada décimo de segundo vale 1 XP
 const XPB=[1200,1800,2400,3600];
 const xpFor=(L,left,tid)=>Math.round(XPB[L-1]*(.5+.5*Math.max(0,Math.min(60,left))/60)*(1+tBonus(tid)/100));
+// respostas que também contavam como certas (mostradas na correção)
+function alsoOk(q,v,info){const acc=uniq((q.acc||[]).map(x=>label(q,x)));const g=v==null?'':normFull(label(q,v));const rest=acc.filter(x=>normFull(x)!==g);info=info||'';if(acc.length<2||!rest.length)return info;const dup=info&&info.split(/,\s*/).every(p=>acc.some(a=>normFull(a)===normFull(p)));return TT('Também se aceitava: ','Also accepted: ')+rest.join(', ')+(info&&!dup?' · '+info:'')}
 function answer(v,btn){
   if(G.lock)return;G.lock=true;G.ansAt=performance.now();clearInterval(timer);
   const q=G.qs[G.i];
@@ -1203,9 +1205,9 @@ function answer(v,btn){
     if(G.mode!=='play')S.st.trc=(S.st.trc||0)+1;
     if(G.mode!=='play'||G.mode==='saved')S.err=S.err.filter(x=>x.k!==q.k);
     save();
-    {fb.className='sheetfb on ok';$('#qFbT').textContent='Certo!';$('#qFbI').textContent=q.info||'';$('#qNext').style.display='';$('#qNext').focus({preventScroll:true})}
+    {fb.className='sheetfb on ok';$('#qFbT').textContent='Certo!';$('#qFbI').textContent=alsoOk(q,v,q.info);$('#qNext').style.display='';$('#qNext').focus({preventScroll:true})}
   }else{
-    const ans=q.acc&&q.acc.length>1?q.acc.join(' ou '):label(q,q.a);
+    const ans=q.acc&&q.acc.length>1?uniq(q.acc.map(x=>label(q,x))).join(TT(' ou ',' or ')):label(q,q.a);
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?'Tempo esgotado':'Errado')+' · '+ans;$('#qFbI').textContent=q.info||'';$('#qNext').style.display='';
     if(G.mode==='play'){S.st.ans=(S.st.ans||0)+1;G.miss.push({q,given:v==null?'(sem resposta)':label(q,v)});if(!S.err.some(x=>x.k===q.k)){S.err.unshift(q);S.err=S.err.slice(0,120)}}
     else G.qs.push(q); // treino: volta ao fim da fila
