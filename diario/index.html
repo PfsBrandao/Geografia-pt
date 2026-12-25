@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-off
 .mp small{color:var(--mute);font-weight:800;text-align:center}
 #qVis img.still{width:100%!important;max-width:100%!important;height:auto!important;max-height:100%!important;aspect-ratio:16/9;object-fit:cover;border-radius:4px;border:2px solid var(--acc)}
 .bigtxt{font:700 54px/1.15 var(--fh);color:var(--pri);text-align:center;padding:18px 12px;background:var(--tile);border:var(--tbd);border-radius:var(--rad);max-width:100%;overflow-wrap:anywhere}
-.bigtxt.nm{font-size:24px;line-height:1.3}
+.bigtxt.nm{font-size:24px;line-height:1.3}.bigtxt.md{font-size:38px}.audv{width:100%}.vidv{width:100%}.vidv video{width:100%;max-height:44vh;border-radius:var(--rad);background:#000;display:block}
 .ptab{width:100%;max-width:520px;display:block;margin:0 auto}
 #qVis figure.capf{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;max-height:100%;min-height:0;max-width:100%}
 #qVis figure.capf img{min-height:0;flex:0 1 auto;max-height:calc(100% - 26px);max-width:100%;object-fit:contain}
@@ -273,7 +273,8 @@ const QZ=[
  {k:'gf',n:{pt:'Cinema',en:'Movies'},u:'/Geografia-pt/cinema/',c:'#c8960c',t:'gf'},
  {k:'gc',n:{pt:'Ciências',en:'Science'},u:'/Geografia-pt/ciencias/',c:'#b4531f',t:'gc'},
  {k:'gh',n:{pt:'História',en:'History'},u:'/Geografia-pt/historia/',c:'#7a4a22',t:'gh'},
- {k:'gs',n:{pt:'Desporto',en:'Sport'},u:'/Geografia-pt/desporto/',c:'#4b2c91',t:'gs'}];
+ {k:'gs',n:{pt:'Desporto',en:'Sport'},u:'/Geografia-pt/desporto/',c:'#4b2c91',t:'gs'},
+ {k:'gk',n:{pt:'Cultura',en:'Culture'},u:'/Geografia-pt/cultura/',c:'#a3246b',t:'gk'}];
 function qGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function qSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function qLang(app){const v=qGet('q_lang')||qGet(app+'_lang');if(v==='pt'||v==='en')return v;return((navigator.language||'pt').slice(0,2)==='pt')?'pt':'en'}
@@ -338,7 +339,7 @@ const normFull=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const fmt=n=>Number(n||0).toLocaleString(LANG==='en'?'en-GB':'pt-PT');
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const APPS=[['gp',TT('Portugal','Portugal'),'#1546a0','🇵🇹'],['gw',TT('Mundo','World'),'#1f6b40','🌍'],['ga',TT('Artes','Arts'),'#8c2f39','🎨'],['gm',TT('Música','Music'),'#5b6470','🎵'],['gf',TT('Cinema','Movies'),'#c8960c','🎬'],['gc',TT('Ciências','Science'),'#b4531f','🔬'],['gh',TT('História','History'),'#7a4a22','👑'],['gs',TT('Desporto','Sport'),'#4b2c91','⚽']];
+const APPS=[['gp',TT('Portugal','Portugal'),'#1546a0','🇵🇹'],['gw',TT('Mundo','World'),'#1f6b40','🌍'],['ga',TT('Artes','Arts'),'#8c2f39','🎨'],['gm',TT('Música','Music'),'#5b6470','🎵'],['gf',TT('Cinema','Movies'),'#c8960c','🎬'],['gc',TT('Ciências','Science'),'#b4531f','🔬'],['gh',TT('História','History'),'#7a4a22','👑'],['gs',TT('Desporto','Sport'),'#4b2c91','⚽'],['gk',TT('Cultura','Culture'),'#a3246b','📚']];
 const AP={};APPS.forEach(a=>{AP[a[0]]={n:a[1],c:a[2],e:a[3]}});
 const SB='https://kdyyulklbzzkkervguju.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkeXl1bGtsYnp6a2tlcnZndWp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MDQ3NDAsImV4cCI6MjEwOTM4MDc0MH0.w3uIli0x1DfnrgVABVivlSRPOJBmjvi61y571JQPoAQ',SBH={apikey:SBK,Authorization:'Bearer '+SBK};
 // ---------- datas (hora de Lisboa) ----------
@@ -498,7 +499,7 @@ $('#qNext').onclick=next;
 
 $('#qRep').onclick=()=>{if(!G||!G.qs)return;const q=G.qs[G.i];const en=LANG==='en';modal(qRepHtml(en,true),async m=>{if(m==='x'){closeModal();return}const ok=await qRepSend('gd',SB,SBK,m,qRepPayload(q,lbl(q,q.a),{app:q.app,day:G.day||null,k:G.qs.slice(0,G.i).filter(x=>x.app===q.app).length}),S&&S.nick,LANG);closeModal();toast(ok?(en?'Thanks! We will check this question.':'Obrigado! Vamos rever esta pergunta.'):(en?'No connection. Try again later.':'Sem ligação. Tenta mais tarde.'))})};
 $('#qFbRep').textContent=TT('⚑ Pergunta errada? Reportar','⚑ Wrong question? Report it');$('#qFbRep').onclick=()=>$('#qRep').click();
-$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(performance.now()-(G.ansAt||0)<400)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio'))return;next()});
+$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(performance.now()-(G.ansAt||0)<400)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio,video'))return;next()});
 $('#qQuit').onclick=()=>{clearInterval(timer);audStop();
   if(G&&G.mode==='play'&&!G.lock){modal(`<h2>${TT('Sair?','Quit?')}</h2><p>${TT('Podes continuar mais tarde, mas esta pergunta conta como errada.','You can carry on later, but this question will count as wrong.')}</p><button class="btn" data-m="x">${TT('Sair','Quit')}</button><button class="btn alt" data-m="s">${TT('Continuar a jogar','Keep playing')}</button>`,m=>{closeModal();if(m==='x'){G=null;go('menu')}else startTimer(Math.max(5,Math.ceil(60-(Date.now()-G.t0)/1000)))})}
   else{G=null;go('menu')}};
@@ -590,10 +591,10 @@ function streak(){let d=today();if(!S.days[d])d=addDays(d,-1);let n=0;while(S.da
 let cdT=null;
 function renderMenu(){
   clearInterval(cdT);const day=today();const d=S.days[day];const st=streak();
-  $('#mT').textContent=TT('Quiz do dia','Daily quiz');$('#mDate').textContent=longDate(day)+' · '+(day>='2026-12-25'?80:60)+' '+TT('perguntas','questions');
+  $('#mT').textContent=TT('Quiz do dia','Daily quiz');$('#mDate').textContent=longDate(day)+' · '+(day>='2026-12-26'?90:day>='2026-12-25'?80:60)+' '+TT('perguntas','questions');
   let top;
   if(d)top=`<button class="today tile" id="mRes" style="text-align:left;width:100%"><div class="trow2"><span class="muted">${TT('Hoje','Today')}</span><span class="pts">${fmt(d.pts)}</span></div><div class="trow2">${sqHtml(APPS.flatMap(a=>d.per[a[0]]||[]).slice(0,80))}</div><div class="trow2"><span class="muted" id="mPos">${d.ok}/${d.n} ${TT('certas','correct')}</span><span class="muted">${TT('Próximo em','Next in')} <b class="cd" id="mCd">${hms(toMid())}</b></span></div></button>`;
-  else if(S.cur&&S.cur.day===day)top=`<button class="play" id="mPlay">${TT('Continuar','Continue')}<small>${S.cur.i}/${day>='2026-12-25'?80:60} · ${fmt(S.cur.pts)} ${TT('pontos','points')}</small></button>`;
+  else if(S.cur&&S.cur.day===day)top=`<button class="play" id="mPlay">${TT('Continuar','Continue')}<small>${S.cur.i}/${day>='2026-12-26'?90:day>='2026-12-25'?80:60} · ${fmt(S.cur.pts)} ${TT('pontos','points')}</small></button>`;
   else top=`<button class="play" id="mPlay">${TT('Jogar o de hoje','Play today\'s quiz')}<small>${TT('10 perguntas de cada quiz · sem pistas','10 questions from each quiz · no hints')}</small></button>`;
   if(!d)top+=`<p class="muted" style="font-size:13px;text-align:center;margin:8px 6px 0;line-height:1.35">${TT('⚡ A rapidez conta muito: 1000 pontos se respondes logo, 430 aos 10 segundos, 220 aos 20. Querem fazer batota e ir pesquisar? À vontade, que o relógio não perdoa 😉','⚡ Speed counts a lot: 1000 points if you answer at once, 430 after 10 seconds, 220 after 20. Want to cheat and look it up? Go ahead, the clock won\'t forgive you 😉')}</p>`;
   const y=S.days[addDays(day,-1)];
@@ -682,8 +683,8 @@ function renderSettings(){
 }
 function renderHelp(){
   $('#hpT').textContent=TT('Ajuda','Help');
-  $('#hpBody').innerHTML=LANG==='en'?`<h3>How it works</h3><p>Every day there is a new quiz with 80 questions: 10 from each quiz (Portugal, World, Arts, Music, Movies, Science, History and Sport). Everyone gets the same questions. A new quiz starts at midnight (Lisbon time).</p><p>You only get one go per day. If you leave halfway, you carry on where you were, but the question that was on screen counts as wrong.</p><h3>Points</h3><p>Only correct answers score, and speed matters a lot: up to 1 000 points if you answer at once, about 650 after 5 seconds, 430 after 10 and 220 after 20 (60 seconds per question). There are no hints. Questions get harder as you go: 4, then 6, then 8 options.</p><h3>League</h3><p>The points of every day add up in the monthly league. On the 1st, a new league starts. Pick a name to enter.</p><h3>Extras</h3><p>Each correct answer also gives XP in the quiz the question comes from. Your mistakes are saved so you can practise them, without points.</p>`
-   :`<h3>Como funciona</h3><p>Todos os dias há um quiz novo com 80 perguntas: 10 de cada quiz (Portugal, Mundo, Artes, Música, Cinema, Ciências, História e Desporto). As perguntas são iguais para todos. Muda à meia-noite (hora de Lisboa).</p><p>Só há uma tentativa por dia. Se saíres a meio, continuas onde ias, mas a pergunta que estava no ecrã conta como errada.</p><h3>Pontos</h3><p>Só as certas contam, e a rapidez pesa muito: até 1 000 pontos se respondes logo, cerca de 650 aos 5 segundos, 430 aos 10 e 220 aos 20 (60 segundos por pergunta). Não há pistas. As perguntas ficam mais difíceis ao longo do jogo: 4, depois 6 e depois 8 opções.</p><h3>Liga</h3><p>Os pontos de todos os dias somam-se na liga do mês. No dia 1 começa uma liga nova. Para entrar, escolhe um nome.</p><h3>Extras</h3><p>Cada resposta certa dá também XP no quiz de onde vem a pergunta. Os erros ficam guardados para treinares, sem pontos.</p>`;
+  $('#hpBody').innerHTML=LANG==='en'?`<h3>How it works</h3><p>Every day there is a new quiz with 90 questions: 10 from each quiz (Portugal, World, Arts, Music, Movies, Science, History, Sport and Culture). Everyone gets the same questions. A new quiz starts at midnight (Lisbon time).</p><p>You only get one go per day. If you leave halfway, you carry on where you were, but the question that was on screen counts as wrong.</p><h3>Points</h3><p>Only correct answers score, and speed matters a lot: up to 1 000 points if you answer at once, about 650 after 5 seconds, 430 after 10 and 220 after 20 (60 seconds per question). There are no hints. Questions get harder as you go: 4, then 6, then 8 options.</p><h3>League</h3><p>The points of every day add up in the monthly league. On the 1st, a new league starts. Pick a name to enter.</p><h3>Extras</h3><p>Each correct answer also gives XP in the quiz the question comes from. Your mistakes are saved so you can practise them, without points.</p>`
+   :`<h3>Como funciona</h3><p>Todos os dias há um quiz novo com 90 perguntas: 10 de cada quiz (Portugal, Mundo, Artes, Música, Cinema, Ciências, História, Desporto e Cultura). As perguntas são iguais para todos. Muda à meia-noite (hora de Lisboa).</p><p>Só há uma tentativa por dia. Se saíres a meio, continuas onde ias, mas a pergunta que estava no ecrã conta como errada.</p><h3>Pontos</h3><p>Só as certas contam, e a rapidez pesa muito: até 1 000 pontos se respondes logo, cerca de 650 aos 5 segundos, 430 aos 10 e 220 aos 20 (60 segundos por pergunta). Não há pistas. As perguntas ficam mais difíceis ao longo do jogo: 4, depois 6 e depois 8 opções.</p><h3>Liga</h3><p>Os pontos de todos os dias somam-se na liga do mês. No dia 1 começa uma liga nova. Para entrar, escolhe um nome.</p><h3>Extras</h3><p>Cada resposta certa dá também XP no quiz de onde vem a pergunta. Os erros ficam guardados para treinares, sem pontos.</p>`;
 }
 // ---------- arranque ----------
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));
