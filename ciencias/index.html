@@ -1223,7 +1223,7 @@ const label=(q,v)=>q.oi?nm(byId[v]):v;
 const XPB=[1200,1800,2400,3600];
 const xpFor=(L,left,tid)=>Math.round(XPB[L-1]*(.5+.5*Math.max(0,Math.min(60,left))/60)*(1+tBonus(tid)/100));
 function answer(v,btn){
-  if(G.lock)return;G.lock=true;clearInterval(timer);
+  if(G.lock)return;G.lock=true;G.ansAt=performance.now();clearInterval(timer);
   const q=G.qs[G.i];
   const okSet=(q.acc||[q.a]).map(x=>normFull(label(q,x)));
   const good=v!=null&&okSet.includes(normFull(label(q,v)));
@@ -1250,7 +1250,7 @@ $('#qNext').onclick=next;
 
 $('#qRep').onclick=()=>{if(!G||!G.qs)return;const q=G.qs[G.i];const en=LANG==='en';modal(qRepHtml(en,false),async m=>{if(m==='x'){closeModal();return}const ok=await qRepSend('gc',SB,SBK,m,qRepPayload(q,label(q,q.a)),S&&S.nick,LANG);closeModal();toast(ok?(en?'Thanks! We will check this question.':'Obrigado! Vamos rever esta pergunta.'):(en?'No connection. Try again later.':'Sem ligação. Tenta mais tarde.'))})};
 $('#qFbRep').textContent=TT('⚑ Pergunta errada? Reportar','⚑ Wrong question? Report it');$('#qFbRep').onclick=()=>$('#qRep').click();
-$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio'))return;next()});
+$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(performance.now()-(G.ansAt||0)<400)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio'))return;next()});
 $('#qHint').onclick=()=>{
   if(G.lock)return;const q=G.qs[G.i];const free=training();if(!free&&!S.hints)return;
   let used=false;

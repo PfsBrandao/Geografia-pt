@@ -472,7 +472,7 @@ function startTimer(sec){
 function flyPts(x){const e=document.createElement('div');e.className='flyxp';e.textContent='+'+fmt(x);$('#quiz').appendChild(e);setTimeout(()=>e.remove(),1200)}
 $('#qAns').onclick=e=>{if(!G||G.lock)return;const b=e.target.closest('[data-v]');if(b)answer(b.dataset.v,b)};
 function answer(v,btn){
-  if(!G||G.lock)return;G.lock=true;clearInterval(timer);
+  if(!G||G.lock)return;G.lock=true;G.ansAt=performance.now();clearInterval(timer);
   const q=G.qs[G.i];const left=60-(Date.now()-G.t0)/1000;
   const okSet=(q.ol?(q.accl||[q.al]):(q.acc||[q.a])).map(normFull);
   const good=v!=null&&okSet.includes(normFull(lbl(q,v)));
@@ -498,7 +498,7 @@ $('#qNext').onclick=next;
 
 $('#qRep').onclick=()=>{if(!G||!G.qs)return;const q=G.qs[G.i];const en=LANG==='en';modal(qRepHtml(en,true),async m=>{if(m==='x'){closeModal();return}const ok=await qRepSend('gd',SB,SBK,m,qRepPayload(q,lbl(q,q.a),{app:q.app,day:G.day||null,k:G.qs.slice(0,G.i).filter(x=>x.app===q.app).length}),S&&S.nick,LANG);closeModal();toast(ok?(en?'Thanks! We will check this question.':'Obrigado! Vamos rever esta pergunta.'):(en?'No connection. Try again later.':'Sem ligação. Tenta mais tarde.'))})};
 $('#qFbRep').textContent=TT('⚑ Pergunta errada? Reportar','⚑ Wrong question? Report it');$('#qFbRep').onclick=()=>$('#qRep').click();
-$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio'))return;next()});
+$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(performance.now()-(G.ansAt||0)<400)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio'))return;next()});
 $('#qQuit').onclick=()=>{clearInterval(timer);audStop();
   if(G&&G.mode==='play'&&!G.lock){modal(`<h2>${TT('Sair?','Quit?')}</h2><p>${TT('Podes continuar mais tarde, mas esta pergunta conta como errada.','You can carry on later, but this question will count as wrong.')}</p><button class="btn" data-m="x">${TT('Sair','Quit')}</button><button class="btn alt" data-m="s">${TT('Continuar a jogar','Keep playing')}</button>`,m=>{closeModal();if(m==='x'){G=null;go('menu')}else startTimer(Math.max(5,Math.ceil(60-(Date.now()-G.t0)/1000)))})}
   else{G=null;go('menu')}};
