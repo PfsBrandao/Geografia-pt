@@ -13,7 +13,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const url=new URL(r.url);
   // as apps do mundo, das artes e das ciências têm o seu próprio service worker
-  if(url.pathname.includes('/mundo/')||url.pathname.includes('/desporto/')||url.pathname.includes('/artes/')||url.pathname.includes('/ciencias/')||url.pathname.includes('/jogos/')||url.pathname.includes('/musica/')||url.pathname.includes('/cinema/')||url.pathname.includes('/diario/')||url.pathname.includes('/historia/'))return;
+  if(url.pathname.includes('/mundo/')||url.pathname.includes('/desporto/')||url.pathname.includes('/cultura/')||url.pathname.includes('/artes/')||url.pathname.includes('/ciencias/')||url.pathname.includes('/jogos/')||url.pathname.includes('/musica/')||url.pathname.includes('/cinema/')||url.pathname.includes('/diario/')||url.pathname.includes('/historia/'))return;
   if(r.mode==='navigate'){e.respondWith(fetch(r.url,{cache:'no-cache',credentials:'same-origin'}).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put('index.html',cp));return res}).catch(()=>caches.match('index.html')));return}
   if(url.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)){
     const isImg=url.origin===location.origin&&url.pathname.includes('/img/');
