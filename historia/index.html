@@ -725,7 +725,7 @@ const fmt=n=>Number(n).toLocaleString(LANG==='en'?'en-GB':'pt-PT');
 
 // ================= DADOS =================
 const D=HIS;
-const img=(k,id)=>(k==='imp'||k==='bat')?`img/${k}/${id}.svg`:(D.U&&D.U[id])||`img/${k}/${id}.webp`;
+const IMGV={urss:2};const img=(k,id)=>(k==='imp'||k==='bat')?`img/${k}/${id}.svg${IMGV[id]?'?v='+IMGV[id]:''}`:(D.U&&D.U[id])||`img/${k}/${id}.webp`;
 const Q=t=>'«'+t+'»';
 const TEN={reis:'Kings of Portugal',pres:'Presidents of Portugal',gov:'Portuguese heads of government',mom:'Moments in Portuguese history',fig:'Historical figures',ant:'Antiquity',s20:'20th century: people',s20e:'20th century: events',imp:'Empires on the map',band:'Historical flags',uk:'Monarchs of England and the UK',fr:'Kings and presidents of France',es:'Monarchs of Spain',usa:'US presidents',papa:'Popes',ru:'Tsars and leaders of Russia',bat:'Battles on the map',expl:'Explorers',nav:'Famous ships'};
 if(LANG==='en')D.TOP.forEach(t=>{if(TEN[t.id])t.t=TEN[t.id]});
