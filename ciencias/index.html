@@ -285,7 +285,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <p class="qtext" id="qText"></p>
  <div class="vis" id="qVis"></div>
  <div id="qAns"></div>
- <div class="sheetfb" id="qFb"><b id="qFbT"></b><small id="qFbI"></small><button class="btn" id="qNext"><span>Continuar</span></button></div>
+ <div class="sheetfb" id="qFb"><b id="qFbT"></b><small id="qFbI"></small><button id="qFbRep" style="background:none;border:0;color:inherit;font-weight:800;font-size:14px;text-decoration:underline;align-self:center;padding:2px 8px;cursor:pointer">⚑ Pergunta errada? Reportar</button><button class="btn" id="qNext"><span>Continuar</span></button></div>
 </section>
 
 <!-- ===== FIM DE JOGO ===== -->
@@ -1250,6 +1250,7 @@ function next(){if(G.i>=G.qs.length-1)finish();else{G.i++;showQ()}}
 $('#qNext').onclick=next;
 
 $('#qRep').onclick=()=>{if(!G||!G.qs)return;const q=G.qs[G.i];const en=LANG==='en';modal(qRepHtml(en,false),async m=>{if(m==='x'){closeModal();return}const ok=await qRepSend('gc',SB,SBK,m,qRepPayload(q,label(q,q.a)),S&&S.nick,LANG);closeModal();toast(ok?(en?'Thanks! We will check this question.':'Obrigado! Vamos rever esta pergunta.'):(en?'No connection. Try again later.':'Sem ligação. Tenta mais tarde.'))})};
+$('#qFbRep').textContent=TT('⚑ Pergunta errada? Reportar','⚑ Wrong question? Report it');$('#qFbRep').onclick=()=>$('#qRep').click();
 $('#qHint').onclick=()=>{
   if(G.lock)return;const q=G.qs[G.i];const free=training();if(!free&&!S.hints)return;
   let used=false;
