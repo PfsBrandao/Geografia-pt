@@ -60,7 +60,7 @@ let LANG='pt';try{LANG=localStorage.getItem('q_lang')||((navigator.language||'pt
 const TT=(p,e)=>LANG==='en'?e:p;
 const svg=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
 const Q=[
- {n:TT('Quiz do dia','Daily quiz'),s:TT('80 perguntas por dia, 10 de cada quiz, e uma liga mensal','80 questions a day, 10 from each quiz, and a monthly league'),u:'../diario/',ic:'../diario/icons/icon-192.png',k:'gd_save',d:1,c:'#0d4f52',
+ {n:TT('Quiz do dia','Daily quiz'),s:TT('90 perguntas por dia, 10 de cada quiz, e uma liga mensal','90 questions a day, 10 from each quiz, and a monthly league'),u:'../diario/',ic:'../diario/icons/icon-192.png',k:'gd_save',d:1,c:'#0d4f52',
   p:'conic-gradient(from 0deg at 50% 50%,#1546a0 0 60deg,#1f6b40 0 120deg,#8c2f39 0 180deg,#2b2f36 0 240deg,#c8960c 0 300deg,#b4531f 0)',ps:'70px'},
  {x:1,n:'Palavrle',s:TT('Wordle em português: cinco palavras de cinco letras por dia, iguais para todos','Wordle in Portuguese: five five-letter words a day, the same for everyone'),u:'https://palavrle.github.io/palavrle/',ic:'https://palavrle.github.io/palavrle/icon-192.png',c:'#538d4e',
   p:svg('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"><rect x="6" y="6" width="22" height="22" rx="3"/><rect x="36" y="6" width="22" height="22" rx="3"/><rect x="6" y="36" width="22" height="22" rx="3"/><rect x="36" y="36" width="22" height="22" rx="3"/></g></svg>'),ps:'64px'},
