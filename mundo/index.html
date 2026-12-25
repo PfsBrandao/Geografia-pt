@@ -1012,7 +1012,7 @@ function drawCMap(id,L){
 }
 function drawShape(id){
   const g=GEO[id];if(!g)return'';const B=g.m||g.b;const k=kOf(-(B[1]+B[3]/2));const p=Math.max(B[2]*k,B[3])*.08;
-  return `<svg viewBox="${B[0]*k-p} ${B[1]-p} ${B[2]*k+2*p} ${B[3]+2*p}" overflow="hidden" role="img" aria-label="${TT('Contorno','Outline')}">${STY}<g transform="scale(${k} 1)"><path d="${g.s||g.p}" class="s"/></g></svg>`;
+  return `<svg viewBox="${B[0]*k-p} ${B[1]-p} ${B[2]*k+2*p} ${B[3]+2*p}" overflow="hidden" role="img" aria-label="${TT('Contorno','Outline')}">${STY}<rect x="${B[0]*k-p}" y="${B[1]-p}" width="${B[2]*k+2*p}" height="${B[3]+2*p}" rx="${Math.max(B[2]*k,B[3])*.04}" fill="#0b0b0b"/><g transform="scale(${k} 1)"><path d="${g.s||g.p}" style="fill:#7fd69b"/></g></svg>`;
 }
 function drawPoint(lon,lat,L){
   const span=[70,40,24,16][(L||1)-1]||40;const V=viewFor([lon,-lat,0,0],span,1,1.15);
@@ -1032,17 +1032,33 @@ function drawLine(k,id){
   const others=(NAT.riv||[]).filter(x=>x!==f&&!(x.b[0]>V.x+V.w||x.b[0]+x.b[2]<V.x||x.b[1]>V.y+V.h||x.b[1]+x.b[3]<V.y)).map(x=>`<path d="${x.p}" class="rv" stroke-width="1" stroke-opacity=".45"/>`).join('');
   return svgWrap(V,basemap(V)+others+`<path d="${f.p}" class="rv" stroke-width="4"/>`,locator(V,cx,-cy),[cx*V.k,cy]);
 }
+// maior polígono do país (ex.: EUA sem Alasca e Havai), para centrar os mapas de regiões
+function bigPoly(p){let best=null,ba=-1;
+  for(const sp of (p||'').split('M').slice(1)){const n=(sp.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);if(n.length<6)continue;let a=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(let i=0;i+1<n.length;i+=2){const x=n[i],y=n[i+1],j=(i+2)%n.length;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);a+=x*n[j+1]-n[j]*y}
+    a=Math.abs(a)/2*kOf(-(y0+y1)/2);if(a>ba){ba=a;best=[x0,y0,x1-x0,y1-y0]}}
+  return best}
+const MBX={};function mainBox(cid){const g=GEO[cid];return MBX[cid]||(MBX[cid]=bigPoly(g.p)||g.m||g.b)}
 function drawRMap(rid,cid){
   const rg=RG[cid];const g=GEO[cid];if(!rg||!rg[rid]||!g)return drawCMap(cid,2);
-  const t=rg[rid];const mb=g.m||g.b;const cx=t.b[0]+t.b[2]/2,cy=t.b[1]+t.b[3]/2;
+  const t=rg[rid];const mb=mainBox(cid);let cx=t.b[0]+t.b[2]/2,cy=t.b[1]+t.b[3]/2;
+  // EUA: só os 48 estados no mapa, com o Alasca e o Havai em caixas no canto (como nos mapas em papel)
+  const US=cid==='USA'&&rg.Q797&&rg.Q782,inBox=US&&(rid==='Q797'||rid==='Q782');
   // mostrar o país inteiro; se a região estiver longe (ultramar), mostrar a região com folga
   const inside=cx>=mb[0]-1&&cx<=mb[0]+mb[2]+1&&cy>=mb[1]-1&&cy<=mb[1]+mb[3]+1;
-  let V=inside?viewFor(mb,4,1.12,1.15):null;
+  let V=US||inside?viewFor(mb,4,1.12,1.15):null;
+  // país enorme (Rússia…) e região pequena: aproximar da região
+  if(!US&&V&&Math.max(t.b[2]*V.k,t.b[3])<V.w*V.k*.06)V=viewFor(t.b,Math.max(t.b[2]*kOf(-cy),t.b[3],2)*7,1.5,1.15);
   // países muito compridos (Chile, Noruega…) ou ultramar: centrar na região com folga
-  if(!V||(mb[2]*mb[3])/(V.w*V.h)<.22)V=viewFor(t.b,Math.max(t.b[2]*kOf(-cy),t.b[3],2)*5,1.5,1.15);
-  const small=Math.max(t.b[2]*V.k,t.b[3])<V.w*V.k*.12;
+  if(!US&&(!V||(mb[2]*mb[3])/(V.w*V.h)<.22)){const tb=(!inside&&bigPoly(t.p))||t.b;if(tb!==t.b){cx=tb[0]+tb[2]/2;cy=tb[1]+tb[3]/2}V=viewFor(tb,Math.max(tb[2]*kOf(-cy),tb[3],2)*5,1.5,1.15)}
+  const small=!inBox&&Math.max(t.b[2]*V.k,t.b[3])<V.w*V.k*.12;
   const regs=Object.entries(rg).filter(([i])=>i!==rid).map(([i,x])=>`<path d="${x.p}" class="rc"/>`).join('');
-  return svgWrap(V,basemap(V,cid,'lo')+regs+`<path d="${g.p}" class="co"/><path d="${t.p}" class="h${small?' ht':''}"/>`,(small?ringAt(V,cx,-cy,V.w*V.k*.055):'')+locator(V,cx,-cy),[cx*V.k,cy]);
+  let ins='';
+  if(US){const W=V.w*V.k,H=V.h;
+    const box=(id,b,x,y,w,h)=>{const k=kOf(-(b[1]+b[3]/2));const on=id===rid;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${W*.008}" class="lb"/><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${b[0]*k} ${b[1]} ${b[2]*k} ${b[3]}"><rect x="${b[0]*k-90}" y="${b[1]-90}" width="${b[2]*k+180}" height="${b[3]+180}" class="sea"/><g transform="scale(${k} 1)"><path d="${rg[id].p}" class="${on?'h':'rc'}"/></g></svg>`};
+    const x0=V.x*V.k+W*.015,yb=V.y+H-H*.015;
+    ins=box('Q797',[188,-72,43,21],x0,yb-H*.3,W*.27,H*.3)+box('Q782',[-160.6,-22.6,6.3,4],x0+W*.285,yb-H*.17,W*.17,H*.17)}
+  return svgWrap(V,basemap(V,cid,'lo')+regs+`<path d="${g.p}" class="co"/>`+(inBox?'':`<path d="${t.p}" class="h${small?' ht':''}"/>`),ins+(small?ringAt(V,cx,-cy,V.w*V.k*.055):'')+locator(V,cx>180?cx-360:cx,-cy),[cx*V.k,cy]);
 }
 const imgV=u=>`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>${TT('Imagem indisponível','Image unavailable')}</div>'">`;
 function drawVis(v,L){
