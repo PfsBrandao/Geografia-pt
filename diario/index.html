@@ -375,10 +375,13 @@ const DICT={};
 async function dict(app){if(DICT[app])return DICT[app];const r=await fetch('c/'+app+'.json',{cache:'no-cache'});DICT[app]=await r.json();return DICT[app]}
 async function expand(app,q){if(q.vh&&/\{\{\d+\}\}/.test(q.vh)){const D=await dict(app);return {...q,vh:q.vh.replace(/\{\{(\d+)\}\}/g,(m,i)=>D[+i]||'')}}return q}
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const NQ=day=>day>='2026-12-27'?45:day>='2026-12-26'?90:day>='2026-12-25'?80:60;
 async function loadDay(day){
   const r=await fetch(`d/${LANG}/${day}.json`,{cache:'no-cache'});if(!r.ok)throw new Error('sem perguntas');const pk=await r.json();
   const rnd=seeded(day);const qs=[];
-  for(let k=0;k<10;k++){const ord=APPS.map(a=>a[0]).filter(a=>pk[a]).map(a=>[a,rnd()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+  // a partir de 27/12/2026: 45 perguntas (5 de cada quiz: 2 fáceis, 1 média, 2 difíceis)
+  const KS=day>='2026-12-27'?[0,2,4,7,9]:[0,1,2,3,4,5,6,7,8,9];
+  for(const k of KS){const ord=APPS.map(a=>a[0]).filter(a=>pk[a]).map(a=>[a,rnd()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
     for(const app of ord){const q=(pk[app]||[])[k];if(q)qs.push({...q,app,n:qs.length})}}
   return qs;
 }
@@ -591,10 +594,10 @@ function streak(){let d=today();if(!S.days[d])d=addDays(d,-1);let n=0;while(S.da
 let cdT=null;
 function renderMenu(){
   clearInterval(cdT);const day=today();const d=S.days[day];const st=streak();
-  $('#mT').textContent=TT('Quiz do dia','Daily quiz');$('#mDate').textContent=longDate(day)+' · '+(day>='2026-12-26'?90:day>='2026-12-25'?80:60)+' '+TT('perguntas','questions');
+  $('#mT').textContent=TT('Quiz do dia','Daily quiz');$('#mDate').textContent=longDate(day)+' · '+(NQ(day))+' '+TT('perguntas','questions');
   let top;
   if(d)top=`<button class="today tile" id="mRes" style="text-align:left;width:100%"><div class="trow2"><span class="muted">${TT('Hoje','Today')}</span><span class="pts">${fmt(d.pts)}</span></div><div class="trow2">${sqHtml(APPS.flatMap(a=>d.per[a[0]]||[]).slice(0,80))}</div><div class="trow2"><span class="muted" id="mPos">${d.ok}/${d.n} ${TT('certas','correct')}</span><span class="muted">${TT('Próximo em','Next in')} <b class="cd" id="mCd">${hms(toMid())}</b></span></div></button>`;
-  else if(S.cur&&S.cur.day===day)top=`<button class="play" id="mPlay">${TT('Continuar','Continue')}<small>${S.cur.i}/${day>='2026-12-26'?90:day>='2026-12-25'?80:60} · ${fmt(S.cur.pts)} ${TT('pontos','points')}</small></button>`;
+  else if(S.cur&&S.cur.day===day)top=`<button class="play" id="mPlay">${TT('Continuar','Continue')}<small>${S.cur.i}/${NQ(day)} · ${fmt(S.cur.pts)} ${TT('pontos','points')}</small></button>`;
   else top=`<button class="play" id="mPlay">${TT('Jogar o de hoje','Play today\'s quiz')}<small>${TT('10 perguntas de cada quiz · sem pistas','10 questions from each quiz · no hints')}</small></button>`;
   if(!d)top+=`<p class="muted" style="font-size:13px;text-align:center;margin:8px 6px 0;line-height:1.35">${TT('⚡ A rapidez conta muito: 1000 pontos se respondes logo, 430 aos 10 segundos, 220 aos 20. Querem fazer batota e ir pesquisar? À vontade, que o relógio não perdoa 😉','⚡ Speed counts a lot: 1000 points if you answer at once, 430 after 10 seconds, 220 after 20. Want to cheat and look it up? Go ahead, the clock won\'t forgive you 😉')}</p>`;
   const y=S.days[addDays(day,-1)];
@@ -683,8 +686,8 @@ function renderSettings(){
 }
 function renderHelp(){
   $('#hpT').textContent=TT('Ajuda','Help');
-  $('#hpBody').innerHTML=LANG==='en'?`<h3>How it works</h3><p>Every day there is a new quiz with 90 questions: 10 from each quiz (Portugal, World, Arts, Music, Movies, Science, History, Sport and Culture). Everyone gets the same questions. A new quiz starts at midnight (Lisbon time).</p><p>You only get one go per day. If you leave halfway, you carry on where you were, but the question that was on screen counts as wrong.</p><h3>Points</h3><p>Only correct answers score, and speed matters a lot: up to 1 000 points if you answer at once, about 650 after 5 seconds, 430 after 10 and 220 after 20 (60 seconds per question). There are no hints. Questions get harder as you go: 4, then 6, then 8 options.</p><h3>League</h3><p>The points of every day add up in the monthly league. On the 1st, a new league starts. Pick a name to enter.</p><h3>Extras</h3><p>Each correct answer also gives XP in the quiz the question comes from. Your mistakes are saved so you can practise them, without points.</p>`
-   :`<h3>Como funciona</h3><p>Todos os dias há um quiz novo com 90 perguntas: 10 de cada quiz (Portugal, Mundo, Artes, Música, Cinema, Ciências, História, Desporto e Cultura). As perguntas são iguais para todos. Muda à meia-noite (hora de Lisboa).</p><p>Só há uma tentativa por dia. Se saíres a meio, continuas onde ias, mas a pergunta que estava no ecrã conta como errada.</p><h3>Pontos</h3><p>Só as certas contam, e a rapidez pesa muito: até 1 000 pontos se respondes logo, cerca de 650 aos 5 segundos, 430 aos 10 e 220 aos 20 (60 segundos por pergunta). Não há pistas. As perguntas ficam mais difíceis ao longo do jogo: 4, depois 6 e depois 8 opções.</p><h3>Liga</h3><p>Os pontos de todos os dias somam-se na liga do mês. No dia 1 começa uma liga nova. Para entrar, escolhe um nome.</p><h3>Extras</h3><p>Cada resposta certa dá também XP no quiz de onde vem a pergunta. Os erros ficam guardados para treinares, sem pontos.</p>`;
+  $('#hpBody').innerHTML=LANG==='en'?`<h3>How it works</h3><p>Every day there is a new quiz with 45 questions: 5 from each quiz (Portugal, World, Arts, Music, Movies, Science, History, Sport and Culture). Everyone gets the same questions. A new quiz starts at midnight (Lisbon time).</p><p>You only get one go per day. If you leave halfway, you carry on where you were, but the question that was on screen counts as wrong.</p><h3>Points</h3><p>Only correct answers score, and speed matters a lot: up to 1 000 points if you answer at once, about 650 after 5 seconds, 430 after 10 and 220 after 20 (60 seconds per question). There are no hints. Questions get harder as you go: 4, then 6, then 8 options.</p><h3>League</h3><p>The points of every day add up in the monthly league. On the 1st, a new league starts. Pick a name to enter.</p><h3>Extras</h3><p>Each correct answer also gives XP in the quiz the question comes from. Your mistakes are saved so you can practise them, without points.</p>`
+   :`<h3>Como funciona</h3><p>Todos os dias há um quiz novo com 45 perguntas: 5 de cada quiz (Portugal, Mundo, Artes, Música, Cinema, Ciências, História, Desporto e Cultura). As perguntas são iguais para todos. Muda à meia-noite (hora de Lisboa).</p><p>Só há uma tentativa por dia. Se saíres a meio, continuas onde ias, mas a pergunta que estava no ecrã conta como errada.</p><h3>Pontos</h3><p>Só as certas contam, e a rapidez pesa muito: até 1 000 pontos se respondes logo, cerca de 650 aos 5 segundos, 430 aos 10 e 220 aos 20 (60 segundos por pergunta). Não há pistas. As perguntas ficam mais difíceis ao longo do jogo: 4, depois 6 e depois 8 opções.</p><h3>Liga</h3><p>Os pontos de todos os dias somam-se na liga do mês. No dia 1 começa uma liga nova. Para entrar, escolhe um nome.</p><h3>Extras</h3><p>Cada resposta certa dá também XP no quiz de onde vem a pergunta. Os erros ficam guardados para treinares, sem pontos.</p>`;
 }
 // ---------- arranque ----------
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));
