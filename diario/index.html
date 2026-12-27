@@ -560,7 +560,7 @@ function finish(){
   S.days[G.day]={pts:G.pts,ok:G.ok,n:G.qs.length,per,pq,res:G.res.map(r=>r.g),xp:G.xp};delete S.cur;
   // XP para os outros quizzes: cada quiz soma-o quando for aberto
   const P=store.get('q_pend',{});for(const k in G.xp)P[k]=(P[k]||0)+G.xp[k];store.set('q_pend',P);
-  const best=streak();if(best>(S.best||0))S.best=best;
+  const best=streak();if(best>(S[BK()]||0))S[BK()]=best;
   save();submit(G.day);showResult(G.day,true);
 }
 // ---------- resultado ----------
@@ -631,7 +631,9 @@ async function loadLiga(){
   }catch(e){L.innerHTML=`<p class="muted" style="padding:10px">${TT('Sem ligação à internet.','No internet connection.')}</p>`}
 }
 // ---------- dias seguidos ----------
-function streak(){let d=today();if(!S.days[d])d=addDays(d,-1);let n=0;while(S.days[d]){n++;d=addDays(d,-1)}return n}
+// estatísticas, série e recorde só contam a partir de 1 de janeiro de 2027 (dezembro foi de testes)
+const SINCE=()=>today()>='2027-01-01'?'2027-01-01':'0000';const BK=()=>today()>='2027-01-01'?'best27':'best';
+function streak(){let d=today();if(!S.days[d])d=addDays(d,-1);let n=0;while(S.days[d]&&d>=SINCE()){n++;d=addDays(d,-1)}return n}
 // ---------- menu ----------
 let cdT=null;
 function renderMenu(){
@@ -644,7 +646,7 @@ function renderMenu(){
   if(!d)top+=`<p class="muted" style="font-size:13px;text-align:center;margin:8px 6px 0;line-height:1.35">${TT('⚡ A rapidez conta muito: 1000 pontos se respondes logo, 430 aos 10 segundos, 220 aos 20. Querem fazer batota e ir pesquisar? À vontade, que o relógio não perdoa 😉','⚡ Speed counts a lot: 1000 points if you answer at once, 430 after 10 seconds, 220 after 20. Want to cheat and look it up? Go ahead, the clock won\'t forgive you 😉')}</p>`;
   const y=S.days[addDays(day,-1)];
   $('#mBody').innerHTML=top+
-   `<div class="stats2"><div class="stat tile"><b>🔥 ${st}</b><span>${TT('Dias seguidos','Day streak')} · ${TT('recorde','best')} ${Math.max(S.best||0,st)}</span></div><button class="stat tile" data-go="liga" id="mLg"><b>—</b><span>${TT('Liga de','League of')} ${esc(monthName(day.slice(0,7)).split(' ')[0])}</span></button></div>`+
+   `<div class="stats2"><div class="stat tile"><b>🔥 ${st}</b><span>${TT('Dias seguidos','Day streak')} · ${TT('recorde','best')} ${Math.max(S[BK()]||0,st)}</span></div><button class="stat tile" data-go="liga" id="mLg"><b>—</b><span>${TT('Liga de','League of')} ${esc(monthName(day.slice(0,7)).split(' ')[0])}</span></button></div>`+
    (y&&!d?`<button class="today tile" id="mY" style="text-align:left;width:100%"><div class="trow2"><span class="muted">${TT('Ontem','Yesterday')}</span><b>${fmt(y.pts)}</b></div>${sqHtml(APPS.flatMap(a=>y.per[a[0]]||[]))}</button>`:'')+
    `<div class="mgrid"><button class="mb tile" data-go="liga">${ico('liga')}${TT('Liga','League')}</button><button class="mb tile" data-go="hist">${ico('hist')}${TT('Histórico','History')}</button><button class="mb tile" data-go="stats">${ico('stats')}${TT('Estatísticas','Statistics')}</button><button class="mb tile" data-go="prof">${ico('prof')}${TT('Perfil','Profile')}</button><a class="mb tile" href="../jogos/" style="color:inherit;text-decoration:none;grid-column:1/-1">${ico('other')}${TT('Outros quizzes','Other quizzes')}</a></div>`+
    `<div class="mfoot"><button class="btn alt" data-go="settings">${TT('Definições','Settings')}</button><button class="btn alt" data-go="help">${TT('Ajuda','Help')}</button></div>`;
@@ -674,14 +676,15 @@ $('#hsPrev').onclick=()=>{hsM=mAdd(hsM,-1);renderHist()};$('#hsNext').onclick=()
 // ---------- estatísticas ----------
 function renderStats(){
   $('#stT').textContent=TT('Estatísticas','Statistics');
-  const ds=Object.entries(S.days);const tot=ds.reduce((s,[,d])=>s+d.pts,0);const best=ds.reduce((b,[k,d])=>d.pts>b[1]?[k,d.pts]:b,[null,0]);
+  const ds=Object.entries(S.days).filter(([k])=>k>=SINCE());const tot=ds.reduce((s,[,d])=>s+d.pts,0);const best=ds.reduce((b,[k,d])=>d.pts>b[1]?[k,d.pts]:b,[null,0]);
   const acc={};APPS.forEach(a=>acc[a[0]]=[0,0]);ds.forEach(([,d])=>APPS.forEach(([k])=>{const a=d.per[k]||[];acc[k][0]+=a.filter(Boolean).length;acc[k][1]+=a.length}));
   const okAll=ds.reduce((s,[,d])=>s+d.ok,0),nAll=ds.reduce((s,[,d])=>s+d.n,0);
-  $('#stBody').innerHTML=`<div class="stats2"><div class="stat tile"><b>${ds.length}</b><span>${TT('dias jogados','days played')}</span></div><div class="stat tile"><b>${nAll?Math.round(okAll/nAll*100):0}%</b><span>${TT('certas','correct')}</span></div><div class="stat tile"><b>🔥 ${Math.max(S.best||0,streak())}</b><span>${TT('maior sequência','longest streak')}</span></div><div class="stat tile"><b>${ds.length?fmt(Math.round(tot/ds.length)):'—'}</b><span>${TT('média por dia','average per day')}</span></div></div>`+
+  $('#stBody').innerHTML=`<div class="stats2"><div class="stat tile"><b>${ds.length}</b><span>${TT('dias jogados','days played')}</span></div><div class="stat tile"><b>${nAll?Math.round(okAll/nAll*100):0}%</b><span>${TT('certas','correct')}</span></div><div class="stat tile"><b>🔥 ${Math.max(S[BK()]||0,streak())}</b><span>${TT('maior sequência','longest streak')}</span></div><div class="stat tile"><b>${ds.length?fmt(Math.round(tot/ds.length)):'—'}</b><span>${TT('média por dia','average per day')}</span></div></div>`+
    `<div class="tile acct"><b style="font-family:var(--fh);font-size:17px">${TT('Por quiz','By quiz')}</b>${APPS.map(([k,n,c])=>{const p=acc[k][1]?Math.round(acc[k][0]/acc[k][1]*100):0;return `<div class="qbar"><span>${esc(n)}</span><div class="b"><i style="width:${p}%;background:${c}"></i></div><b>${acc[k][1]?p+'%':'—'}</b></div>`}).join('')}</div>`+
    (best[0]?`<button class="tile acct" id="stBest" style="text-align:left"><span class="muted">${TT('Melhor dia','Best day')}</span><b style="font-size:20px">${fmt(best[1])} · ${esc(longDate(best[0]))}</b></button>`:'')+
    `<div class="tile acct"><span class="muted">${TT('Pontos desde sempre','All-time points')}</span><b style="font-size:20px">${fmt(tot)}</b></div>`;
   const b=$('#stBest');if(b)b.onclick=()=>showResult(best[0]);
+  if(today()<'2027-01-01'){const n=document.createElement('p');n.className='muted';n.style.cssText='font-size:13px;margin:0 0 4px;text-align:center';n.textContent=TT('Dezembro é de testes: a 1 de janeiro as estatísticas, a série de dias e o recorde recomeçam do zero.','December is a test month: on 1 January stats, streak and record start again from zero.');$('#stBody').prepend(n)}
   if(S.nick){const x=document.createElement('button');x.className='btn';x.textContent=TT('Ver o meu perfil completo','See my full profile');x.style.marginTop='4px';x.onclick=()=>showProfile(S.nick);$('#stBody').prepend(x)}
 }
 // ---------- perfil e conta (a mesma de todos os quizzes) ----------
@@ -694,7 +697,7 @@ async function cloudSave(now){const a=await token();if(!a||!SYNCED)return;
 let SYNCED=false;
 async function afterLogin(silent){const a=await token();if(!a){SYNCED=true;return}let okk=false;
   try{const r=await fetch(SB+'/rest/v1/gd_saves?select=save&user_id=eq.'+a.uid,{headers:{apikey:SBK,Authorization:'Bearer '+a.at}});if(!r.ok)return;okk=true;const c=(await r.json())[0];
-    if(c&&c.save){const cs=c.save;S.days={...(cs.days||{}),...S.days};S.err=(S.err||[]).concat(cs.err||[]).slice(0,80);S.best=Math.max(S.best||0,cs.best||0);if(cs.uid&&cs.sec){S.uid=cs.uid;S.sec=cs.sec;if(cs.nick)S.nick=cs.nick}
+    if(c&&c.save){const cs=c.save;S.days={...(cs.days||{}),...S.days};S.err=(S.err||[]).concat(cs.err||[]).slice(0,80);S.best=Math.max(S.best||0,cs.best||0);S.best27=Math.max(S.best27||0,cs.best27||0);if(cs.uid&&cs.sec){S.uid=cs.uid;S.sec=cs.sec;if(cs.nick)S.nick=cs.nick}
       if(cs.since&&cs.since<S.since)S.since=cs.since;for(const k in S.days)delete S.days[k].sent}}catch(e){}
   if(!okk)return;SYNCED=true;save();await cloudSave(true);for(const k of Object.keys(S.days).slice(-2))submit(k);if(!silent)toast(TT('Conta ligada.','Account linked.'));if(cur==='menu')renderMenu()}
 function authForm(mode){
