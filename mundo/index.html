@@ -804,6 +804,9 @@ function mk(L,q,v,a,cands,extra){
 const fill=(first,rest)=>uniq(first.concat(shuf(rest)));
 function chunk(a,n){const out=[];for(let i=0;i<a.length;i+=n)out.push(a.slice(i,i+n));if(out.length>1&&out[out.length-1].length<n/2){const l=out.pop();out[out.length-1]=out[out.length-1].concat(l)}return out}
 // distratores de países: grupo; no nível 3 o mesmo continente
+const curOf=x=>x.cur[LANG]&&x.cur[LANG].length?x.cur[LANG]:x.cur.pt;
+const CURB_X={'Franco CFA central':'Franco CFA','Franco CFA ocidental':'Franco CFA','Dólar das Caraíbas Orientais':'Dólar das Caraíbas Orientais','Novo dólar taiwanês':'Dólar','Novo shekel':'Shekel','Ouro do Zimbabué':'Ouro (ZiG)','Central African CFA franc':'CFA franc','West African CFA franc':'CFA franc','East Caribbean dollar':'East Caribbean dollar','Zimbabwe Gold':'Gold (ZiG)','Pound sterling':'Pound'};
+function CURB(n){if(CURB_X[n])return CURB_X[n];const w=n.split(' ');if(w.length<2)return n;if(LANG!=='en')return w[0];const l=w[w.length-1];return l[0].toUpperCase()+l.slice(1)}
 function ctryC(c,L,grp){
   const g=shuf(grp.filter(x=>x!==c&&x.n));let cc=g;
   if(L>=3){const same=shuf(C.filter(x=>x!==c&&L2(x.sub)===L2(c.sub)));cc=same.slice(0,4).concat(shuf(C.filter(x=>x!==c&&L2(x.con)===L2(c.con))).slice(0,3)).concat(g)}
@@ -869,10 +872,12 @@ const T=[
    if(L===4)return{q:TT(`Diz um país que faz fronteira ${comN(nm(c))}.`,`Name a country that borders ${nm(c)}.`),v:{t:'cmap',id:c.id},a:nm(a),acc:nb.map(cn),typ:1,sug:CN(),k:'nbt'+c.id,info:nb.map(cn).join(', ')};
    return{...mk(L,TT(`Fronteira ${comN(nm(c))}?`,`Borders ${nm(c)}?`),{t:'cmap',id:c.id},nm(a),near.map(nm).concat(shuf(non).map(nm)),{k:'nb'+c.id+a.id,info:nb.map(cn).join(', ')}),x:nb.map(cn)}}},
  {id:'moed',t:()=>TT('Moedas','Currencies'),size:20,items:()=>{const seen={};return RANK.filter(c=>{const k=(c.cur.pt||[])[0];if(!k)return false;seen[k]=(seen[k]||0)+1;return seen[k]===1})},gen(c,L,g){
-   const cur=c.cur[LANG]&&c.cur[LANG].length?c.cur[LANG]:c.cur.pt;const all=uniq(RANK.flatMap(x=>x.cur[LANG]&&x.cur[LANG].length?x.cur[LANG]:x.cur.pt));
-   const shared=C.filter(x=>x!==c&&(x.cur.pt||[]).some(y=>(c.cur.pt||[]).includes(y)));
-   if(Math.random()<.75||shared.length)return mk(L,TT(`${nm(c)}: moeda?`,`${nm(c)}: currency?`),null,cur[0],fill(shuf(g.filter(x=>x!==c).flatMap(x=>x.cur[LANG]||x.cur.pt)),all),{U:all,acc:cur,x:cur,k:'cur'+c.id,info:cur.join(', ')});
-   return mk(L,TT(`${cur[0]}: país?`,`${cur[0]}: country?`),null,nm(c),ctryC(c,L,g),{U:CN(),k:'curr'+c.id})}},
+   // nome base da moeda, sem o adjetivo do país (Rublo bielorrusso → Rublo), para a pergunta não dar a resposta
+   const curF=curOf(c),cur=uniq(curF.map(CURB)),all=uniq(RANK.flatMap(x=>curOf(x).map(CURB)));
+   if(Math.random()<.75)return mk(L,TT(`${nm(c)}: moeda?`,`${nm(c)}: currency?`),null,cur[0],fill(shuf(g.filter(x=>x!==c).flatMap(x=>curOf(x).map(CURB))),all),{U:all,acc:cur,x:cur,k:'cur'+c.id,info:curF.join(', ')});
+   // todos os países com uma moeda do mesmo nome contam como certos e não aparecem como opções erradas
+   const b=cur[0],sh=uniq(C.filter(x=>curOf(x).some(y=>CURB(y)===b)).map(nm));
+   return mk(L,TT(`${b}: país?`,`${b}: country?`),null,nm(c),ctryC(c,L,g),{U:CN(),acc:sh,x:sh,k:'curr'+c.id,info:sh.length>1?sh.join(', '):curF[0]})}},
  {id:'ling',t:()=>TT('Línguas','Languages'),size:20,items:()=>RANK.filter(c=>(c.lan.pt||[]).length),gen(c,L,g){
    const lan=c.lan[LANG]&&c.lan[LANG].length?c.lan[LANG]:c.lan.pt;const all=uniq(RANK.flatMap(x=>x.lan[LANG]&&x.lan[LANG].length?x.lan[LANG]:x.lan.pt));
    return mk(L,TT(`${nm(c)}: língua?`,`${nm(c)}: language?`),null,lan[0],fill(shuf(g.filter(x=>x!==c).flatMap(x=>x.lan[LANG]||x.lan.pt)),all),{U:all,acc:lan,x:lan,k:'lan'+c.id,info:lan.join(', ')})}},
