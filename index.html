@@ -68,6 +68,16 @@ html{background:var(--hdbg,#1546a0)}body{overscroll-behavior:none;user-select:no
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>try{var th=localStorage.getItem("gp_theme");if(th==="light"||th==="dark")document.documentElement.dataset.theme=th}catch(e){}</script>
+<style id="bigtxt">/* letra maior nas perguntas, legendas e opções */
+.qtext{font:700 23px/1.22 var(--fh);padding:12px 16px 8px}
+#quiz.novis .qtext{font-size:25px}
+.cap{font:800 18px var(--fb);color:var(--ink);opacity:.9}
+.opt{font-size:17px}
+.sheetfb b{font-size:23px}.sheetfb small{font-size:16px}
+@media (max-height:700px){.qtext{font-size:20px;padding-top:6px}}
+#quiz.t1 .qtext{font-size:20px;padding:6px 12px 4px}#quiz.t1 .opt{font-size:15.5px}
+#quiz.t2 .qtext{font-size:18px;padding:4px 10px 2px}#quiz.t2 .opt{font-size:14px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="az" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="none" stroke="#fff" stroke-width="0.36"/><path d="M0 6.6A6.6 6.6 0 0 0 6.6 0M23.4 0A6.6 6.6 0 0 0 30 6.6M30 23.4A6.6 6.6 0 0 0 23.4 30M6.6 30A6.6 6.6 0 0 0 0 23.4" fill="none" stroke="#fff" stroke-width="0.90"/><path d="M15.0 6.0Q18.0 12.0 15.0 15.0Q12.0 12.0 15.0 6.0ZM15.0 24.0Q18.0 18.0 15.0 15.0Q12.0 18.0 15.0 24.0ZM6.0 15.0Q12.0 12.0 15.0 15.0Q12.0 18.0 6.0 15.0ZM24.0 15.0Q18.0 12.0 15.0 15.0Q18.0 18.0 24.0 15.0Z" fill="#fff"/><circle cx="15.0" cy="15.0" r="1.8" fill="none" stroke="#fff" stroke-width="0.75"/><path d="M6.0 6.0l2.4 2.4M24.0 6.0l-2.4 2.4M24.0 24.0l-2.4 -2.4M6.0 24.0l2.4 -2.4" stroke="#fff" stroke-width="1.05" stroke-linecap="round"/></pattern></defs></svg>

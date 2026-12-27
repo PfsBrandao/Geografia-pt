@@ -70,6 +70,16 @@ html:not([lang=en]) [data-l=en],html[lang=en] [data-l=pt]{display:none!important
 .trow.lk{grid-template-columns:1fr;opacity:.6}.lkh{margin:14px 2px 6px;font-size:15px}
 </style>
 <script>try{var th=localStorage.getItem("gw_theme");if(th==="light"||th==="dark")document.documentElement.dataset.theme=th}catch(e){}</script>
+<style id="bigtxt">/* letra maior nas perguntas, legendas e opções */
+.qtext{font:700 23px/1.22 var(--fh);padding:12px 16px 8px}
+#quiz.novis .qtext{font-size:25px}
+.cap{font:800 18px var(--fb);color:var(--ink);opacity:.9}
+.opt{font-size:17px}
+.sheetfb b{font-size:23px}.sheetfb small{font-size:16px}
+@media (max-height:700px){.qtext{font-size:20px;padding-top:6px}}
+#quiz.t1 .qtext{font-size:20px;padding:6px 12px 4px}#quiz.t1 .opt{font-size:15.5px}
+#quiz.t2 .qtext{font-size:18px;padding:4px 10px 2px}#quiz.t2 .opt{font-size:14px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="az" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 20H40M20 0V40" stroke="#fff" stroke-width=".6" fill="none"/></pattern></defs></svg>
