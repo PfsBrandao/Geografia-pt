@@ -419,7 +419,7 @@ const NQ=day=>day>='2026-12-28'?50:day>='2026-12-27'?45:day>='2026-12-26'?90:day
 async function loadDay(day){
   const r=await fetch(`d/${LANG}/${day}.json`,{cache:'no-cache'});if(!r.ok)throw new Error('sem perguntas');const pk=await r.json();
   const rnd=seeded(day);const qs=[];
-  // a partir de 27/12/2026: 45 perguntas (5 de cada quiz: 2 fáceis, 1 média, 2 difíceis)
+  // 27/12/2026: 45 perguntas (5 de cada quiz: 2 fáceis, 1 média, 2 difíceis); a partir de 28/12: 50 (mais 1 média em 5 quizzes, ver EXA)
   const KS=day>='2026-12-27'?[0,2,4,5,7,9]:[0,1,2,3,4,5,6,7,8,9];
   for(const k of KS){const ord=APPS.map(a=>a[0]).filter(a=>pk[a]&&KSA(day,a).includes(k)).map(a=>[a,rnd()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
     for(const app of ord){const q=(pk[app]||[])[k];if(q)qs.push({...q,app,n:qs.length})}}
@@ -811,7 +811,7 @@ const BDEF=[
  ['gemeos','gemeos','Gémeos','Twins','A mesma pontuação exata que outro jogador no mesmo dia.','Exactly the same score as another player that day.',3],
  ['equil','equil','Equilibrista','Tightrope','Exatamente 3 certas em todos os temas.','Exactly 3 right in every topic.',3],
  ['escada','escada','Escadinha','Staircase','1, 2, 3, 4 e 5 certas em cinco temas diferentes no mesmo dia.','1, 2, 3, 4 and 5 right in five different topics on the same day.',3],
- ['raio','raio','Relâmpago','Lightning','Média abaixo de 3 s por resposta certa, com pelo menos 35 certas.','Under 3 s on average per right answer, with at least 35 right.',4],
+ ['raio','raio','Relâmpago','Lightning','Média abaixo de 3 s por resposta certa, com pelo menos 39 certas (78% das perguntas).','Under 3 s on average per right answer, with at least 39 right (78% of the questions).',4],
  ['gatilho','gatilho','Gatilho','Quick draw','Acertar uma pergunta em menos de 1 segundo.','Get a question right in under 1 second.',4],
  ['foto','foto','Fotofinish','Photo finish','Ganhar o dia por menos de 200 pontos.','Win the day by under 200 points.',5],
  ['remont','remont','Remontada','Comeback','Ganhar a semana estando em 5.º ou pior na sexta-feira.','Win the week after being 5th or lower on Friday.',5],
