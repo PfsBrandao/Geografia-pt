@@ -412,13 +412,16 @@ const DICT={};
 async function dict(app){if(DICT[app])return DICT[app];const r=await fetch('c/'+app+'.json',{cache:'no-cache'});DICT[app]=await r.json();return DICT[app]}
 async function expand(app,q){if(q.vh&&/\{\{\d+\}\}/.test(q.vh)){const D=await dict(app);return {...q,vh:q.vh.replace(/\{\{(\d+)\}\}/g,(m,i)=>D[+i]||'')}}return q}
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
-const NQ=day=>day>='2026-12-27'?45:day>='2026-12-26'?90:day>='2026-12-25'?80:60;
+// a partir de 28/12/2026: 50 perguntas — 5 de cada quiz e mais 1 em 5 quizzes, em rotação (em cada 9 dias cada quiz recebe 5 extra)
+const EXA=day=>{if(day<'2026-12-28')return [];const d=Math.round((Date.parse(day+'T12:00:00Z')-Date.parse('2026-12-28T12:00:00Z'))/864e5);const o=(d*5)%9;return [0,1,2,3,4].map(k=>APPS[(o+k)%9][0])};
+const KSA=(day,app)=>day>='2026-12-28'&&EXA(day).includes(app)?[0,2,4,5,7,9]:day>='2026-12-27'?[0,2,4,7,9]:[0,1,2,3,4,5,6,7,8,9];
+const NQ=day=>day>='2026-12-28'?50:day>='2026-12-27'?45:day>='2026-12-26'?90:day>='2026-12-25'?80:60;
 async function loadDay(day){
   const r=await fetch(`d/${LANG}/${day}.json`,{cache:'no-cache'});if(!r.ok)throw new Error('sem perguntas');const pk=await r.json();
   const rnd=seeded(day);const qs=[];
   // a partir de 27/12/2026: 45 perguntas (5 de cada quiz: 2 fáceis, 1 média, 2 difíceis)
-  const KS=day>='2026-12-27'?[0,2,4,7,9]:[0,1,2,3,4,5,6,7,8,9];
-  for(const k of KS){const ord=APPS.map(a=>a[0]).filter(a=>pk[a]).map(a=>[a,rnd()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+  const KS=day>='2026-12-27'?[0,2,4,5,7,9]:[0,1,2,3,4,5,6,7,8,9];
+  for(const k of KS){const ord=APPS.map(a=>a[0]).filter(a=>pk[a]&&KSA(day,a).includes(k)).map(a=>[a,rnd()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
     for(const app of ord){const q=(pk[app]||[])[k];if(q)qs.push({...q,app,n:qs.length})}}
   return qs;
 }
@@ -642,7 +645,7 @@ function renderMenu(){
   let top;
   if(d)top=`<button class="today tile" id="mRes" style="text-align:left;width:100%"><div class="trow2"><span class="muted">${TT('Hoje','Today')}</span><span class="pts">${fmt(d.pts)}</span></div><div class="trow2">${sqHtml(APPS.flatMap(a=>d.per[a[0]]||[]).slice(0,80))}</div><div class="trow2"><span class="muted" id="mPos">${d.ok}/${d.n} ${TT('certas','correct')}</span><span class="muted">${TT('Próximo em','Next in')} <b class="cd" id="mCd">${hms(toMid())}</b></span></div></button>`;
   else if(S.cur&&S.cur.day===day)top=`<button class="play" id="mPlay">${TT('Continuar','Continue')}<small>${S.cur.i}/${NQ(day)} · ${fmt(S.cur.pts)} ${TT('pontos','points')}</small></button>`;
-  else top=`<button class="play" id="mPlay">${TT('Jogar o de hoje','Play today\'s quiz')}<small>${NQ(day)} ${TT('perguntas','questions')} · ${NQ(day)/APPS.length} ${TT('de cada quiz','from each quiz')}</small></button>`;
+  else top=`<button class="play" id="mPlay">${TT('Jogar o de hoje','Play today\'s quiz')}<small>${NQ(day)} ${TT('perguntas','questions')} · ${NQ(day)%APPS.length?`${Math.floor(NQ(day)/APPS.length)} ${TT('ou','or')} ${Math.ceil(NQ(day)/APPS.length)}`:NQ(day)/APPS.length} ${TT('de cada quiz','from each quiz')}</small></button>`;
   if(!d)top+=`<p class="muted" style="font-size:13px;text-align:center;margin:8px 6px 0;line-height:1.35">${TT('⚡ A rapidez conta muito: 1000 pontos se respondes logo, 430 aos 10 segundos, 220 aos 20. Querem fazer batota e ir pesquisar? À vontade, que o relógio não perdoa 😉','⚡ Speed counts a lot: 1000 points if you answer at once, 430 after 10 seconds, 220 after 20. Want to cheat and look it up? Go ahead, the clock won\'t forgive you 😉')}</p>`;
   const y=S.days[addDays(day,-1)];
   $('#mBody').innerHTML=top+
@@ -732,8 +735,8 @@ function renderSettings(){
 }
 function renderHelp(){
   $('#hpT').textContent=TT('Ajuda','Help');
-  $('#hpBody').innerHTML=LANG==='en'?`<h3>How it works</h3><p>Every day there is a new quiz with 45 questions: 5 from each quiz (Portugal, World, Arts, Music, Movies, Science, History, Sport and Culture). Everyone gets the same questions. A new quiz starts at midnight (Lisbon time).</p><p>You only get one go per day. If you leave halfway, you carry on where you were, but the question that was on screen counts as wrong.</p><h3>Points</h3><p>Only correct answers score, and speed matters a lot: up to 1 000 points if you answer at once, about 650 after 5 seconds, 430 after 10 and 220 after 20 (60 seconds per question). There are no hints. Questions get harder as you go: 4, then 6, then 8 options.</p><h3>League</h3><p>The points of every day add up in the monthly league. On the 1st, a new league starts. Pick a name to enter.</p><h3>Extras</h3><p>Each correct answer also gives XP in the quiz the question comes from.</p>`
-   :`<h3>Como funciona</h3><p>Todos os dias há um quiz novo com 45 perguntas: 5 de cada quiz (Portugal, Mundo, Artes, Música, Cinema, Ciências, História, Desporto e Cultura). As perguntas são iguais para todos. Muda à meia-noite (hora de Lisboa).</p><p>Só há uma tentativa por dia. Se saíres a meio, continuas onde ias, mas a pergunta que estava no ecrã conta como errada.</p><h3>Pontos</h3><p>Só as certas contam, e a rapidez pesa muito: até 1 000 pontos se respondes logo, cerca de 650 aos 5 segundos, 430 aos 10 e 220 aos 20 (60 segundos por pergunta). Não há pistas. As perguntas ficam mais difíceis ao longo do jogo: 4, depois 6 e depois 8 opções.</p><h3>Liga</h3><p>Os pontos de todos os dias somam-se na liga do mês. No dia 1 começa uma liga nova. Para entrar, escolhe um nome.</p><h3>Extras</h3><p>Cada resposta certa dá também XP no quiz de onde vem a pergunta.</p>`;
+  $('#hpBody').innerHTML=LANG==='en'?`<h3>How it works</h3><p>Every day there is a new quiz with 50 questions: 5 or 6 from each quiz (Portugal, World, Arts, Music, Movies, Science, History, Sport and Culture). Everyone gets the same questions. A new quiz starts at midnight (Lisbon time).</p><p>You only get one go per day. If you leave halfway, you carry on where you were, but the question that was on screen counts as wrong.</p><h3>Points</h3><p>Only correct answers score, and speed matters a lot: up to 1 000 points if you answer at once, about 650 after 5 seconds, 430 after 10 and 220 after 20 (60 seconds per question). There are no hints. Questions get harder as you go: 4, then 6, then 8 options.</p><h3>League</h3><p>The points of every day add up in the monthly league. On the 1st, a new league starts. Pick a name to enter.</p><h3>Extras</h3><p>Each correct answer also gives XP in the quiz the question comes from.</p>`
+   :`<h3>Como funciona</h3><p>Todos os dias há um quiz novo com 50 perguntas: 5 ou 6 de cada quiz (Portugal, Mundo, Artes, Música, Cinema, Ciências, História, Desporto e Cultura). As perguntas são iguais para todos. Muda à meia-noite (hora de Lisboa).</p><p>Só há uma tentativa por dia. Se saíres a meio, continuas onde ias, mas a pergunta que estava no ecrã conta como errada.</p><h3>Pontos</h3><p>Só as certas contam, e a rapidez pesa muito: até 1 000 pontos se respondes logo, cerca de 650 aos 5 segundos, 430 aos 10 e 220 aos 20 (60 segundos por pergunta). Não há pistas. As perguntas ficam mais difíceis ao longo do jogo: 4, depois 6 e depois 8 opções.</p><h3>Liga</h3><p>Os pontos de todos os dias somam-se na liga do mês. No dia 1 começa uma liga nova. Para entrar, escolhe um nome.</p><h3>Extras</h3><p>Cada resposta certa dá também XP no quiz de onde vem a pergunta.</p>`;
 }
 // ---------- arranque ----------
 window.addEventListener('error',e=>toast(TT('Erro: ','Error: ')+(e.message||'?')));
@@ -794,18 +797,18 @@ const MAO={gp:['gema','Português de gema','Proper Portuguese'],gw:['caravela','
 const APN=k=>{const a=APPS.find(x=>x[0]===k);return a?a[1]:k};
 // [id, arte, nome pt, nome en, regra pt, regra en, grupo]
 const BDEF=[
- ...APPS.filter(([k])=>MAO[k]).map(([k])=>['mao_'+k,MAO[k][0],MAO[k][1],MAO[k][2],'5/5 em '+APN(k)+' num dia.','5/5 in '+APN(k)+' in one day.',1]),
- ['autogolo','autogolo','Autogolo','Own goal','0/5 num tema num dia.','0/5 in a topic in one day.',1],
+ ...APPS.filter(([k])=>MAO[k]).map(([k])=>['mao_'+k,MAO[k][0],MAO[k][1],MAO[k][2],'Todas certas em '+APN(k)+' num dia.','Every '+APN(k)+' question right in one day.',1]),
+ ['autogolo','autogolo','Autogolo','Own goal','Nenhuma certa num tema num dia.','No right answers in a topic in one day.',1],
  ['coroa_w','coroa_w','Coroa da semana','Crown of the week','Ganhar a liga semanal de um tema.','Win a topic\'s weekly league.',1],
  ['coroa_m','coroa_m','Coroa do mês','Crown of the month','Ganhar a liga mensal de um tema.','Win a topic\'s monthly league.',1],
  ['coroa_y','coroa_y','Coroa do ano','Crown of the year','Ganhar a liga anual de um tema.','Win a topic\'s yearly league.',1],
  ['pleno','pleno','Pleno','Clean sweep','Todas as perguntas certas num dia.','Every question right in one day.',2],
- ['renasc','renasc','Renascentista','Renaissance','Pelo menos 4/5 em todos os temas no mesmo dia.','At least 4/5 in every topic on the same day.',2],
- ['rosa','rosa','Rosa dos ventos','Compass rose','5/5 pelo menos uma vez em cada tema.','5/5 at least once in every topic.',2],
+ ['renasc','renasc','Renascentista','Renaissance','Pelo menos 4 certas em todos os temas no mesmo dia.','At least 4 right in every topic on the same day.',2],
+ ['rosa','rosa','Rosa dos ventos','Compass rose','Todas certas pelo menos uma vez em cada tema.','Every question right at least once in every topic.',2],
  ['capicua','capicua','Capicua','Palindrome','A pontuação do dia lê-se igual nos dois sentidos.','The day\'s score reads the same both ways.',3],
  ['redonda','redonda','Conta redonda','Round number','A pontuação do dia acaba em 000.','The day\'s score ends in 000.',3],
  ['gemeos','gemeos','Gémeos','Twins','A mesma pontuação exata que outro jogador no mesmo dia.','Exactly the same score as another player that day.',3],
- ['equil','equil','Equilibrista','Tightrope','Exatamente 3/5 em todos os temas.','Exactly 3/5 in every topic.',3],
+ ['equil','equil','Equilibrista','Tightrope','Exatamente 3 certas em todos os temas.','Exactly 3 right in every topic.',3],
  ['escada','escada','Escadinha','Staircase','1, 2, 3, 4 e 5 certas em cinco temas diferentes no mesmo dia.','1, 2, 3, 4 and 5 right in five different topics on the same day.',3],
  ['raio','raio','Relâmpago','Lightning','Média abaixo de 3 s por resposta certa, com pelo menos 35 certas.','Under 3 s on average per right answer, with at least 35 right.',4],
  ['gatilho','gatilho','Gatilho','Quick draw','Acertar uma pergunta em menos de 1 segundo.','Get a question right in under 1 second.',4],
@@ -832,7 +835,7 @@ const tileSvg=(art,on)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1"
 const ld2=d=>{const x=String(d).split('-');return x[2]+'/'+x[1]+'/'+x[0]};
 const packCache={};
 async function packQs(day,app){const ck=day+LANG;if(!packCache[ck]){try{const r=await fetch(`d/${LANG}/${day}.json`);packCache[ck]=await r.json()}catch(e){packCache[ck]={}}}
-  const KS=day>='2026-12-27'?[0,2,4,7,9]:[0,1,2,3,4,5,6,7,8,9];const arr=packCache[ck][app]||[];return KS.map(i=>arr[i]).filter(Boolean)}
+  const KS=KSA(day,app);const arr=packCache[ck][app]||[];return KS.map(i=>arr[i]).filter(Boolean)}
 const qLine=q=>`<li style="margin:3px 0">${esc(q.q)} <b>${esc(q.ol?(q.al||q.a):q.a)}</b></li>`;
 async function badgeDetail(def,b){
   const d=b.d||{};const T2=(p,e)=>LANG==='en'?e:p;let h='';
@@ -916,7 +919,7 @@ function playInfo(){
    <ul>${li('❌',TT('Resposta errada vale 0. Mais vale arriscar depressa do que pensar muito.','A wrong answer is worth 0. Better to risk it fast than to think too long.'))}
    ${li('🎵',TT('Nas perguntas com som, o relógio espera pelo som. Na música começa 3 segundos depois de a música começar a tocar. Nas línguas começa quando o áudio acaba.','In questions with sound, the clock waits for the sound. For music it starts 3 seconds after the song starts playing. For languages it starts when the audio ends.'))}
    ${li('1️⃣',TT('Só tens uma tentativa por dia. O relógio corre desde que a pergunta aparece.','You get one try per day. The clock runs from the moment the question appears.'))}
-   ${li('🧩',`${NQ(day)} ${TT('perguntas',' questions')}, ${NQ(day)/APPS.length} ${TT('de cada quiz. São as mesmas para todos.','from each quiz. Everyone gets the same ones.')}`)}
+   ${li('🧩',`${NQ(day)} ${TT('perguntas',' questions')}, ${NQ(day)%APPS.length?`${Math.floor(NQ(day)/APPS.length)} ${TT('ou','or')} ${Math.ceil(NQ(day)/APPS.length)}`:NQ(day)/APPS.length} ${TT('de cada quiz. São as mesmas para todos.','from each quiz. Everyone gets the same ones.')}`)}
    ${li('⚖️',TT('Em caso de empate na liga, ganha quem acertou mais. Se continuar empatado, ganha quem jogou primeiro.','On a tie, whoever got more right wins. If still tied, whoever played first.'))}
    ${li('⚑',TT('Se uma pergunta te parecer errada, usa Reportar. Se for anulada, ninguém perde pontos.','If a question looks wrong, use Report. If it is voided, nobody loses points.'))}
    ${day>=BSTART?li('🏆',TT('Conta para a liga do dia, da semana, do mês e do ano, e para os badges.','It counts for the daily, weekly, monthly and yearly leagues, and for badges.')):''}
