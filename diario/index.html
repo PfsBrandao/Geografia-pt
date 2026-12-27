@@ -901,7 +901,7 @@ function playInfo(){
    <p>${TT('Cada resposta certa vale entre <b>1000 pontos</b> (resposta imediata) e <b>100</b> (muito lenta).','Each right answer is worth between <b>1000 points</b> (instant) and <b>100</b> (very slow).')}</p>
    <div class="pdec" aria-hidden="true">${[[0,1000],[5,646],[10,431],[20,222]].map(([s,v])=>`<div><i style="height:${Math.round(v*.07)}px"></i><b>${v}</b><span>${s} s</span></div>`).join('')}</div>
    <ul>${li('❌',TT('Resposta errada vale 0. Mais vale arriscar depressa do que pensar muito.','A wrong answer is worth 0. Better to risk it fast than to think too long.'))}
-   ${li('🎵',TT('Nas perguntas com som, o relógio só começa quando o som começa a tocar. Na música tens ainda 3 segundos de folga.','In questions with sound, the clock only starts when the sound starts playing. For music you get 3 extra seconds.'))}
+   ${li('🎵',TT('Nas perguntas com som, o relógio espera pelo som. Na música começa 3 segundos depois de a música começar a tocar. Nas línguas começa quando o áudio acaba.','In questions with sound, the clock waits for the sound. For music it starts 3 seconds after the song starts playing. For languages it starts when the audio ends.'))}
    ${li('1️⃣',TT('Só tens uma tentativa por dia. O relógio corre desde que a pergunta aparece.','You get one try per day. The clock runs from the moment the question appears.'))}
    ${li('🧩',`${NQ(day)} ${TT('perguntas',' questions')}, ${NQ(day)/APPS.length} ${TT('de cada quiz. São as mesmas para todos.','from each quiz. Everyone gets the same ones.')}`)}
    ${li('⚖️',TT('Em caso de empate na liga, ganha quem acertou mais. Se continuar empatado, ganha quem jogou primeiro.','On a tie, whoever got more right wins. If still tied, whoever played first.'))}

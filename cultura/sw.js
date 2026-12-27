@@ -1,5 +1,5 @@
 // Cultura: guarda a app para funcionar sem internet (caches próprias, gk-*)
-const V='gk-v3',IMG='gk-img2',GEO='gk-geo';
+const V='gk-v4',IMG='gk-img2',GEO='gk-geo';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{
@@ -12,6 +12,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const url=new URL(r.url);
   if(url.origin===location.origin&&!url.pathname.includes('/cultura/'))return;
+  if(url.pathname.includes('/aud/'))return;
   if(r.mode==='navigate'){e.respondWith(fetch(r.url,{cache:'no-cache',credentials:'same-origin'}).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put('index.html',cp));return res}).catch(()=>caches.match('index.html')));return}
   if(url.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)||/(upload|thumb)\.wikimedia\.org$/.test(url.hostname)){
     const own=url.origin===location.origin;const k=(own&&url.pathname.includes('/img/'))||/(upload|thumb)\.wikimedia\.org$/.test(url.hostname)?IMG:own&&url.pathname.includes('/rgeo/')?GEO:V;
