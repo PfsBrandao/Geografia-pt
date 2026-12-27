@@ -570,10 +570,19 @@ $('#lgList').onclick=async e=>{const b=e.target.closest('[data-nick]');if(!b)ret
   const ld=d=>{const x=String(d).split('-');return x[2]+'/'+x[1]};
   const st=(v,l)=>`<div class="stat tile"><b>${v}</b><span>${l}</span></div>`;
   const ap=APPS.filter(([k])=>p.apps&&p.apps[k]).map(([k,nm,c,e])=>{const[a,t]=p.apps[k];const pc=t?Math.round(a/t*100):0;return `<div class="trow2" style="gap:8px;align-items:center"><span>${e}</span><span style="flex:1">${esc(nm)}</span><span class="bar" style="flex:2;height:8px;background:var(--track);border-radius:4px;overflow:hidden;display:block"><i style="display:block;height:100%;width:${pc}%;background:${c}"></i></span><b style="width:44px;text-align:right">${pc}%</b></div>`}).join('');
+  // polígono com um lado por quiz (9 → nonágono; com mais um quiz passa a decágono)
+  const radar=(()=>{const N=APPS.length,cx=160,cy=150,R=96;if(!p.apps||!Object.keys(p.apps).length)return '';
+    const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/N;return [(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)]};
+    const pc=APPS.map(([k])=>{const v=p.apps[k];return v&&v[1]?v[0]/v[1]:0});
+    let h=[.25,.5,.75,1].map(f=>`<polygon points="${APPS.map((_,i)=>pt(i,R*f).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('');
+    h+=APPS.map((_,i)=>{const q=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${q[0]}" y2="${q[1]}" stroke="var(--line)" stroke-width="1"/>`}).join('');
+    h+=`<polygon points="${pc.map((v,i)=>pt(i,R*Math.max(v,.02)).join(',')).join(' ')}" fill="var(--pri)" fill-opacity=".25" stroke="var(--pri)" stroke-width="2" stroke-linejoin="round"/>`;
+    h+=APPS.map(([k,nm,c,e],i)=>{const q=pt(i,R+26);return `<text x="${q[0]}" y="${q[1]}" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="currentColor"><tspan x="${q[0]}" dy="-.5em">${e}</tspan><tspan x="${q[0]}" dy="1.15em" font-weight="700">${Math.round(pc[i]*100)}%</tspan></text>`}).join('');
+    return `<svg viewBox="0 0 320 300" style="width:100%;max-width:360px;height:auto;aspect-ratio:320/300;flex-shrink:0;display:block;margin:0 auto" role="img" aria-label="${esc(APPS.map(([k,nm],i)=>nm+' '+Math.round(pc[i]*100)+'%').join(', '))}">${h}</svg>`})();
   const last=(p.last||[]).map(x=>`<div class="trow2"><span>${ld(x.day)}</span><span class="muted">${x.ok} ${TT('certas','correct')}</span><b>${fmt(x.pts)}</b></div>`).join('');
   $('#mBox').innerHTML=`<h2>${esc(p.nick)}</h2><p class="muted" style="font-size:13px">${TT('Joga desde','Playing since')} ${p.first?ld(p.first):'—'}${p.wins?` · 🏆 ${p.wins} ${p.wins>1?TT('ligas ganhas','leagues won'):TT('liga ganha','league won')}`:''}</p>
    <div class="stats2">${st(p.days,TT('dias jogados','days played'))}${st(p.mpts!=null?p.mpos+'.º':'—',TT('na liga do mês','in this month\'s league'))}${st(fmt(p.days?Math.round(p.pts/p.days):0),TT('pontos por dia','points per day'))}${st(p.best?fmt(p.best.pts):'—',TT('melhor dia','best day'))}</div>
-   <h3 style="font-size:16px;margin:10px 0 6px">${TT('Certas por quiz','Correct by quiz')}</h3><div style="display:flex;flex-direction:column;gap:6px">${ap||'<p class="muted">—</p>'}</div>
+   <h3 style="font-size:16px;margin:10px 0 6px">${TT('Certas por quiz','Correct by quiz')}</h3>${radar}<div style="display:flex;flex-direction:column;gap:6px">${ap||'<p class="muted">—</p>'}</div>
    <h3 style="font-size:16px;margin:10px 0 6px">${TT('Últimos dias','Last days')}</h3><div style="display:flex;flex-direction:column;gap:4px">${last||'<p class="muted">—</p>'}</div>
    <button class="btn" data-m="x" style="margin-top:10px">OK</button>`};
 $('#lgTabs').onclick=e=>{const b=e.target.closest('[data-lg]');if(!b)return;lgTab=b.dataset.lg;renderLiga()};
