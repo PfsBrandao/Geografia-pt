@@ -1132,7 +1132,7 @@ function showQ(){
   $('#qProg').innerHTML=training()?`${G.qs.length-G.i} ${G.qs.length-G.i===1?'restante':'restantes'}<span class="trainTag">Treino</span>`:`Pergunta ${G.i+1} | ${G.N}`;
   $('#qHintN').textContent=training()?'∞':S.hints;$('#qHint').disabled=!training()&&!S.hints;
   $('#qText').textContent=q.q;
-  const vis=$('#qVis');const h=drawVis(q.v,L);vis.innerHTML=h;vis.classList.toggle('empty',!h);vis.classList.toggle('map',!!q.v&&q.v.t!=='img'&&q.v.t!=='photo');
+  const vis=$('#qVis');vis.querySelectorAll('audio,video').forEach(x=>{try{x.pause()}catch(e){}});const h=drawVis(q.v,L);vis.innerHTML=h;{const au=vis.querySelector('audio');if(au)au.play().catch(()=>{})}vis.classList.toggle('empty',!h);vis.classList.toggle('map',!!q.v&&q.v.t!=='img'&&q.v.t!=='photo');
   if(q.v&&!['img','shape','photo'].includes(q.v.t))setupZoom(vis);
   $('#qFb').className='sheetfb';
   const A=$('#qAns');A.classList.toggle('grow',!!q.oi);A.classList.toggle('kbd',!!q.typ);$('#quiz').classList.toggle('novis',!h&&!q.oi);
