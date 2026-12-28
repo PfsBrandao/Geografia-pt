@@ -1,0 +1,5 @@
+const XA={'Cultura':'Culture','Sem figura favorita':'No favourite figure','A tua figura favorita':'Your favourite figure','Imagem: a tua figura favorita':'Picture: your favourite figure','Foto':'Photo',
+'Mundialista':'World Cup buff','Noites europeias':'European nights','Olheiro':'Scout','Adepto':'Supporter','Groundhopper':'Groundhopper','Olímpico':'Olympian','Box':'Pit wall','Polivalente':'All-rounder',
+'As peças ganham-se no bónus e nos baús. Quando completares o puzzle descobres quem é e ganhas prémios a dobrar.':'You win pieces in the bonus and in chests. When you complete the puzzle you find out who it is and win double rewards.'};
+const PA=[['Joga desde','Playing since'],['Mundiais e Europeus','World Cups and Euros'],['Liga dos Campeões e Bola de Ouro',"Champions League and Ballon d'Or"],['futebolistas','footballers'],['campeonato, Taças e Supertaça','Portuguese league, cups and Super Cup'],['estádios','stadiums'],['Jogos Olímpicos','Olympic Games'],['automobilismo','motorsport'],['ténis, basquetebol, hóquei e ciclismo','tennis, basketball, roller hockey and cycling']];
+const RA=[];

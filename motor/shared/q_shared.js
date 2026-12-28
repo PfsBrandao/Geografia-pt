@@ -1,0 +1,65 @@
+// ================= PARTILHADO ENTRE TODOS OS QUIZZES =================
+// conta, nome e língua comuns; cada quiz tem o seu progresso e o seu ranking
+const QZ=[
+ {k:'gp',n:{pt:'Geografia de Portugal',en:'Portugal Geography'},u:'/Geografia-pt/',c:'#1546a0',t:'gp'},
+ {k:'gw',n:{pt:'Geografia do Mundo',en:'World Geography'},u:'/Geografia-pt/mundo/',c:'#1f6b40',t:'gw'},
+ {k:'ga',n:{pt:'Artes',en:'Arts'},u:'/Geografia-pt/artes/',c:'#8c2f39',t:'ga'},
+ {k:'gm',n:{pt:'Música',en:'Music'},u:'/Geografia-pt/musica/',c:'#2b2f36',t:'gm'},
+ {k:'gf',n:{pt:'Cinema',en:'Movies'},u:'/Geografia-pt/cinema/',c:'#c8960c',t:'gf'},
+ {k:'gc',n:{pt:'Ciências',en:'Science'},u:'/Geografia-pt/ciencias/',c:'#b4531f',t:'gc'},
+ {k:'gh',n:{pt:'História',en:'History'},u:'/Geografia-pt/historia/',c:'#7a4a22',t:'gh'},
+ {k:'gs',n:{pt:'Desporto',en:'Sport'},u:'/Geografia-pt/desporto/',c:'#4b2c91',t:'gs'},
+ {k:'gk',n:{pt:'Cultura',en:'Culture'},u:'/Geografia-pt/cultura/',c:'#a3246b',t:'gk'}];
+function qGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function qSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function qLang(app){const v=qGet('q_lang')||qGet(app+'_lang');if(v==='pt'||v==='en')return v;return((navigator.language||'pt').slice(0,2)==='pt')?'pt':'en'}
+function qSetLang(app,l){qSet('q_lang',l);qSet(app+'_lang',l)}
+// sessão da conta comum (a do quiz antigo passa para a comum na primeira vez)
+function qAuthGet(app){let a=null;try{a=JSON.parse(qGet('q_auth')||'null')}catch(e){}if(!a){try{a=JSON.parse(qGet(app+'_auth')||'null')}catch(e){}if(a)qSet('q_auth',JSON.stringify(a))}return a}
+function qAuthSet(app,v){if(v)qSet('q_auth',JSON.stringify(v));else{qSet('q_auth',null);QZ.forEach(q=>qSet(q.k+'_auth',null))}}
+// nome comum
+const qNick=()=>qGet('q_nick')||'';
+const qSetNick=n=>{if(n)qSet('q_nick',n)};
+const qLvl=xp=>{let L=1,x=xp||0;const LN=l=>Math.round(37000*Math.pow(1.035,l-1));while(x>=LN(L)&&L<10000){x-=LN(L);L++}return L};
+const qFmt=n=>(n||0).toLocaleString(qLang('gp')==='en'?'en-GB':'pt-PT');
+function qLocalXp(k){try{const s=JSON.parse(qGet(k+'_save')||'null');return s&&s.xp||0}catch(e){return 0}}
+// lista "Os teus quizzes" para o perfil
+function qOthersHtml(cur){const en=qLang(cur)==='en';
+  return `<div class="tile qz-oth" style="padding:12px 14px;flex:none"><b style="font-family:var(--fh);font-size:17px">${en?'Your quizzes':'Os teus quizzes'}</b>`+
+  QZ.map(q=>{const xp=qLocalXp(q.k);return `<a href="${q.u}" class="qz-row" data-qz="${q.k}" style="display:flex;align-items:center;gap:10px;padding:8px 0;color:inherit;text-decoration:none;border-top:1px solid var(--line)"><span style="width:12px;height:12px;border-radius:3px;background:${q.c};flex:none"></span><span style="flex:1;font-weight:800">${q.n[en?'en':'pt']}${q.k===cur?(en?' (this one)':' (este)'):''}</span><span class="muted qz-xp" style="font-size:13px;font-weight:800">${xp?(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP':(en?'Not played':'Por jogar')}</span></a>`}).join('')+`</div>`}
+// com conta, junta o XP guardado na nuvem de cada quiz
+async function qOthersCloud(cur,SB,SBK,tok){if(!tok)return;const en=qLang(cur)==='en';
+  await Promise.all(QZ.map(async q=>{try{const r=await fetch(SB+'/rest/v1/'+q.t+'_saves?select=xp&user_id=eq.'+tok.uid,{headers:{apikey:SBK,Authorization:'Bearer '+tok.at}});const j=await r.json();const xp=Math.max(qLocalXp(q.k),j&&j[0]&&j[0].xp||0);
+    const el=document.querySelector(`.qz-row[data-qz="${q.k}"] .qz-xp`);if(el&&xp)el.textContent=(en?'Level ':'Nível ')+qLvl(xp)+' · '+qFmt(xp)+' XP'}catch(e){}}))}
+// aviso para criar conta: só a quem já tem progresso e não tem conta; no máximo de 3 em 3 dias (em todos os quizzes)
+function qNag(app,hasProg,show){
+  if(qAuthGet(app)||!hasProg)return;const t=+(qGet('q_nag')||0);if(Date.now()-t<3*864e5)return;
+  let n=0;const tick=()=>{const m=document.getElementById('modal');const scr=document.querySelector('.scr.on');
+    if((m&&m.classList.contains('on'))||(scr&&scr.id==='quiz')){if(++n<40)setTimeout(tick,3000);return}
+    if(qAuthGet(app))return;qSet('q_nag',String(Date.now()));show()};
+  setTimeout(tick,3000)}
+function qNagHtml(en){return en?`<h2>Keep your progress safe</h2><p>Right now your progress is only on this phone. If you change or lose your phone, it is gone.</p><p>Create a free account (email and password): it works for all the quizzes and you can carry on on any phone.</p><button class="btn" data-m="up">Create account</button><button class="btn alt" data-m="in">I already have an account</button><button class="btn alt" data-m="x">Not now</button>`
+  :`<h2>Guarda o teu progresso</h2><p>Neste momento o progresso está só neste telemóvel. Se mudares de telemóvel ou o perderes, perde-se.</p><p>Cria uma conta grátis (email e palavra-passe): serve para todos os quizzes e continuas em qualquer telemóvel.</p><button class="btn" data-m="up">Criar conta</button><button class="btn alt" data-m="in">Já tenho conta</button><button class="btn alt" data-m="x">Agora não</button>`}
+// reportar uma pergunta (tabela q_reports, só inserir)
+function qRepHtml(en,audio){const b=(m,t)=>`<button class="btn alt" data-m="${m}">${t}</button>`;
+  return `<h2>${en?'Report this question':'Reportar esta pergunta'}</h2><p class="muted">${en?'What is wrong? (optional note)':'O que está mal? (nota opcional)'}</p><textarea id="qrNote" maxlength="500" style="min-height:60px"></textarea>`
+  +b('img',en?'The image is unclear or wrong':'A imagem não se percebe ou está errada')+b('ans',en?'The answer is wrong':'A resposta está errada')
+  +(audio?b('audio',en?'The audio does not play':'O áudio não toca'):'')+b('text',en?'The question is confusing':'A pergunta é confusa')+b('other',en?'Other (write above)':'Outro (escreve acima)')
+  +`<button class="btn" data-m="x">${en?'Cancel':'Cancelar'}</button>`}
+function qRepPayload(q,ans,extra){const v={};if(q&&q.v)for(const [k,x] of Object.entries(q.v))if(x!=null&&typeof x!=='object'&&String(x).length<200)v[k]=x;
+  return Object.assign({k:q.k,tid:q.tid,L:q.L,q:String(q.q||'').slice(0,300),a:String(ans==null?'':ans).slice(0,120),o:(q.o||[]).slice(0,8).map(x=>String(x).slice(0,80)),v},extra||{})}
+async function qRepSend(app,SB,SBK,reason,q,nick,lang){try{const note=((document.getElementById('qrNote')||{}).value||'').trim().slice(0,500)||null;
+  const r=await fetch(SB+'/rest/v1/q_reports',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({app,reason,note,nick:nick?String(nick).slice(0,20):null,lang:lang==='en'?'en':'pt',q})});return r.ok}catch(e){return false}}
+// tira opções repetidas (mesmo nome escrito de outra forma) ou sem nome; mantém sempre a resposta
+// imagens que não dá para reconhecer (uma só cor, céu escuro, tiras finas): a pergunta não sai
+const QBADIMG=(()=>{const L={"mundo":["img/rflag/Q1844.webp","img/rflag/Q170446.webp","img/rflag/Q49657.webp","img/rflag/Q5691.webp","img/rflag/Q5712.webp","img/rflag/Q5698.webp","img/rflag/Q233917.webp","img/rflag/Q1061368.webp","img/rflag/Q49663.webp","img/rflag/Q145793.webp","img/rflag/Q49651.webp","img/rflag/Q49654.webp","img/rflag/Q4540.webp","img/rflag/Q49655.webp","img/rflag/Q49662.webp","img/rflag/Q49661.webp","img/rflag/Q49659.webp","img/rflag/Q49660.webp","img/rflag/Q2274832.webp","img/cflag/Q3826.webp","img/cflag/Q183124.webp"],"artes":["img/pa/Q706846.webp","img/pa/Q4310527.webp","img/pa/Q28092353.webp","img/pa/Q24160.webp","img/pa/Q2041139.webp","img/pa/Q4997694.webp","img/pa/Q15592269.webp","img/pa/Q3618186.webp","img/sc/Q3275776.webp","img/sc/Q2626263.webp","img/sc/Q2712095.webp","img/ed/Q617433.webp","img/ed/Q208811.webp","img/ed/Q211053.webp","img/ed/Q43280.webp","img/ed/Q941908.webp","img/ed/Q596642.webp","img/ed/Q635307.webp","img/ed/Q1351208.webp","img/ed/Q608580.webp","img/ph/Q1370491.webp","img/ph/Q4793903.webp"],"ciencias":["img/mam/Q622597.webp","img/mam/Q244300.webp","img/mar/Q491934.webp","img/mar/Q739541.webp","img/mar/Q586662.webp","img/mar/Q614252.webp","img/mar/Q1074259.webp","img/mar/Q469632.webp","img/mar/Q1297550.webp","img/roc/Q924408.webp","img/roc/Q304080.webp","img/din/Q309390.webp","img/din/Q131379.webp","img/din/Q131319.webp","img/din/Q131646.webp","img/din/Q134159.webp","img/din/Q131756.webp","img/din/Q31422.webp","img/din/Q132579.webp","img/con/Q8860.webp","img/con/Q10464.webp","img/con/Q8865.webp","img/con/Q8853.webp","img/con/Q10570.webp","img/con/Q10542.webp","img/con/Q8866.webp","img/con/Q8842.webp","img/con/Q10580.webp","img/con/Q10535.webp","img/con/Q10576.webp","img/con/Q8679.webp","img/con/Q10484.webp","img/con/Q9256.webp","img/con/Q8864.webp","img/con/Q10448.webp","img/con/Q8844.webp","img/con/Q10476.webp","img/con/Q10578.webp","img/con/Q10571.webp","img/con/Q8906.webp","img/con/Q10433.webp","img/con/Q8839.webp","img/con/Q10430.webp","img/con/Q10428.webp","img/con/Q8910.webp","img/con/Q10513.webp","img/con/Q10481.webp","img/con/Q10438.webp","img/con/Q8832.webp","img/con/Q10519.webp","img/con/Q9253.webp","img/con/Q10506.webp","img/con/Q10413.webp","img/con/Q10457.webp","img/con/Q10525.webp","img/con/Q10529.webp","img/con/Q10435.webp","img/con/Q10492.webp","img/con/Q10515.webp","img/con/Q9289.webp","img/con/Q10508.webp","img/con/Q10498.webp","img/maq/Q190667.webp","img/maq/Q131408.webp"]};const seg=location.pathname.toLowerCase().split('/');const k=Object.keys(L).find(x=>seg.includes(x));return new Set(k?L[k]:[])})();
+function qFix(q,lab){if(q&&q.v&&q.v.u&&QBADIMG.has(q.v.u))return null;if(!q||!q.o||q.oi||q.typ)return q;
+  const N=s=>{s=String(s==null?'':s).trim();const t=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]/gu,'');return t.length<=3?t:t.toLowerCase()};
+  const L=o=>{try{return lab(q,o)}catch(e){return o}};const ans=new Set(q.acc||[q.a]);const seen=new Set(),keep=[];
+  let bad=false;q.o.forEach(o=>{if(ans.has(o)){const n=N(L(o));if(!n)bad=true;seen.add(n)}});if(bad)return null;
+  q.o.forEach(o=>{if(ans.has(o)){keep.push(o);return}const n=N(L(o));if(!n||seen.has(n))return;seen.add(n);keep.push(o)});
+  if(keep.length===q.o.length)return q;
+  if(keep.length%2&&keep.length>4){const i=keep.map((o,j)=>ans.has(o)?-1:j).filter(j=>j>=0).pop();keep.splice(i,1)}
+  if(keep.length<3)return null;q.o=keep;return q}
+// nome automático para quem não escolheu nome: aparece no ranking como "Jogador 123456"
+function qAutoNick(uid,r){const h=parseInt(String(uid||'').replace(/-/g,'').slice(0,8),16);const n=r||!h?Math.floor(Math.random()*900000)+100000:h%900000+100000;return 'Jogador '+n}

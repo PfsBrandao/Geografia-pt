@@ -173,6 +173,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #quiz.t1 .qtext{font-size:20px;padding:6px 12px 4px}#quiz.t1 .opt{font-size:15.5px}
 #quiz.t2 .qtext{font-size:18px;padding:4px 10px 2px}#quiz.t2 .opt{font-size:14px}
 </style>
+<style>
+/* redesenho: resposta com faixa e painel, como nos outros quizzes; tamanho do texto do perfil */
+:root{--tz:1}
+#quiz.ans #qAns{display:none}
+#quiz .sheetfb{position:static;display:none;flex:1;min-height:0;margin:6px 0 0;padding:0;border-radius:0;box-shadow:none;background:none;gap:0;color:var(--ink)}
+#quiz .sheetfb.on{display:flex}
+.rib{color:#fff;text-align:center;font:600 28px var(--fh);padding:12px;flex:none}
+.sheetfb.ok .rib{background:var(--ok)}.sheetfb.bad .rib{background:var(--bad)}
+.rp{flex:1;min-height:0;margin:0 12px calc(12px + env(safe-area-inset-bottom));background:var(--tile);border:3px solid var(--pri);border-top:0;border-radius:0 0 16px 16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px;text-align:center;color:var(--ink);overflow:auto}
+.rpp{font:600 calc(22px*var(--tz)) var(--fh)}.sheetfb.bad .rpp{color:var(--bad)}
+.rpa{font:600 calc(32px*var(--tz))/1.15 var(--fh)}
+.rp small{font-size:15px;color:var(--mute);font-weight:700}.rp .tap{font-size:15px;color:var(--mute);font-weight:700}
+#qFbRep{color:var(--mute)!important}
+.qtext{font-size:calc(24px*var(--tz))!important}.opt{font-size:calc(19px*var(--tz))!important}
+#quiz.t1 .qtext{font-size:calc(21px*var(--tz))!important}#quiz.t1 .opt{font-size:calc(16px*var(--tz))!important}
+#quiz.t2 .qtext{font-size:calc(17px*var(--tz))!important}#quiz.t2 .opt{font-size:calc(13.5px*var(--tz))!important}
+</style>
 <script>try{if(localStorage.getItem("gd_theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 </head>
 <body>
@@ -243,7 +260,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <p class="qtext" id="qText"></p>
  <div class="vis" id="qVis"></div>
  <div id="qAns"></div>
- <div class="sheetfb" id="qFb"><b id="qFbT"></b><small id="qFbI"></small><button id="qFbRep" style="background:none;border:0;color:inherit;font-weight:800;font-size:14px;text-decoration:underline;align-self:center;padding:2px 8px;cursor:pointer">⚑ Pergunta errada? Reportar</button><button class="btn" id="qNext"><span id="qNextT">Continuar</span></button></div>
+ <div class="sheetfb" id="qFb"><div class="rib" id="qRib"></div><div class="rp"><b class="rpp" id="qRp"></b><b class="rpa" id="qRa"></b><small id="qFbI"></small><span class="tap" id="qTap">(toca para continuar)</span></div><b id="qFbT" hidden></b><button id="qFbRep" style="background:none;border:0;color:inherit;font-weight:800;font-size:14px;text-decoration:underline;align-self:center;padding:2px 8px;cursor:pointer">⚑ Pergunta errada? Reportar</button><button class="btn" id="qNext" hidden><span id="qNextT">Continuar</span></button></div>
 </section>
 
 <section class="scr" id="result">
@@ -454,7 +471,9 @@ function audUrl(src){audStop();const q={u:src};AUq=q;
   AU.onerror=()=>{if(AUq!==q)return;const t=$('#mpT');if(t)t.textContent=TT('Não deu para tocar. Toca para tentar outra vez.','Could not play. Tap to try again.');relHold(0)};
   AU.src=src;AU.currentTime=0;AU.play().catch(()=>{const t=$('#mpT');if(t)t.textContent=TT('Toca em ▶ para ouvir','Tap ▶ to listen')});audUI()}
 // nas perguntas com som o relógio só arranca quando o som começa (música, com 3 s de folga) ou acaba (línguas)
-function relHold(grace){if(!G||!G.hold||G.lock)return;G.hold=null;G.t0=Date.now()+grace*1000}
+function relHold(grace){if(!G||!G.hold||G.lock)return;G.hold=null;G.t0=Date.now()+(grace+(G.lg||0))*1000}
+// A partir de 1/1/2027: tempo de leitura extra por nível (nível 2: +1 s; nível 3: +2 s). O relógio fica parado nesse tempo.
+const LVG=(q,day)=>day&&day>='2027-01-01'?([0,0,1,2,2][q.L]||0):0;
 AU.addEventListener('playing',()=>{if(G&&G.hold==='m')relHold(3)});
 AU.addEventListener('ended',()=>{if(G&&G.hold==='l')relHold(0)});
 function audStop(){AUq=null;cancelAnimationFrame(AUraf);try{AU.pause();AU.removeAttribute('src');AU.load()}catch(e){}}
@@ -495,6 +514,7 @@ async function showQ(){
   let q=G.qs[G.i];q=await expand(q.app,q);G.qs[G.i]=q;
   if(G.mode==='play'){S.cur.open=G.i;save()}
   const N=G.qs.length,ap=AP[q.app];
+  $('#quiz').classList.remove('ans');
   $('#qProg').innerHTML=(G.mode==='train'?`${N-G.i} ${TT('restantes','left')}`:`${G.i+1} | ${N}`)+`<span class="qtag" style="background:${ap.c}">${esc(ap.n)}</span>`;
   $('#qPts').textContent=G.mode==='train'?TT('Treino','Training'):fmt(G.pts);
   $('#qText').textContent=q.q;
@@ -506,7 +526,7 @@ async function showQ(){
   const A=$('#qAns');A.classList.toggle('grow',!!q.oh);A.classList.remove('kbd');$('#quiz').classList.toggle('novis',!h&&!q.oh);
   A.innerHTML=`<div class="opts${q.o.length>6?' n8':''}">${q.o.map((o,i)=>q.oh?`<button class="opt tile img" data-v="${esc(o)}" aria-label="${esc(q.ol[i])}">${q.oh[i]}</button>`:`<button class="opt tile" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   fitQuiz();setTimeout(fitQuiz,300);
-  G.lock=false;startTimer(60);
+  G.lock=false;startTimer(60,1);
   const nx=G.qs[G.i+1];if(nx)expand(nx.app,nx).then(x=>{if(G&&G.qs[G.i+1]===nx)G.qs[G.i+1]=x;const m=(x.vh||'').match(/src="([^"]+)"/);if(m){const im=new Image();im.src=m[1]}});
 }
 function fitQuiz(){
@@ -517,10 +537,10 @@ function fitQuiz(){
 }
 const setVH=()=>{const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--vvh',h+'px')};setVH();
 addEventListener('resize',()=>{setVH();if(cur==='quiz')fitQuiz()});
-function startTimer(sec){
-  clearInterval(timer);const bar=$('#qTimer'),cl=$('#qClock');G.t0=G.hold?Date.now()+1e12:Date.now()-(60-sec)*1000;const hi=G.i;if(G.hold)setTimeout(()=>{if(G&&G.i===hi)relHold(0)},10000);
-  bar.style.transform='scaleX(1)';bar.style.background='var(--ok)';cl.textContent=sec;cl.classList.remove('low');
-  timer=setInterval(()=>{const left=Math.min(sec,60-(Date.now()-G.t0)/1000);const f=G.day&&G.day>='2026-12-25'&&sec===60?Math.max(0,(PTS(left,G.day)-100)/900):Math.max(0,left/sec);bar.style.transform=`scaleX(${f})`;bar.style.background=f<.25?'var(--bad)':f<.55?'var(--hi)':'var(--ok)';cl.textContent=Math.max(0,Math.ceil(left));cl.classList.toggle('low',left<10);if(left<=0){clearInterval(timer);answer(null)}},200);
+function startTimer(sec,fresh){
+  clearInterval(timer);const bar=$('#qTimer'),cl=$('#qClock');G.lg=fresh&&G.mode==='play'?LVG(G.qs[G.i],G.day):0;if(fresh)G.ts=Date.now();G.t0=G.hold?Date.now()+1e12:Date.now()-(60-sec)*1000+G.lg*1000;const hi=G.i;if(G.hold)setTimeout(()=>{if(G&&G.i===hi)relHold(0)},10000);
+  bar.style.transform='scaleX(1)';bar.style.background='var(--ok)';cl.textContent=Math.min(60,sec);cl.classList.remove('low');
+  timer=setInterval(()=>{const left=Math.min(sec,60-(Date.now()-G.t0)/1000);const f=G.day&&G.day>='2026-12-25'&&sec===60?Math.max(0,(PTS(left,G.day)-100)/900):Math.max(0,left/sec);bar.style.transform=`scaleX(${f})`;bar.style.background=f<.25?'var(--bad)':f<.55?'var(--hi)':'var(--ok)';cl.textContent=Math.max(0,Math.min(60,Math.ceil(left)));cl.classList.toggle('low',left<10);if(left<=0){clearInterval(timer);answer(null)}},200);
 }
 function flyPts(x){const e=document.createElement('div');e.className='flyxp';e.textContent='+'+fmt(x);$('#quiz').appendChild(e);setTimeout(()=>e.remove(),1200)}
 $('#qAns').onclick=e=>{if(!G||G.lock)return;const b=e.target.closest('[data-v]');if(b)answer(b.dataset.v,b)};
@@ -533,7 +553,7 @@ function answer(v,btn){
   const fb=$('#qFb');
   if(G.mode==='play'){
     const p=good?PTS(left,G.day):0;G.pts+=p;if(good){G.ok++;G.xp[q.app]=(G.xp[q.app]||0)+XPF(q.L,left);flyPts(p)}
-    G.res.push({a:q.app,ok:good?1:0,g:v==null?null:lbl(q,v),p});
+    G.res.push({a:q.app,ok:good?1:0,g:v==null?null:lbl(q,v),p,t:G.ts?Math.round((Date.now()-G.ts)/100)/10:null,c:v==null?-1:q.o.indexOf(v),L:q.L||0});
     if(!good){const raw={...q};delete raw.n;S.err=[raw].concat(S.err.filter(x=>!(x.q===q.q&&x.a===q.a))).slice(0,80)}
     S.cur={day:G.day,i:G.i+1,pts:G.pts,ok:G.ok,res:G.res,xp:G.xp};save();
     $('#qPts').textContent=fmt(G.pts);
@@ -545,6 +565,14 @@ function answer(v,btn){
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?TT('Tempo esgotado','Time is up'):TT('Errado','Wrong'))+' · '+ans;$('#qFbI').textContent=q.i||'';$('#qNext').style.display='';
     if(G.mode==='train')G.qs.push(q);
   }
+  ansView(q,v,good,G.mode==='play'&&G.res.length?G.res[G.res.length-1].p:0);
+}
+function ansView(q,v,good,p){
+  const lab=x=>lbl(q,x);const acc=[...new Set(q.ol?(q.accl||[q.al]):(q.acc||[q.a]).map(lab))];
+  $('#quiz').classList.add('ans');const tp=document.querySelector('#qFb .tap');if(tp)tp.textContent=TT('(toca para continuar)','(tap to continue)');
+  $('#qRib').textContent=good?TT('Certo!','Correct!'):v==null?TT('Tempo esgotado','Time is up'):TT('Errado','Wrong');
+  $('#qRp').textContent=good?(G.mode==='play'?`+${fmt(p||0)} ${TT('pontos','points')}`:''):(v==null?'':lab(v));
+  $('#qRa').textContent=good?lab(v):acc.join(TT(' ou ',' or '));
 }
 function next(){if(G.i>=G.qs.length-1)finish();else{G.i++;showQ()}}
 $('#qNext').onclick=next;
@@ -560,7 +588,8 @@ function finish(){
   if(G.mode==='train'){toast(TT('Treino concluído!','Training complete!'));G=null;go('menu');return}
   const per={};APPS.forEach(a=>per[a[0]]=[]);G.res.forEach(r=>per[r.a].push(r.ok));
   const pq={};APPS.forEach(a=>pq[a[0]]=[]);G.res.forEach(r=>pq[r.a].push(r.p||0));
-  S.days[G.day]={pts:G.pts,ok:G.ok,n:G.qs.length,per,pq,res:G.res.map(r=>r.g),xp:G.xp};delete S.cur;
+  const qd={t:G.res.map(r=>r.t??null),c:G.res.map(r=>r.c??null)};
+  S.days[G.day]={pts:G.pts,ok:G.ok,n:G.qs.length,per,pq,qd,res:G.res.map(r=>r.g),xp:G.xp};delete S.cur;
   // XP para os outros quizzes: cada quiz soma-o quando for aberto
   const P=store.get('q_pend',{});for(const k in G.xp)P[k]=(P[k]||0)+G.xp[k];store.set('q_pend',P);
   const best=streak();if(best>(S[BK()]||0))S[BK()]=best;
@@ -592,9 +621,9 @@ $('#rRev').onclick=async()=>{const day=RDAY,d=S.days[day];let qs;try{qs=await lo
   go('rev')};
 $('#rvBack').onclick=()=>showResult(RDAY);
 // ---------- liga (Supabase) ----------
-async function rpc(fn,body){const tk=(fn==='gd_submit'||fn==='gd_submit3'||fn==='gd_nick')&&AUTH.get()?await token():null;const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,...(tk?{Authorization:'Bearer '+tk.at}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+async function rpc(fn,body){const tk=(fn==='gd_submit'||fn==='gd_submit3'||fn==='gd_submit4'||fn==='gd_nick')&&AUTH.get()?await token():null;const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...SBH,...(tk?{Authorization:'Bearer '+tk.at}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
 async function submit(day){const d=S.days[day];if(!d||d.sent)return;if(!S.nick){if(!S.uid)return;S.nick=qAutoNick(S.uid);S.autoNick=1;save()}
-  try{const r=await rpc('gd_submit3',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_day:day,p_pts:d.pts,p_ok:d.ok,p_per:d.per,p_pq:d.pq&&d.res&&d.res.length===d.n?d.pq:null});
+  try{const r=await rpc('gd_submit4',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_day:day,p_pts:d.pts,p_ok:d.ok,p_per:d.per,p_pq:d.pq&&d.res&&d.res.length===d.n?d.pq:null,p_qd:d.qd&&d.qd.t&&d.qd.t.length===d.n?d.qd:null});
     if(r==='ok'||r==='bad_day'){d.sent=1;save()}else if(r==='nick_taken'&&S.autoNick&&(S._an=(S._an||0)+1)<4){S.nick=qAutoNick(S.uid,1);save();return submit(day)}else if(r==='nick_taken'){toast(TT('Esse nome já existe na liga. Escolhe outro.','That name is taken in the league. Pick another.'));askNick(()=>submit(day))}}catch(e){}}
 function askNick(done){
   modal(`<h2>${TT('Nome na liga','League name')}</h2><p class="muted">${TT('Entre 2 e 16 letras. Todos o podem ver.','Between 2 and 16 letters. Everyone can see it.')}</p><input id="nkIn" maxlength="16" autocomplete="off" value="${esc(S.nick||qNick()||'')}"><p id="nkErr" style="color:var(--bad);min-height:1.2em"></p><button class="btn" data-m="ok">${TT('Guardar','Save')}</button><button class="btn alt" data-m="x">${TT('Agora não','Not now')}</button>`,async k=>{
@@ -651,8 +680,9 @@ function renderMenu(){
   $('#mBody').innerHTML=top+
    `<div class="stats2"><div class="stat tile"><b>🔥 ${st}</b><span>${TT('Dias seguidos','Day streak')} · ${TT('recorde','best')} ${Math.max(S[BK()]||0,st)}</span></div><button class="stat tile" data-go="liga" id="mLg"><b>—</b><span>${TT('Liga de','League of')} ${esc(monthName(day.slice(0,7)).split(' ')[0])}</span></button></div>`+
    (y&&!d?`<button class="today tile" id="mY" style="text-align:left;width:100%"><div class="trow2"><span class="muted">${TT('Ontem','Yesterday')}</span><b>${fmt(y.pts)}</b></div>${sqHtml(APPS.flatMap(a=>y.per[a[0]]||[]))}</button>`:'')+
-   `<div class="mgrid"><button class="mb tile" data-go="liga">${ico('liga')}${TT('Liga','League')}</button><button class="mb tile" data-go="hist">${ico('hist')}${TT('Histórico','History')}</button><button class="mb tile" data-go="stats">${ico('stats')}${TT('Estatísticas','Statistics')}</button><button class="mb tile" data-go="prof">${ico('prof')}${TT('Perfil','Profile')}</button><a class="mb tile" href="../jogos/" style="color:inherit;text-decoration:none;grid-column:1/-1">${ico('other')}${TT('Outros quizzes','Other quizzes')}</a></div>`+
+   `<div class="mgrid"><button class="mb tile" data-go="liga">${ico('liga')}${TT('Liga','League')}</button><button class="mb tile" data-go="hist">${ico('hist')}${TT('Histórico','History')}</button><button class="mb tile" data-go="stats">${ico('stats')}${TT('Estatísticas','Statistics')}</button><button class="mb tile" data-go="prof">${ico('prof')}${TT('Perfil','Profile')}</button><button class="mb tile" id="mArena">⚔️ Arena</button><a class="mb tile" href="../jogos/" style="color:inherit;text-decoration:none;grid-column:1/-1">${ico('other')}${TT('Outros quizzes','Other quizzes')}</a></div>`+
    `<div class="mfoot"><button class="btn alt" data-go="settings">${TT('Definições','Settings')}</button><button class="btn alt" data-go="help">${TT('Ajuda','Help')}</button></div>`;
+  const ar=$('#mArena');if(ar)ar.onclick=()=>modal(`<h2>⚔️ Arena</h2><p>${TT('Em breve: duelos por convite contra outros jogadores, com as perguntas do dia.','Coming soon: invite-only duels against other players, with the daily questions.')}</p><button class="btn" data-m="x">OK</button>`,()=>closeModal());
   const p=$('#mPlay');if(p)p.onclick=()=>(S.cur&&S.cur.day===day)||S.noInfo?startDay():playInfo();const r=$('#mRes');if(r)r.onclick=()=>showResult(day);const yy=$('#mY');if(yy)yy.onclick=()=>showResult(addDays(day,-1));
   if(d)cdT=setInterval(()=>{const e=$('#mCd');if(!e||cur!=='menu'){clearInterval(cdT);return}const s=toMid();e.textContent=hms(s);if(s<=1){clearInterval(cdT);setTimeout(renderMenu,1500)}},1000);
   if(S.nick)rpc('gd_me',{p_id:S.uid,p_month:day.slice(0,7),p_day:day}).then(x=>{const b=$('#mLg b');if(b&&x)b.textContent=x.mpts?`${x.mpos}.º`:'—';const sp=$('#mLg span');if(sp&&x&&x.mpts)sp.textContent=`${TT('Liga','League')} · ${fmt(x.mpts)} · ${x.mn} ${TT('jogadores','players')}`;const mp=$('#mPos');if(mp&&x&&x.dpos&&d)mp.textContent=`${d.ok}/${d.n} · ${x.dpos}.º ${TT('hoje','today')}`}).catch(()=>{});
@@ -745,6 +775,7 @@ save();renderMenu();
 if(AUTH.get())afterLogin(true);else SYNCED=true;
 qNag('gd',Object.keys(S.days).length>0,()=>modal(qNagHtml(LANG==='en'),mm=>{closeModal();if(mm==='up')authForm('up');else if(mm==='in')authForm('in')}));
 for(const k of Object.keys(S.days).sort().slice(-2))submit(k);
+try{document.documentElement.style.setProperty('--tz',{p:.88,n:1,g:1.14,mg:1.3}[localStorage.getItem('q_txt')||'n']||1)}catch(e){}
 const TOPN={"gp":{"band":["Bandeiras","Bandeiras"],"bras":["Brasões","Brasões"],"mapa":["Municípios no mapa","Municípios no mapa"],"cont":["Contornos","Contornos"],"dist":["Distritos","Distritos"],"mdis":["Município e distrito","Município e distrito"],"ilha":["Ilhas","Ilhas"],"rios":["Rios","Rios"],"serr":["Serras","Serras"],"lago":["Albufeiras e lagoas","Albufeiras e lagoas"],"cabo":["Cabos, praias e penínsulas","Cabos, praias e penínsulas"],"unes":["Património UNESCO","Património UNESCO"],"monu":["Monumentos","Monumentos"],"cast":["Castelos","Castelos"],"pont":["Pontes e barragens","Pontes e barragens"],"aldh":["Aldeias históricas","Aldeias históricas"],"gent":["Gentílicos","Gentílicos"],"parq":["Parques naturais","Parques naturais"],"area":["Área","Área"],"popu":["População","População"],"alti":["Altitude","Altitude"]},"gw":{"band":["Bandeiras","Flags"],"capi":["Capitais","Capitals"],"mapa":["Países no mapa","Countries on the map"],"cont":["Contornos","Outlines"],"cnti":["Continentes e regiões","Continents and regions"],"vizi":["Vizinhos","Neighbours"],"moed":["Moedas","Currencies"],"ling":["Línguas","Languages"],"popu":["População","Population"],"area":["Área","Area"],"bras":["Brasões nacionais","National coats of arms"],"terr":["Territórios e dependências","Territories and dependencies"],"regb":["Bandeiras de regiões","Regional flags"],"regc":["Capitais de regiões","Regional capitals"],"regm":["Regiões no mapa","Regions on the map"],"cidm":["Cidades","Cities"],"cidb":["Bandeiras de cidades","City flags"],"pico":["Montanhas e picos","Mountains and peaks"],"cord":["Cordilheiras","Mountain ranges"],"vulc":["Vulcões","Volcanoes"],"rios":["Rios","Rivers"],"lago":["Lagos","Lakes"],"mare":["Mares, oceanos e golfos","Seas, oceans and gulfs"],"estr":["Estreitos e canais","Straits and canals"],"ilha":["Ilhas e penínsulas","Islands and peninsulas"],"dese":["Desertos","Deserts"],"cata":["Cataratas e glaciares","Waterfalls and glaciers"],"monu":["Monumentos","Landmarks"],"unes":["Património UNESCO","UNESCO World Heritage"],"parq":["Parques nacionais","National parks"]},"ga":{"qpin":["Quadros: pintor","Paintings: painter"],"qtit":["Quadros: título","Paintings: title"],"qmov":["Quadros: movimento","Paintings: movement"],"qmus":["Quadros: museu","Paintings: museum"],"pmov":["Pintores: movimento","Painters: movement"],"mito":["Mitologia na arte","Mythology in art"],"escart":["Esculturas: artista","Sculptures: artist"],"escnom":["Esculturas: nome","Sculptures: name"],"esccid":["Esculturas: cidade","Sculptures: city"],"edarq":["Edifícios: arquiteto","Buildings: architect"],"edest":["Edifícios: estilo","Buildings: style"],"edcid":["Edifícios: cidade","Buildings: city"],"musobr":["Música: compositor","Music: composer"],"musepo":["Compositores: época","Composers: era"],"opera":["Óperas e bailados","Operas and ballets"],"foto":["Fotografia","Photography"],"teatro":["Teatro","Theatre"],"datas":["Datas","Dates"],"artpt":["Arte portuguesa","Portuguese art"],"museu":["Museus: cidade","Museums: city"],"muspt":["Museus portugueses","Portuguese museums"]},"gm":{"rock":["Rock","Rock"],"pop":["Pop","Pop"],"metal":["Metal","Metal"],"punk":["Punk","Punk"],"indie":["Indie e alternativo","Indie and alternative"],"hiphop":["Hip-hop e rap","Hip-hop and rap"],"electro":["Eletrónica e dance","Electronic and dance"],"soul":["Soul, R&B e funk","Soul, R&B and funk"],"jazz":["Jazz e blues","Jazz and blues"],"reggae":["Reggae","Reggae"],"country":["Country e folk","Country and folk"],"disco":["Disco","Disco"],"asia":["K-pop e J-pop","K-pop and J-pop"],"franca":["Música francesa","French music"],"italia":["Música italiana","Italian music"],"latina":["Música latina","Latin music"],"brasil":["Música brasileira","Brazilian music"],"africa":["Música africana","African music"],"fado":["Fado","Fado"],"ptrock":["Pop e rock português","Portuguese pop and rock"],"pthiphop":["Hip-hop português","Portuguese hip-hop"],"ptatual":["Música portuguesa atual","Portuguese music today"],"ptintervencao":["Canção de intervenção","Protest songs"],"ptpopular":["Música popular e pimba","Portuguese popular music"],"classica":["Música clássica","Classical music"],"trilhas":["Bandas sonoras","Soundtracks"],"mundo":["Músicas do mundo","World music"],"ev":["Eurovisão","Eurovision"],"fc":["Festival da Canção","Festival da Canção"],"hinos":["Hinos nacionais","National anthems"]},"gf":{"acao":["Ação e aventura","Action and adventure"],"comedia":["Comédia","Comedy"],"drama":["Drama","Drama"],"terror":["Terror","Horror"],"fc":["Ficção científica","Science fiction"],"anim":["Animação","Animation"],"romance":["Romance","Romance"],"crime":["Crime e thriller","Crime and thriller"],"fant":["Fantasia","Fantasy"],"guerra":["Guerra e westerns","War and westerns"],"musical":["Musicais","Musicals"],"pt":["Cinema português","Portuguese cinema"],"europa":["Cinema europeu","European cinema"],"asia":["Cinema asiático","Asian cinema"],"latam":["Cinema latino-americano","Latin American cinema"],"series":["Séries","TV series"],"sitcom":["Séries de comédia","Comedy series"],"serani":["Séries de animação","Animated series"],"atores":["Atores","Actors"],"atrizes":["Atrizes","Actresses"],"realiz":["Realizadores","Directors"]},"gc":{"mam":["Mamíferos","Mammals"],"ave":["Aves","Birds"],"rep":["Répteis","Reptiles"],"anf":["Anfíbios","Amphibians"],"mar":["Peixes e animais marinhos","Fish and sea animals"],"ins":["Insetos","Insects"],"arv":["Árvores","Trees"],"cog":["Cogumelos","Mushrooms"],"fru":["Frutas e legumes","Fruit and vegetables"],"mus":["Músculos","Muscles"],"oss":["Ossos","Bones"],"ner":["Nervos e tendões","Nerves and tendons"],"gem":["Pedras preciosas e minerais","Gemstones and minerals"],"roc":["Rochas","Rocks"],"din":["Dinossauros","Dinosaurs"],"els":["Elementos: símbolo","Elements: symbol"],"eln":["Elementos: número atómico","Elements: atomic number"],"elt":["Tabela periódica","Periodic table"],"uni":["Unidades","Units"],"lei":["Leis da física","Laws of physics"],"teo":["Teoremas e fórmulas","Theorems and formulas"],"con":["Constelações","Constellations"],"maq":["Máquinas e instrumentos","Machines and instruments"],"inv":["Invenções","Inventions"],"cie":["Cientistas","Scientists"],"exp":["Experiências famosas","Famous experiments"]},"gh":{"reis":["Reis de Portugal","Kings of Portugal"],"pres":["Presidentes da República","Presidents of Portugal"],"gov":["Chefes de governo","Portuguese heads of government"],"mom":["Momentos de Portugal","Moments in Portuguese history"],"fig":["Figuras históricas","Historical figures"],"ant":["Antiguidade","Antiquity"],"s20":["Século XX: figuras","20th century: people"],"s20e":["Século XX: acontecimentos","20th century: events"],"imp":["Impérios no mapa","Empires on the map"],"band":["Bandeiras históricas","Historical flags"],"uk":["Reis de Inglaterra e do Reino Unido","Monarchs of England and the UK"],"fr":["Reis e presidentes de França","Kings and presidents of France"],"es":["Reis de Espanha","Monarchs of Spain"],"usa":["Presidentes dos EUA","US presidents"],"papa":["Papas","Popes"],"ru":["Czares e líderes da Rússia","Tsars and leaders of Russia"],"bat":["Batalhas no mapa","Battles on the map"],"expl":["Exploradores","Explorers"],"nav":["Navios famosos","Famous ships"],"rom":["Imperadores romanos e bizantinos","Roman and Byzantine emperors"],"de":["Sacro Império, Alemanha e Áustria","Holy Roman Empire, Germany and Austria"],"it":["Reis e líderes de Itália","Kings and leaders of Italy"],"ot":["Sultões otomanos","Ottoman sultans"],"cn":["Imperadores da China","Emperors of China"],"jp":["Imperadores e xóguns do Japão","Emperors and shōguns of Japan"],"geu":["Governantes da Europa","Rulers of Europe"],"gas":["Governantes da Ásia","Rulers of Asia"],"gmo":["Governantes do Médio Oriente","Rulers of the Middle East"],"gaf":["Governantes de África","Rulers of Africa"],"gam":["Governantes das Américas","Rulers of the Americas"],"lus":["Mundo lusófono","Portuguese-speaking world"],"pen":["Pensadores e religiosos","Thinkers and religious figures"],"rev":["Revolucionários e ativistas","Revolutionaries and activists"],"mil":["Conquistadores e militares","Conquerors and commanders"]},"gs":{"wc":["Mundiais de futebol","FIFA World Cup"],"euro":["Campeonatos da Europa","UEFA European Championship"],"ucl":["Taça e Liga dos Campeões","European Cup and Champions League"],"bola":["Bola de Ouro","Ballon d'Or"],"fut":["Futebolistas","Footballers"],"liga":["Campeões nacionais","Portuguese league champions"],"taca":["Taça de Portugal","Portuguese Cup"],"tliga":["Taça da Liga","Portuguese League Cup"],"super":["Supertaça","Portuguese Super Cup"],"ptj":["Futebol português","Portuguese football"],"est":["Estádios","Stadiums"],"olv":["Jogos Olímpicos de verão","Summer Olympics"],"oli":["Jogos Olímpicos de inverno","Winter Olympics"],"olpt":["Medalhas portuguesas","Portuguese Olympic medals"],"ola":["Lendas olímpicas","Olympic legends"],"f1":["Campeões de Fórmula 1","Formula 1 champions"],"f1p":["Pilotos","Drivers and riders"],"circ":["Circuitos","Circuits"],"ten":["Ténis","Tennis"],"wim":["Wimbledon","Wimbledon"],"nba":["Campeões da NBA","NBA champions"],"nbap":["Basquetebol","Basketball"],"hoq":["Hóquei em patins","Roller hockey"],"volta":["Volta a Portugal","Volta a Portugal"],"tour":["Volta a França","Tour de France"],"cic":["Ciclismo","Cycling"]},"gk":{"jog":["Videojogos","Video games"],"cons":["Consolas","Consoles"],"lit":["Livros e autores","Books and authors"],"lng":["Línguas pelo som","Languages by ear"],"esc":["Alfabetos e escritas","Scripts and alphabets"],"gas":["Gastronomia","Food"],"pal":["Palavras raras","Rare words"],"prov":["Provérbios","Proverbs"],"fil":["Filósofos","Philosophers"],"des":["Design e carros icónicos","Iconic design and cars"],"ins":["Instrumentos musicais","Musical instruments"],"fes":["Festas e tradições","Festivals and traditions"],"dan":["Danças do mundo","World dances"],"mit":["Mitologia do mundo","World mythology"],"rel":["Personagens bíblicas","Biblical figures"],"pre":["Prémios","Awards"],"bd":["Banda desenhada","Comics"]}};
 
 // ================= Badges, perfil completo e ligas por tema =================
@@ -924,6 +955,7 @@ function playInfo(){
    <div class="pdec" aria-hidden="true">${[[0,1000],[5,646],[10,431],[20,222]].map(([s,v])=>`<div><i style="height:${Math.round(v*.07)}px"></i><b>${v}</b><span>${s} s</span></div>`).join('')}</div>
    <ul>${li('❌',TT('Resposta errada vale 0. Mais vale arriscar depressa do que pensar muito.','A wrong answer is worth 0. Better to risk it fast than to think too long.'))}
    ${li('🎵',TT('Nas perguntas com som, o relógio espera pelo som. Na música começa 3 segundos depois de a música começar a tocar. Nas línguas começa quando o áudio acaba.','In questions with sound, the clock waits for the sound. For music it starts 3 seconds after the song starts playing. For languages it starts when the audio ends.'))}
+   ${day>='2027-01-01'?li('📖',TT('Nas perguntas médias o relógio só começa 1 segundo depois e nas difíceis 2 segundos depois, para dar tempo de ler.','For medium questions the clock starts 1 second later, and for hard ones 2 seconds later, to give you time to read.')):''}
    ${li('1️⃣',TT('Só tens uma tentativa por dia. O relógio corre desde que a pergunta aparece.','You get one try per day. The clock runs from the moment the question appears.'))}
    ${li('🧩',`${NQ(day)} ${TT('perguntas',' questions')}, ${NQ(day)%APPS.length?`${Math.floor(NQ(day)/APPS.length)} ${TT('ou','or')} ${Math.ceil(NQ(day)/APPS.length)}`:NQ(day)/APPS.length} ${TT('de cada quiz. São as mesmas para todos.','from each quiz. Everyone gets the same ones.')}`)}
    ${li('⚖️',TT('Em caso de empate na liga, ganha quem acertou mais. Se continuar empatado, ganha quem jogou primeiro.','On a tie, whoever got more right wins. If still tied, whoever played first.'))}

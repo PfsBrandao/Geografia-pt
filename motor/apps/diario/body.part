@@ -1,0 +1,131 @@
+<div class="app">
+<style>
+/* ---- menu ---- */
+#menu{position:relative}
+.mhd{padding:22px 18px 18px}.mhd h1{font-size:30px}.mhd p{color:var(--hdsub);font-size:14px;margin-top:4px}
+.mbody{flex:1;min-height:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.play{background:var(--pri);color:var(--onpri);border-radius:var(--rad);padding:16px;text-align:center;font:600 23px var(--fh);flex:none;display:block;width:100%}
+.play small{display:block;font:800 13px var(--fb);opacity:.85;margin-top:3px}
+.today{padding:12px 14px;flex:none;display:flex;flex-direction:column;gap:8px}
+.today .pts{font:600 30px var(--fh);color:var(--acc)}
+.trow2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sqs{display:flex;gap:3px;flex-wrap:wrap}.sqs i{width:14px;height:14px;border-radius:3px;display:block;background:var(--track)}
+.sqs i.y{background:var(--ok)}.sqs i.n{background:var(--bad)}
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.stat{padding:10px 12px;text-align:left}.stat b{display:block;font:600 24px var(--fh);color:var(--acc)}.stat span{font-size:13px;color:var(--mute)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.mb{min-height:58px;display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;font-weight:800}
+.mb svg{width:24px;height:24px;flex:none;color:var(--acc)}
+.mfoot{display:flex;gap:10px;margin-top:auto;flex:none}.mfoot .btn{min-height:44px;font-size:15px}
+.cd{font-variant-numeric:tabular-nums}
+/* ---- listas ---- */
+.list{flex:1;min-height:0;padding:10px 14px 14px;display:flex;flex-direction:column;gap:7px}
+.rr{display:flex;align-items:center;gap:10px;padding:9px 12px;flex:none}
+.rr .p{width:30px;text-align:center;font:600 17px var(--fh);color:var(--mute)}.rr .p.g1{color:#f0c75e}.rr .p.g2{color:#c9d3d8}.rr .p.g3{color:#e09a5b}
+.rr div{flex:1}.rr small{display:block;color:var(--mute);font-size:12.5px}.rr .x{font:600 17px var(--fh)}
+.rr.me{border-color:var(--acc);background:color-mix(in srgb,var(--pri) 25%,var(--tile))}
+.etabs{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;flex:none;scrollbar-width:none}
+.etab{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:var(--tbd);background:var(--tile);font-weight:800;font-size:14px}
+.etab.on{background:var(--pri);color:var(--onpri)}
+.rkme{flex:none;margin:0 14px calc(12px + env(safe-area-inset-bottom));padding:10px 14px;display:flex;justify-content:space-between}
+/* ---- calendário ---- */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:12px 14px;flex:none}
+.cal .dw{text-align:center;font-size:12px;color:var(--mute)}
+.cal button{aspect-ratio:1;border-radius:9px;background:var(--tile);border:var(--tbd);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.05}
+.cal button small{font-size:10px;color:var(--acc);font-weight:800}
+.cal button.pl{background:color-mix(in srgb,var(--pri) 30%,var(--tile));border-color:var(--pri)}
+.cal button.td{outline:2px solid var(--hi)}
+.cal button:disabled{opacity:.35}
+.calbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0;flex:none}.calbar h3{font-size:18px}
+/* ---- estatísticas e perfil ---- */
+.pf{flex:1;min-height:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.qbar{display:flex;align-items:center;gap:10px;padding:6px 0}.qbar span{width:84px;font-size:14px}.qbar .b{flex:1;height:12px;border-radius:6px;background:var(--track);overflow:hidden}.qbar .b i{display:block;height:100%}.qbar b{width:46px;text-align:right}
+.acct{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:none}.acct .row{display:flex;gap:10px}
+/* ---- resultado ---- */
+.endw{flex:1;min-height:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.medal{text-align:center;padding:16px 12px;flex:none;background:var(--hdbg);color:var(--hdink);border-radius:var(--rad);position:relative;overflow:hidden}
+.medal>*:not(.mosaic){position:relative}.medal h2{font-size:18px;opacity:.9}.medal .big{font:600 46px var(--fh);line-height:1.05}.medal p{color:var(--hdsub)}
+.perq{padding:10px 14px;flex:none;display:flex;flex-direction:column;gap:6px}
+.perq .trow2 span.tg{color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
+.row{display:flex;gap:10px;flex:none}
+.rev{flex:1;min-height:0;padding:10px 14px}.rev li{margin:7px 0;font-size:14px}.rev .c{color:var(--ok);font-weight:800}.rev .w{color:var(--bad);text-decoration:line-through}
+.qtag{color:#fff;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.help{padding:14px;flex:1;min-height:0}.help p,.help li{margin:0 0 8px;font-size:15px}.help h3{margin:12px 0 6px}
+</style>
+/*COMMON*/
+
+<section class="scr on" id="menu">
+ <header class="hd mhd"><div class="mosaic"></div><h1 id="mT">Quiz do dia</h1><p id="mDate"></p></header>
+ <div class="mbody scroll" id="mBody"></div>
+</section>
+
+<section class="scr" id="quiz">
+ <div class="qtop"><button class="ib" id="qQuit" aria-label="Sair">✕</button><span class="clock" id="qClock">60</span><span class="prog" id="qProg"></span><button class="ib" id="qRep" aria-label="Reportar pergunta" style="font-size:17px">⚑</button><span class="clock" id="qPts" style="min-width:64px">0</span></div>
+ <div class="timer"><i id="qTimer"></i></div>
+ <p class="qtext" id="qText"></p>
+ <div class="vis" id="qVis"></div>
+ <div id="qAns"></div>
+ <div class="sheetfb" id="qFb"><div class="rib" id="qRib"></div><div class="rp"><b class="rpp" id="qRp"></b><b class="rpa" id="qRa"></b><small id="qFbI"></small><span class="tap" id="qTap">(toca para continuar)</span></div><b id="qFbT" hidden></b><button id="qFbRep" style="background:none;border:0;color:inherit;font-weight:800;font-size:14px;text-decoration:underline;align-self:center;padding:2px 8px;cursor:pointer">⚑ Pergunta errada? Reportar</button><button class="btn" id="qNext" hidden><span id="qNextT">Continuar</span></button></div>
+</section>
+
+<section class="scr" id="result">
+ <div class="endw scroll">
+  <div class="medal"><div class="mosaic"></div><h2 id="rTitle"></h2><div class="big" id="rScore"></div><p id="rMsg"></p></div>
+  <div class="perq tile" id="rPer"></div>
+  <div class="row"><button class="btn" id="rShare">Partilhar resultado</button></div>
+  <div class="row"><button class="btn alt" id="rRev">Ver respostas</button><button class="btn alt" id="rMenu">Menu</button></div>
+ </div>
+</section>
+
+<section class="scr" id="rev">
+ <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" id="rvBack" aria-label="Voltar">‹</button><h2 id="rvT">Respostas</h2></div></header>
+ <div class="rev scroll"><ol id="rvList" style="padding-left:22px;margin:0"></ol></div>
+</section>
+
+<section class="scr" id="liga">
+ <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" data-go="menu" aria-label="Voltar">‹</button><h2 id="lgT">Liga</h2></div></header>
+ <div class="etabs" id="lgTabs"></div>
+ <div class="etabs lgapps" id="lgApps"></div>
+ <p class="muted lgnote" id="lgNote" style="display:none"></p>
+ <div class="list scroll" id="lgList"></div>
+ <div class="rkme tile" id="lgMe" style="display:none"></div>
+</section>
+
+<section class="scr" id="hist">
+ <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" data-go="menu" aria-label="Voltar">‹</button><h2 id="hsT">Histórico</h2></div></header>
+ <div class="calbar"><button class="ib" style="background:var(--tile);color:var(--ink)" id="hsPrev">‹</button><h3 id="hsM"></h3><button class="ib" style="background:var(--tile);color:var(--ink)" id="hsNext">›</button></div>
+ <div class="cal" id="hsCal"></div>
+ <div class="pf" id="hsSum" style="padding-top:0"></div>
+</section>
+
+<section class="scr" id="stats">
+ <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" data-go="menu" aria-label="Voltar">‹</button><h2 id="stT">Estatísticas</h2></div></header>
+ <div class="pf scroll" id="stBody"></div>
+</section>
+
+<section class="scr" id="prof">
+ <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" data-go="menu" aria-label="Voltar">‹</button><h2 id="pfT">Perfil</h2></div></header>
+ <div class="pf scroll" id="pfBody"></div>
+</section>
+
+<section class="scr" id="settings">
+ <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" data-go="menu" aria-label="Voltar">‹</button><h2 id="sgT">Definições</h2></div></header>
+ <div class="pf scroll" id="sgBody"></div>
+</section>
+
+<section class="scr" id="help">
+ <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" data-go="menu" aria-label="Voltar">‹</button><h2 id="hpT">Ajuda</h2></div></header>
+ <div class="help scroll" id="hpBody"></div>
+</section>
+
+<div class="modal" id="modal"><div class="mbox" id="mBox"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+/*GAME*/
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+</script>
+</body>
+</html>

@@ -1,0 +1,578 @@
+<div class="app">
+<style>
+/* ---- comum ---- */
+.hd h1{font-size:24px}.sub{font-size:13px;font-weight:800;color:var(--hdsub)}
+.pad{padding:12px 14px}
+.fill{flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--mute)}
+.badge{position:absolute;top:6px;right:8px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.res{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:800;font-size:14px;white-space:nowrap}
+.res svg{width:18px;height:18px}.res{font-size:16px;padding:6px 11px 6px 7px}.ico{display:inline-flex;width:26px;height:26px}.ico svg{width:26px!important;height:26px!important}
+.xpbar{height:9px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.xpbar i{display:block;height:100%;background:var(--hint);border-radius:9px}
+.shield{width:46px;height:52px;flex:none;position:relative;display:grid;place-items:center;color:var(--hintink);font:600 18px var(--fh)}
+.shield svg{position:absolute;inset:0;width:100%;height:100%}.shield b{position:relative;margin-top:-3px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--hint);color:var(--hintink);font-size:12px;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(5,10,25,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal.on{display:flex}
+.mbox{width:100%;max-width:420px;max-height:90dvh;overflow:auto;background:var(--bg);background-image:var(--bgimg);border:var(--tbd);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.mbox h2{font-size:22px}
+.mbox input,.mbox textarea{min-height:48px;border-radius:12px;border:var(--tbd);background:var(--tile);color:var(--ink);font:700 16px var(--fb);padding:10px 12px;width:100%}
+.mbox textarea{min-height:110px;resize:none}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px));visibility:hidden;transition:transform .25s,visibility .25s;z-index:60;background:var(--hint);color:var(--hintink);font-weight:800;padding:10px 16px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+</style>
+
+<!-- ===== MENU PRINCIPAL ===== -->
+<style>
+#menu{background:var(--hdbg);color:var(--hdink);position:relative;overflow:hidden}
+#menu .pat{position:absolute;inset:0;width:100%;height:100%;opacity:var(--pat)}
+.mtitle{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.mtitle .logo{width:120px;height:120px;border-radius:28px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mtitle .logo img{width:100%;height:100%;border-radius:28px}
+.mtitle h1{font-size:34px;line-height:1.05}
+.mbtns{position:relative;display:flex;flex-direction:column;gap:12px;padding:0 28px calc(28px + env(safe-area-inset-bottom))}
+@@SLOT body.part#0@@
+:root[data-theme=dark] .mbtn{background:var(--pri);color:var(--onpri)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mbtn{background:var(--pri);color:var(--onpri)}}
+.mbtn.sm{min-height:48px;font-size:17px;background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.mrow{display:flex;gap:12px}.mrow .mbtn{flex:1}
+</style>
+<section class="scr on" id="menu">
+ <svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg>
+@@SLOT body.part#1@@
+ <div class="install" id="inst"><span id="instT"></span><button id="instB">Instalar</button></div>
+ <div class="mbtns">
+  <button class="mbtn" id="mPlay">Jogar</button>
+  <button class="mbtn sm" data-act="rank">Rankings</button>
+@@SLOT body.part#2@@
+  <div class="mrow"><button class="mbtn sm" data-act="settings">Definições</button><button class="mbtn sm" data-act="help">Ajuda</button></div>
+ </div>
+</section>
+
+<style>
+/* ===== redesenho: perfil e tamanho do texto ===== */
+:root{--tz:1}
+#prof .pf{display:flex;flex-direction:column;gap:10px}
+.pfpt{font:600 22px var(--fh);text-align:center}
+.txs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.txpv{border:2px dashed var(--line);border-radius:12px;padding:8px}
+.qtext{font-size:calc(24px*var(--tz))!important}.opt{font-size:calc(19px*var(--tz))!important}.rpa{font-size:calc(32px*var(--tz))!important}.rpp{font-size:calc(22px*var(--tz))!important}
+#quiz.t1 .qtext{font-size:calc(21px*var(--tz))!important}#quiz.t1 .opt{font-size:calc(16px*var(--tz))!important}
+#quiz.t2 .qtext{font-size:calc(17px*var(--tz))!important}#quiz.t2 .opt{font-size:calc(13.5px*var(--tz))!important}
+.opts.n8 .opt{font-size:calc(15px*var(--tz))!important}
+</style>
+<!-- ===== HUB ===== -->
+<style>
+/* ===== redesenho: menu inicial ===== */
+.hub2{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));overflow:auto}
+.pcard{background:var(--tile);border:3px solid var(--pri);border-radius:16px;overflow:hidden;flex:none}
+.pchead{background:var(--hdbg);color:var(--hdink);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer}
+.pchead b{font:600 22px var(--fh);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchead .shield{width:54px;height:60px;position:relative;display:grid;place-items:center;flex:none}
+.pchead .shield svg{position:absolute;inset:0;width:100%;height:100%}.pchead .shield b{position:relative;font:600 22px var(--fh);color:#3a2a00;flex:none}
+#hAv{flex:1;display:flex;justify-content:flex-end}#hAv .hav{width:58px;height:40px;object-fit:cover;border:2px solid #fff;border-radius:4px}#hAv .hav.ph{display:none}
+.pcstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 8px 6px}
+.pcstats button{background:none;border:0;color:var(--ink);display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:6px;padding:4px;cursor:pointer}
+.pcstats .ico,.pcstats .em{width:26px;height:26px;font-size:22px;line-height:26px;grid-row:1}.pcstats b{font:700 20px var(--fh);grid-row:1}
+.pcstats small{grid-column:1/-1;font-size:12px;color:var(--mute);font-weight:800;text-align:center}
+.xp2{position:relative;height:26px;border-radius:13px;background:var(--track);margin:4px 12px 12px;overflow:hidden}
+.xp2 i{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}.xp2 span{position:relative;display:block;text-align:center;font:800 14px/26px var(--fb)}
+.pcx{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px 10px}.pcx:not(:has(:not([style*="none"]))){display:none}
+.pcx .pill{border:0;cursor:pointer}
+.hgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.mb2{position:relative;min-height:62px;border-radius:14px;border:2px solid var(--pri);background:var(--tile);color:var(--ink);font:600 20px var(--fh);cursor:pointer}
+.mb2.pri{background:var(--pri);color:var(--onpri)}
+.mb2 .badge{position:absolute;top:6px;right:8px}
+.mlist{display:flex;flex-direction:column;gap:8px;text-align:left}
+.mlist .btn{justify-content:flex-start}
+</style>
+
+<style>
+.hubtop{display:flex;align-items:center;gap:12px}
+.hubtop .who{flex:1;display:flex;flex-direction:column;gap:5px}
+.hubtop .who b{font:600 19px var(--fh)}
+.hubtop .who small{font-size:12px;color:var(--hdsub);font-weight:800}
+.resrow{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.resrow button.res{cursor:pointer}
+.hubbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.ngrow{flex:1.2;min-height:0;display:flex;gap:10px}
+.tpick{width:92px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 15px var(--fh)}.tpick svg{width:30px;height:30px;color:var(--ticon)}
+.newgame span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.newgame small{font:700 12.5px var(--fb);opacity:.85;margin-top:4px;text-align:left}
+.newgame{flex:1;min-height:0;text-align:left;padding:0 12px;border-radius:var(--rad);background:var(--pri);color:var(--onpri);font:600 26px var(--fh);display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.newgame svg{width:34px;height:34px}
+.hubgrid{flex:3.6;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+.hb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--fh);font-weight:600;font-size:14.5px;text-align:center;padding:6px}
+.hb svg{width:30px;height:30px;color:var(--ticon)}
+</style>
+<section class="scr" id="hub">
+ <div class="hub2">
+  <div class="pcard">
+   <div class="pchead" data-act="prof"><b id="hName"></b><span class="shield" id="hLvl"></span><span id="hAv"></span></div>
+   <div class="pcstats">
+    <button data-act="shop" aria-label="Pistas"><i class="ico" data-ico="hint"></i><b id="hHints"></b><small>pistas</small></button>
+    <button data-act="chest" aria-label="Baús"><i class="ico" data-ico="chest"></i><b id="hChest"></b><small>baús</small></button>
+    <button data-act="rank" aria-label="Posição no ranking"><span class="em">🏆</span><b id="hRank">–</b><small>ranking</small></button>
+    <button data-act="topics" aria-label="Estrelas"><i class="ico" data-ico="star"></i><b id="hStar"></b><small>estrelas</small></button>
+    <button data-act="puz" aria-label="Peças do puzzle"><i class="ico" data-ico="piece"></i><b id="hPiece"></b><small>peças</small></button>
+    <button data-act="ach" aria-label="Medalhas"><span class="em">🏅</span><b id="hMed"></b><small>medalhas</small></button>
+   </div>
+   <div class="xp2"><i id="hXp"></i><span id="hXpT"></span></div>
+   <div class="pcx"><span class="pill" id="hX3" style="display:none">Bónus ×3</span><button class="pill" id="hUnlB" data-act="topics" style="display:none"><span id="hUnl"></span> <span>por escolher</span></button></div>
+  </div>
+  <div class="hgrid2">
+   <button class="mb2 pri" data-act="quick">Novo jogo</button>
+   <button class="mb2" data-act="enc">Enciclopédia</button>
+   <button class="mb2" data-act="quests">Missões<span class="badge" id="hQb" style="display:none"></span></button>
+   <button class="mb2" data-act="ach">Conquistas</button>
+   <button class="mb2" data-act="rank">Rankings</button>
+   <button class="mb2" data-act="hmenu">Menu</button>
+  </div>
+ </div>
+</section>
+
+<!-- ===== NOVO JOGO ===== -->
+<style>
+.ngw{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.panel2{background:var(--tile);border:3px solid var(--pri);border-radius:16px;overflow:hidden;flex:none}
+.stt{width:100%;border-collapse:collapse;font:800 17px var(--fb)}.stt td{padding:9px 14px;border-bottom:1px solid var(--line)}.stt tr:last-child td{border-bottom:0}.stt td:last-child{text-align:right;font-family:var(--fh)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.b2{min-height:56px;border-radius:14px;border:2px solid var(--pri);background:var(--tile);color:var(--ink);font:600 19px var(--fh);cursor:pointer}
+.b2.pri{background:var(--pri);color:var(--onpri)}.b2.sm{min-height:46px;font-size:16px}
+.avail{text-align:center;padding:14px 12px;display:flex;flex-direction:column;gap:12px}.avail b{font:600 20px var(--fh)}
+.lenp{display:flex;flex-direction:column;gap:12px}
+</style>
+<section class="scr" id="ng">
+ <div class="ngw">
+  <div class="panel2"><table class="stt"><tr><td>Jogadores no mundo</td><td id="ngP">–</td></tr><tr><td>Perguntas respondidas</td><td id="ngA">–</td></tr></table></div>
+  <div class="panel2"><table class="stt"><tr><td>As minhas perguntas</td><td id="ngMa"></td></tr><tr><td>Certas</td><td id="ngMc"></td></tr><tr><td>Sucesso</td><td id="ngMs"></td></tr></table></div>
+  <div class="row2"><button class="b2" data-go="hub">Voltar</button><button class="b2 pri" id="ngGo">Começar</button></div>
+  <div class="panel2 avail"><b id="ngN"></b><button class="b2" id="ngT" style="margin:0 30px">Temas</button><div class="row2"><button class="b2 sm" id="ngClr">Limpar tudo</button><button class="b2 sm" id="ngAll">Selecionar tudo</button></div></div>
+ </div>
+</section>
+
+<!-- ===== TEMAS ===== -->
+<style>
+.colh{display:grid;grid-template-columns:1fr repeat(4,42px);gap:6px;align-items:center;padding:8px 14px 0;font-size:12px;color:var(--mute);font-weight:800;text-align:center;flex:none}
+.colh span:first-child{text-align:left}
+.tlist{flex:1;min-height:0;padding:6px 14px;display:flex;flex-direction:column;gap:8px}
+.trow{display:grid;grid-template-columns:1fr repeat(4,42px);gap:6px;align-items:center;padding:8px 8px 8px 10px;flex:none}
+@@SLOT body.part#3@@
+.trow .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.trow .nm svg{width:24px;height:24px;color:var(--ticon);flex:none}
+.trow .nm b{display:block;font-family:var(--fh);font-weight:600;font-size:15px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.trow .nm small{display:block;font-size:11.5px;color:var(--mute)}
+.cell{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:12px;position:relative}
+.cell.next{background:radial-gradient(circle at 35% 35%,#9f9,#1a9e5c);border:3px solid #13804a;border-radius:50%;width:32px;height:32px;margin:auto;color:transparent}
+.cell.next::after{content:none}
+.cell.open{background:radial-gradient(circle at 35% 35%,#aaa,#444);border:3px solid #333;border-radius:50%;width:32px;height:32px;margin:auto;color:transparent;font-size:0}
+.cell.done{background:var(--track);color:var(--mute)}
+.cell.lock{background:transparent;color:var(--mute);opacity:.6;font-size:16px}
+.cell .stx{position:absolute;bottom:2px;font-size:9px;letter-spacing:-1px;color:var(--acc)}
+.exp{width:30px;height:44px;font-size:16px;color:var(--mute)}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 14px calc(12px + env(safe-area-inset-bottom));flex:none}
+.pager button{width:48px;height:44px;border-radius:12px;border:var(--tbd);background:var(--tile);font-size:20px}
+.pager button:disabled{opacity:.35}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--track)}.dots i.on{background:var(--pri)}
+.gtitle{padding:10px 14px 0;flex:none;display:flex;align-items:center;gap:10px}
+.gtitle b{font:600 18px var(--fh)}
+#tGt{flex-wrap:wrap;gap:8px}#tGt .seg{margin-left:auto}
+.seg{display:flex;gap:4px}.seg button{min-height:36px;padding:0 12px;border-radius:10px;border:var(--tbd);background:var(--tile);font-weight:800;font-size:14px}.seg button.on{background:var(--pri);color:var(--onpri)}
+.trow button.nm{text-align:left}.trow.off{opacity:.5}
+.tog{width:34px;height:34px;border-radius:10px;border:var(--tbd);background:var(--tile);font-weight:800;color:var(--onpri)}.tog.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.it .pill{display:inline-block;color:var(--hintink);font-size:11px;vertical-align:2px;margin-left:4px}
+</style>
+<style>
+.thdr{display:grid;grid-template-columns:1fr repeat(4,42px);gap:6px;align-items:center;padding:2px 8px 2px 10px;font-size:13px;color:var(--mute);flex:none}.thdr b{text-align:center;font-family:var(--fh);font-size:16px;color:var(--acc)}
+.trow button.nm{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}.trow .dd{font-size:11px;color:var(--ticon)}
+.trow.lkd .nm{opacity:.6}
+.tpg{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 4px;flex:none}.tpg button{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font:700 26px var(--fh);cursor:pointer}.tpg button:disabled{opacity:.25}.tpg span{font:700 20px var(--fh)}
+</style>
+<section class="scr" id="topics">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg>
+  <div class="bar"><button class="ib" id="tBack" aria-label="Voltar">‹</button><h2 id="tHead">Temas</h2></div></header>
+ <div class="gtitle" id="tGt" style="display:none"></div>
+ <div class="colh"><span>Dificuldade</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+ <div class="tlist scroll" id="tList"></div>
+ <div class="pager" id="tPager" style="display:none"><button id="tPrev" aria-label="Anterior">‹</button><div class="dots" id="tDots"></div><button id="tNext" aria-label="Seguinte">›</button></div>
+</section>
+
+<!-- ===== JOGO ===== -->
+<style>
+#quiz{position:relative}
+.flyxp{position:absolute;left:50%;top:96px;transform:translateX(-50%);background:var(--ok);color:#fff;font:600 20px var(--fh);padding:6px 14px;border-radius:999px;z-index:6;animation:fly 1.2s ease-out forwards;pointer-events:none}@keyframes fly{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.qtop{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--hdbg);color:var(--hdink);flex:none}
+.prog{flex:1;text-align:center;font:600 17px var(--fh)}
+.clock{min-width:50px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font:600 18px var(--fh)}
+.clock.low{background:var(--bad);color:#fff}
+.hint{height:40px;padding:0 12px;border-radius:12px;background:var(--hint);color:var(--hintink);font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.hint svg{width:18px;height:18px}
+.hint:disabled{opacity:.45}
+.timer{height:6px;background:var(--track);flex:none}.timer i{display:block;height:100%;background:var(--ok);transform-origin:left}
+.qtext{font:600 19px/1.2 var(--fh);text-align:center;text-wrap:balance;padding:10px 16px 6px;flex:none;min-height:calc(2.4em + 16px);display:flex;align-items:center;justify-content:center}
+.vis{flex:1;min-height:0;margin:0 14px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;position:relative}
+.vis.map svg{border-radius:12px}
+.vis img{width:100%;height:100%;object-fit:contain;display:block}
+.vis svg{width:100%;height:100%;display:block}
+.vis.empty{visibility:hidden}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:38px;height:38px;border-radius:10px;background:var(--tile);border:var(--tbd);font:800 20px var(--fb);color:var(--ink);backdrop-filter:blur(4px)}
+#qAns{flex:none;height:42%;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-start}
+#qAns.grow{flex:1;height:auto;min-height:0}#qAns.kbd{height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grow .opts{flex:1;grid-auto-rows:minmax(0,1fr)}
+.opts.n8 .opt{min-height:44px;font-size:14px}
+.opt{min-height:50px;font-weight:800;padding:6px 8px;text-align:center;line-height:1.12;font-size:15.5px;color:var(--ink);transition:background .15s}
+.opt.img{position:relative;overflow:hidden;min-height:0}.opt.img img,.opt.img .imgmiss{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
+.opt.ok{background:var(--ok)!important;border-color:var(--ok);color:#fff;box-shadow:none}.opt.bad{background:var(--bad)!important;border-color:var(--bad);color:#fff;box-shadow:none}
+.opt.gone{visibility:hidden}
+.typed{min-height:48px;border-radius:var(--rad);border:var(--tbd);background:var(--tile);font:800 18px var(--fb);padding:10px 14px;display:flex;align-items:center;gap:2px}
+.typed .car{width:2px;height:22px;background:var(--pri);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.typed.ok{background:var(--ok);color:#fff}.typed.bad{background:var(--bad);color:#fff}
+.prev{display:flex;align-items:center;gap:6px;margin:8px 0;min-height:40px;overflow:hidden}
+.prev>span{font-size:12px;color:var(--mute);flex:none}
+.sug{min-height:38px;border-radius:10px;background:var(--hint);color:var(--hintink);padding:0 10px;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.kb{display:flex;flex-direction:column;gap:6px}
+.kr{display:flex;gap:4px;justify-content:center}
+.k{flex:1;max-width:38px;height:44px;border-radius:8px;background:var(--tile);border:var(--tbd);font:800 16px var(--fb);color:var(--ink)}
+.k.w{max-width:none;flex:2.2}.k.sp{max-width:none;flex:5}.k.go{background:var(--pri);color:var(--onpri);max-width:none;flex:2}
+.sheetfb{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;display:none;flex-direction:column;gap:10px;box-shadow:0 -8px 24px rgba(0,0,0,.25);z-index:5}
+.sheetfb.on{display:flex}
+.sheetfb.ok{background:#e3f6ea;color:#0f6b3c}.sheetfb.bad{background:#fde7e6;color:#a3201d}
+.sheetfb b{font:600 21px var(--fh)}.sheetfb small{font-size:14px;color:#33415c;font-weight:700}
+.sheetfb .btn{flex:none;color:#fff}.sheetfb.ok .btn{background:#1a9e5c}.sheetfb.bad .btn{background:#d6312f}
+.imgmiss{color:var(--mute);font-weight:700;font-size:13px;text-align:center;padding:8px}
+#quiz.novis .qtext{flex:1;font-size:21px}#quiz.novis .vis{display:none}
+.trainTag{background:var(--hint);color:var(--hintink);font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px}
+@media (max-height:700px){.k{height:38px}.qtext{font-size:17px;padding-top:6px}}
+/* ajuste automático quando o conteúdo não cabe (letra grande do sistema, ecrãs baixos) */
+#quiz.t1 .qtext{font-size:16px;padding:6px 12px 4px}#quiz.t1 .opt{min-height:40px;font-size:14px;padding:4px 6px}#quiz.t1 .opts{gap:6px}#quiz.t1 #qAns{padding-top:6px}#quiz.t1 .k{height:36px}#quiz.t1 .typed{min-height:42px}#quiz.t1 .prev{margin:5px 0;min-height:36px}
+#quiz.t2 .qtop{padding:5px 10px}#quiz.t2 .ib,#quiz.t2 .clock,#quiz.t2 .hint{height:34px}#quiz.t2 .ib{width:34px}#quiz.t2 .qtext{font-size:14.5px;padding:4px 10px 2px}#quiz.t2 .opt{min-height:32px;font-size:12.5px;line-height:1.05;padding:3px 4px}#quiz.t2 .opts{gap:4px}#quiz.t2 .vis{margin:0 10px;padding:3px}#quiz.t2 #qAns{padding:5px 10px calc(8px + env(safe-area-inset-bottom))}#quiz.t2 .k{height:32px;font-size:14px}#quiz.t2 .kb{gap:4px}#quiz.t2 .typed{min-height:36px;padding:4px 10px;font-size:16px}#quiz.t2 .prev{margin:3px 0;min-height:32px}#quiz.t2 .sug{min-height:30px;font-size:13px}
+#quiz.t1 #qAns,#quiz.t2 #qAns,#quiz.t3 #qAns{height:auto}#quiz.t3{overflow-y:auto}#quiz.t3 .vis{flex:none;height:140px}#quiz.t3 #qAns.grow{flex:none}#quiz.t3 .grow .opts{grid-auto-rows:90px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style>
+<style>
+/* ===== redesenho: pergunta e resposta ===== */
+#quiz .vis{margin:10px 12px 0;border:3px solid var(--pri);border-radius:14px;background:var(--sea,var(--tile))}
+#quiz.novis .vis{display:none}
+#quiz .qtext{font:600 24px/1.2 var(--fh);padding:10px 10px 4px;min-height:0}
+.qbar{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin:6px 12px;flex:none}
+.qb{background:var(--tile);border:2px solid var(--pri);border-radius:12px;padding:5px 4px;text-align:center;font:800 13px/1.15 var(--fb);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px}
+.qb b{font:700 21px/1.1 var(--fh)}.qb small{font-size:13px;font-weight:800}
+.qb.hint{flex-direction:row;gap:6px;background:var(--hint);border-color:var(--hint);color:var(--hintink);font:700 17px var(--fh);height:auto}
+.qb.hint:disabled{opacity:.5}
+.qb.b{font:700 16px var(--fh);cursor:pointer}
+#qBarA{display:none}#quiz.ans #qBarA{display:grid}#quiz.ans #qBarQ{display:none}#quiz.ans #qAns{display:none}
+#quiz .sheetfb{position:static;display:none;flex:1;min-height:0;margin:6px 0 0;padding:0;border-radius:0;box-shadow:none;background:none;gap:0}
+#quiz .sheetfb.on{display:flex}
+.rib{color:#fff;text-align:center;font:600 28px var(--fh);padding:12px;flex:none}
+.sheetfb.ok .rib{background:var(--ok)}.sheetfb.bad .rib{background:var(--bad)}
+.rp{flex:1;min-height:0;margin:0 12px calc(12px + env(safe-area-inset-bottom));background:var(--tile);border:3px solid var(--pri);border-top:0;border-radius:0 0 16px 16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px;text-align:center;color:var(--ink);overflow:auto}
+.rpp{font:600 22px var(--fh)}.sheetfb.bad .rpp{color:var(--bad);font-size:24px}
+.rpa{font:600 32px/1.15 var(--fh)}
+.rp small{font-size:15px;color:var(--mute);font-weight:700}
+.rp .tap{font-size:15px;color:var(--mute);font-weight:700}
+.sheetfb.ok,.sheetfb.bad{color:var(--ink)}
+</style>
+<section class="scr" id="quiz">
+ <div class="vis" id="qVis"></div>
+ <p class="qtext" id="qText"></p>
+ <div class="qbar" id="qBarQ"><div class="qb"><small>Tempo</small><b id="qClock">60</b></div><button class="qb hint" id="qHint">💡 <span>Pista (<span id="qHintN"></span>)</span></button><div class="qb"><small id="qProgL">Pergunta</small><b id="qProg"></b></div></div>
+ <div class="qbar" id="qBarA"><button class="qb b" id="qRep">Reportar</button><button class="qb b" id="qInfo">Info</button><button class="qb b" id="qQuit">Terminar</button></div>
+ <div class="timer" style="display:none"><i id="qTimer"></i></div>
+ <div id="qAns"></div>
+ <div class="sheetfb" id="qFb"><div class="rib" id="qRib"></div><div class="rp"><b class="rpp" id="qRp"></b><b class="rpa" id="qRa"></b><small id="qFbI"></small><span class="tap">(toca para continuar)</span></div><b id="qFbT" hidden></b><button id="qFbRep" hidden></button><button class="btn" id="qNext" hidden>Continuar</button></div>
+</section>
+
+<!-- ===== FIM DE JOGO ===== -->
+<style>
+.endw{flex:1;min-height:0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.medal{text-align:center;padding:18px 12px;flex:none;background:var(--hdbg);color:var(--hdink);border-radius:var(--rad);position:relative;overflow:hidden}
+:root[data-theme=dark] .medal{border:var(--tbd)}
+@media (prefers-color-scheme:dark){.medal{border:var(--tbd)}}
+.medal h2{font-size:20px;opacity:.9}
+.medal .big{font:600 48px var(--fh);line-height:1.05}
+.medal .st{font-size:34px;color:#ffc83d;letter-spacing:4px}
+.mist{flex:1;min-height:0;padding:12px 14px}
+.mist h3{font-size:16px;margin-bottom:6px}.mist ul{padding-left:18px;margin:0;font-weight:600}.mist li{margin:6px 0;font-size:14.5px}
+.mist .c{color:var(--ok);font-weight:800}.mist .w{color:var(--bad);text-decoration:line-through}
+.row{display:flex;gap:10px;flex:none}
+</style>
+<section class="scr" id="result">
+ <div class="endw">
+  <div class="medal"><svg class="pat" style="position:absolute;inset:0;width:100%;height:100%;opacity:var(--pat)"><rect width="100%" height="100%" fill="url(#az)"/></svg><div style="position:relative"><h2 id="rTitle">Jogo terminado</h2><div class="big" id="rScore"></div><div class="st" id="rStars"></div><p id="rMsg"></p></div></div>
+  <div class="mist tile scroll" id="rMist"></div>
+  <div class="row" id="rRow1"><button class="btn" id="rTrain">Treino</button><button class="btn alt" id="rSkip">Saltar treino</button></div>
+  <div class="row" id="rRow2"><button class="btn" id="rBonus">Bónus</button></div>
+ </div>
+</section>
+
+<!-- ===== BÓNUS ===== -->
+<style>
+.bgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:7px;padding:10px 14px}
+.box{border-radius:12px;position:relative;overflow:hidden;display:grid;place-items:center;background:var(--pri);color:var(--onpri);perspective:400px}
+.box svg.gift{width:58%;height:58%}
+.box.open{background:var(--tile);border:var(--tbd);color:var(--ink);place-items:stretch}
+.box.open .in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;height:100%}
+.box.open img{width:100%;height:46%;object-fit:contain}
+.box.open b{font-size:12px;color:var(--ok);line-height:1}
+.box.open small{font-size:9px;line-height:1.05;color:var(--mute);text-align:center;overflow:hidden;max-height:2.2em}
+.box.dim{opacity:.45}
+.box.pop{animation:pop .35s}@keyframes pop{0%{transform:rotateY(90deg)}100%{transform:none}}
+.bhead{padding:12px 14px 0;text-align:center;flex:none}
+.bhead h2{font-size:22px}
+</style>
+<section class="scr" id="bonus">
+ <div class="bwrap">
+  <div class="panel2 bpanel">
+   <h2 id="bTitle">Bónus</h2><p class="bsub" id="bSub"></p><span class="pill" id="bX3" style="display:none"></span>
+   <div class="bgrid" id="bGrid"></div>
+   <p class="bmsg" id="bMsg"></p><div id="bPick"></div>
+   <button class="b2" id="bDone" style="display:block;margin:10px auto 0;width:70%">Terminar</button>
+  </div>
+ </div>
+</section>
+<section class="scr" id="sum">
+ <div class="bwrap" style="justify-content:center"><div class="panel2 sumc"><div id="sumBody"></div><button class="b2 pri" id="sumOk" style="margin:14px 50px 0;width:calc(100% - 100px)">OK</button></div></div>
+</section>
+<style>
+/* ===== redesenho: bónus e resumo ===== */
+.bwrap{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.bpanel{padding:10px 10px 14px;text-align:center}.bpanel h2{font:600 28px var(--fh)}
+.bsub{font-size:14px;color:var(--mute);font-weight:700;margin:2px 0 6px}
+#bonus .bgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:none;gap:7px;padding:6px 2px;flex:none}
+#bonus .box{aspect-ratio:1;background:var(--tile);border:2px solid var(--line);color:var(--ink);place-items:center;padding-top:14px}
+#bonus .box .bow{position:absolute;top:0;left:0;right:0;height:14px;background:linear-gradient(90deg,transparent 36%,var(--bad) 36% 64%,transparent 64%);border-bottom:2px solid var(--bad)}
+#bonus .box img{width:80%;height:auto;max-height:80%;object-fit:contain;border:1px solid var(--line)}
+#bonus .box.open{padding-top:0}#bonus .box.open img{width:70%;max-height:40%}
+#bonus .box.pk{opacity:1;border:3px solid var(--hint);background:#fff6dc;transform:scale(1.08)}
+#bDone:disabled{opacity:.45}.bmsg{font:600 24px var(--fh);margin-top:10px}.bmsg:empty{display:none}
+.bpk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 4px 0}.bpk img{width:62px;height:auto;border:1px solid var(--line)}.bpk b{font:600 22px var(--fh)}
+.bpr{font:600 26px var(--fh);margin-top:6px}
+.sumc{padding:18px 16px;text-align:center}.sumc h2{font:600 28px var(--fh)}
+.sumc .sl{font-weight:800;font-size:18px;margin-top:10px}.sumc .sb{font:600 24px var(--fh)}.sumc .sm{font-weight:800;font-size:18px;line-height:1.5;margin-top:10px}
+.sumc .sp{font:600 22px var(--fh);margin-top:12px}.sumc .st{font:600 34px var(--fh)}
+</style>
+
+<!-- ===== MISSÕES / CONQUISTAS / LOJA ===== -->
+<style>
+.qlist{flex:1;min-height:0;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.qc{border:3px solid var(--pri)!important;border-radius:16px!important;padding:12px 14px;display:flex;flex-direction:column;gap:7px;flex:none;text-align:left}
+.qc .t{display:flex;align-items:center;gap:8px}.qc .t b{font:600 17px var(--fh);flex:1}
+.qc p{font-size:14px;color:var(--mute)}
+.pbar{height:10px;border-radius:10px;background:var(--track);overflow:hidden}.pbar i{display:block;height:100%;background:var(--ok);border-radius:10px}
+.qc .ft{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.qc .ft span{flex:1}
+.qc .btn{flex:none;min-height:40px;padding:6px 14px}
+.agrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));align-content:start}
+.ahd{grid-column:1/-1;font:600 17px var(--fh);padding:6px 2px 0}.ahd small{display:block;font:700 12.5px var(--fb);color:var(--mute)}
+.ac .bx{color:var(--ok);font-weight:800;font-size:12.5px}
+.ac{min-height:140px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
+.ac .med{width:42px;height:48px;position:relative;display:grid;place-items:center;font:600 14px var(--fh)}
+.ac .med svg{position:absolute;inset:0;width:100%;height:100%}.ac .med span{position:relative;color:#fff}
+.ac b{font:600 15px var(--fh)}.ac small{font-size:11.5px;color:var(--mute);line-height:1.15}
+.ac .pbar{width:100%;height:7px}
+.shop{flex:1;min-height:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.puz{display:flex;gap:12px;align-items:center;padding:10px 12px;flex:none}
+.pz{width:120px;height:84px;position:relative;flex:none;border-radius:6px;overflow:hidden;background:var(--track)}
+.pz img{width:100%;height:100%;object-fit:cover;background:#fff}
+.pz .g{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr)}
+.pz .g i{background:#fff;border:.5px solid #dfe6f2}.pz .g i.got{background:transparent;border-color:transparent}
+.pz.big{width:100%;height:auto;aspect-ratio:2/1}
+.puz{cursor:pointer}
+.pzgal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pzgal button{padding:6px;display:flex;flex-direction:column;gap:4px;color:var(--ink)}.pzgal img{width:100%;height:90px;object-fit:cover;border-radius:6px}.pzgal span{font-size:12.5px;font-weight:800;line-height:1.15}
+.sitems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:340px}
+.si{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
+.si b{font:600 17px var(--fh)}.si small{font-size:12.5px;color:var(--mute)}
+.si .btn{flex:none;min-height:38px;padding:4px 14px;font-size:14px}
+.wallet{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:none}
+.wallet .res{background:var(--tile);border:var(--tbd)}
+</style>
+<section class="scr" id="quests">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Missões</h2></div></header>
+ <div class="qlist scroll" id="qList"></div>
+</section>
+<section class="scr" id="ach">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Conquistas</h2></div></header>
+ <div class="agrid scroll" id="aGrid"></div>
+</section>
+<section class="scr" id="shop">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Loja</h2></div></header>
+ <div class="shop">
+  <div class="wallet" id="sWallet"></div>
+  <div class="puz tile" id="sPuz"></div>
+  <div class="sitems" id="sItems"></div>
+ </div>
+</section>
+
+<!-- ===== RANKINGS ===== -->
+<style>
+.rk{flex:1;min-height:0;padding:8px 14px;display:flex;flex-direction:column;gap:6px}
+.rr{text-align:left;color:var(--ink);display:grid;grid-template-columns:34px 38px 1fr auto;gap:8px;align-items:center;padding:8px 12px;flex:none}
+.rr .p{font:600 16px var(--fh);color:var(--mute);text-align:center}
+.rr .p.g1{color:#d4a017}.rr .p.g2{color:#9aa4b2}.rr .p.g3{color:#b36b2c}
+.rr div b,.rr div small{display:block}.rr b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr small{color:var(--mute);font-size:12px}
+.rr.me{outline:3px solid var(--hint)}
+.rr .x{font:600 16px var(--fh);color:var(--ticon)}.rr .av{width:38px;height:28px;object-fit:contain}.rr .av.ph{background:var(--land);border-radius:5px}.rr .lv{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:9px;background:var(--hint);color:var(--hintink);font:600 17px var(--fh)}
+.rkme{padding:8px 14px calc(12px + env(safe-area-inset-bottom));flex:none;display:flex;flex-direction:column;gap:8px}
+</style>
+<section class="scr" id="rank">
+ <div class="bwrap">
+  <div class="rkhd"><button class="ib" id="rkBack" aria-label="Voltar">‹</button><h2>🏆 Rankings</h2></div>
+  <div class="rkcards" id="rkCards"></div>
+  <div id="rkMeNote" style="margin-top:10px"></div>
+  <div class="panel2" id="rkTopW" style="display:none"><h2 class="rkth" id="rkTopH"></h2><div id="rkList"></div><div class="rkpg" id="rkPg"></div>
+   <div class="rkbt"><button class="b2" id="rkMine" aria-label="A minha posição">🎯</button><button class="b2" id="rkPlace" aria-label="Filtrar pelo meu favorito">⭐</button><button class="b2" id="rkTopBack">Voltar</button></div></div>
+ </div>
+</section>
+<style>
+/* ===== redesenho: rankings ===== */
+.rkhd{display:flex;align-items:center;gap:8px;background:var(--hdbg);color:var(--hdink);border-radius:14px;padding:6px 10px;margin-bottom:10px}.rkhd h2{font:600 22px var(--fh);flex:1;text-align:center;margin-right:40px}
+.rkcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rkc{background:var(--tile);border:2px solid var(--pri);border-radius:14px;overflow:hidden;text-align:center;padding-bottom:8px}.rkc.w{grid-column:1/-1}
+.rkc h3{background:var(--pri);color:var(--onpri);font:600 17px var(--fh);padding:6px}.rkc p{font-weight:800;font-size:14px;margin-top:6px}
+.rkc .ps{display:inline-block;background:#ffe14d;border:2px solid #b89a00;border-radius:10px;font:700 24px var(--fh);padding:0 12px;margin:6px 0;color:#3a2a00}
+.rkc .mv i{font-style:normal;font-weight:900;font-size:15px;margin-left:6px}.rkc .up{color:var(--ok)}.rkc .dn{color:var(--bad)}
+.rkc .tb{display:block;margin:4px auto 0;border:2px solid var(--pri);border-radius:10px;background:var(--tile);color:var(--ink);font-weight:800;font-size:14px;padding:4px 18px;cursor:pointer}
+.rkth{background:var(--hdbg);color:var(--hdink);font:600 20px var(--fh);text-align:center;padding:8px}
+.rr2{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:16px;text-align:left;cursor:pointer}
+.rr2 .p{width:34px;font-family:var(--fh)}.rr2 .av{width:44px;height:30px;object-fit:cover;border:1px solid var(--line);border-radius:3px;flex:none}.rr2 .av.ph{display:inline-block;background:var(--track)}
+.rr2 .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr2 .x{font-size:14px}.rr2.me{background:#fff6dc}
+.rkpg{display:flex;justify-content:space-around;align-items:center;padding:8px}.rkpg button{border:0;background:none;font:700 24px var(--fh);color:var(--ink);min-width:40px;cursor:pointer}.rkpg button:disabled{opacity:.25}.rkpg span{font:700 20px var(--fh)}
+.rkbt{display:grid;grid-template-columns:56px 56px 1fr;gap:8px;padding:0 10px 12px}
+</style>
+
+<!-- ===== ENCICLOPÉDIA ===== -->
+<style>
+.etabs{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;flex:none;scrollbar-width:none}
+.etab{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:var(--tbd);background:var(--tile);font-weight:800;font-size:14px}
+.etab.on{background:var(--pri);color:var(--onpri)}
+.srch{margin:10px 14px 0;min-height:46px;border-radius:var(--rad);border:var(--tbd);background:var(--tile);color:var(--ink);font:700 16px var(--fb);padding:0 14px;flex:none}
+.list{flex:1;min-height:0;padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left;min-height:54px;flex:none}
+.it img{width:44px;height:32px;object-fit:contain;flex:none}.it .ph{width:44px;height:32px;border-radius:6px;background:var(--land);flex:none}
+.it span{color:var(--mute);font-size:13px;display:block}
+.sheet{flex:1;min-height:0;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:none}
+.pics figure{margin:0;padding:8px;text-align:center}.pics img{width:100%;height:96px;object-fit:contain}.pics figcaption{font-size:12px;color:var(--mute)}
+.smap{flex:1;min-height:150px;padding:6px;display:flex}.smap svg{width:100%;height:100%}
+.facts{padding:2px 14px;margin:0;flex:none}
+.facts div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.facts div:last-child{border:0}.facts dt{color:var(--mute)}.facts dd{margin:0;text-align:right}
+.lnk{color:var(--ticon);font-weight:800;flex:none}
+.tdesc{color:var(--mute)}
+</style>
+<section class="scr" id="enc">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Enciclopédia</h2></div></header>
+ <div class="etabs" id="eTabs"></div>
+ <input class="srch" id="eSearch" placeholder="Procurar…" autocomplete="off">
+ <div class="list scroll" id="eList"></div>
+</section>
+<section class="scr" id="sheet">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="enc" aria-label="Voltar">‹</button><h2 id="sTitle"></h2></div></header>
+ <div class="sheet scroll" id="sBody"></div>
+</section>
+
+<!-- ===== DEFINIÇÕES / AJUDA / VERIFICAR ===== -->
+<style>
+.set{flex:1;min-height:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.setrow{display:flex;align-items:center;gap:10px;padding:10px 12px;flex:none}
+.setrow>span{flex:1;font-weight:800}
+.seg{display:flex;gap:4px}.seg button{min-height:36px;padding:0 10px;border-radius:10px;border:var(--tbd);background:var(--tile);font-weight:800;font-size:13px}.seg button.on{background:var(--pri);color:var(--onpri)}
+.cred{font-size:13px;font-weight:600;color:var(--mute);line-height:1.45;padding:12px 14px;flex:1;min-height:0}
+.cred p{margin-bottom:8px}.cred b{color:var(--ink)}
+.help{font-size:14.5px;font-weight:600;line-height:1.45;padding:12px 14px;flex:1;min-height:0}
+.help p{margin-bottom:9px}.help b{font-weight:800}
+.vgrid{flex:1;min-height:0;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.vgrid figure{margin:0;padding:6px;text-align:center}.vgrid .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.vgrid img{width:100%;height:70px;object-fit:contain;background:#fff;border-radius:4px}.vgrid figcaption{font-size:12px;margin-top:3px}
+</style>
+<section class="scr" id="settings">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="stBack" aria-label="Voltar">‹</button><h2>Definições</h2></div></header>
+ <div class="set">
+  <div class="setrow tile"><span>Aspeto</span><div class="seg" id="stTheme"><button data-th="auto">Auto</button><button data-th="light">Claro</button><button data-th="dark">Escuro</button></div></div>
+@@SLOT body.part#4@@
+  <div class="setrow tile"><span>Nome no ranking<br><small class="muted" id="stNick"></small></span><button class="btn" style="flex:none;min-height:40px" id="stNickB">Mudar</button></div>
+@@SLOT body.part#5@@
+  </div>
+ </div>
+</section>
+<section class="scr" id="help">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="hpBack" aria-label="Voltar">‹</button><h2>Ajuda</h2></div></header>
+ <div class="set">
+@@SLOT body.part#6@@
+   <p>Cada conjunto tem 4 níveis: <b>1</b> com 4 opções, <b>2</b> com 6, <b>3</b> com 8 e <b>4</b> em que escreves a resposta (aparecem previsões).</p>
+   <p><b>XP:</b> cada resposta certa vale entre 600 e 1 200 XP no nível 1 (900–1 800 no 2, 1 200–2 400 no 3, 1 800–3 600 no 4). Tens 60 segundos e cada décimo de segundo poupado conta. As conquistas aumentam o XP. Errar dá 0.</p>
+   <p><b>Nível do jogador:</b> o nível 2 custa 37 000 XP e cada nível seguinte custa mais 3,5% do que o anterior (como na Atom).</p>
+   <p><b>Conquistas:</b> cada nível de uma conquista dá +0,25% de XP. As dos temas contam só nas perguntas desses temas; as gerais em todas.</p>
+   <p><b>Pistas (?):</b> tiram metade das opções erradas ou mostram as primeiras letras. Ganham-se no bónus, nos baús, nas missões, nas conquistas e na loja. No treino são grátis.</p>
+   <p><b>Treino:</b> no fim do jogo repetes as que erraste até acertares todas. Treinar dá mais uma escolha no bónus.</p>
+   <p><b>Bónus:</b> escolhe caixas e ganha XP, pistas, baús ou peças do puzzle. Com <b>Bónus ×3</b> (das missões) tudo vale o triplo.</p>
+   <p><b>Missões e conquistas</b> dão prémios. O <b>ranking</b> usa o XP total e o XP da semana.</p>
+  </div>
+@@SLOT body.part#7@@
+  <div class="row"><button class="btn" id="hpFb">Enviar sugestão ou erro</button></div>
+ </div>
+</section>
+@@SLOT body.part#8@@
+
+
+<style>
+.pf{flex:1;min-height:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.pfh{display:flex;gap:12px;align-items:center;padding:12px;flex:none}
+.pfh img,.pfh .ph{width:76px;height:56px;object-fit:contain;flex:none;border-radius:6px}.pfh .ph{background:var(--land)}
+.pfh b{font:600 21px var(--fh);display:block}.pfh small{color:var(--mute);display:block;font-size:13px}
+.pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.pst div{padding:8px 4px;text-align:center}.pst b{display:block;font:600 19px var(--fh);color:var(--ticon)}.pst span{font-size:11.5px;color:var(--mute)}
+.acct{padding:12px;flex:none;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.mg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
+.mgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,calc(100dvh - 190px));aspect-ratio:1}
+.mc{border-radius:5px;background:var(--pri);position:relative;overflow:hidden;padding:0}
+.mc img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;display:none;background:#fff;border-radius:3px}
+.mc.up img,.mc.ok img{display:block}.mc.up,.mc.ok{background:var(--tile)}.mc.ok{outline:2px solid var(--ok)}
+.mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-weight:800;flex:none}
+.mhd b{font:600 20px var(--fh)}
+</style>
+<section class="scr" id="prof">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Perfil</h2></div></header>
+ <div class="pf scroll" id="pfBody"></div>
+</section>
+<section class="scr" id="puz">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="hub" aria-label="Voltar">‹</button><h2>Puzzle</h2></div></header>
+ <div class="pf scroll" id="pzBody"></div>
+</section>
+<section class="scr" id="memo">
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="mgQuit" aria-label="Sair">✕</button><h2>Jogo de memória</h2></div></header>
+ <div class="mhd"><span id="mgPairs"></span><b id="mgTime">0:00</b></div>
+ <div class="mg"><div class="mgrid" id="mgGrid"></div></div>
+ <p class="muted pad" style="font-size:13px;text-align:center;padding-top:0">Encontra os 50 pares. Quanto mais depressa acabares, mais caixas escolhes no fim.</p>
+</section>
+<div class="modal" id="modal"><div class="mbox" id="mBox"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+/*DATA*/
+
+</script>
+<script>
+/*GAME*/
+</script>
+<script>
+{
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(window.__inGame&&window.__inGame()){window.__reloadLater=1;return}location.reload()})}
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const box=document.getElementById('inst'),t=document.getElementById('instT'),b=document.getElementById('instB');let ev=null;
+let dismissed=false;try{dismissed=localStorage.getItem('__P___inst')==='x'}catch(e){}
+if(!standalone&&!dismissed){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(ios){t.innerHTML='<b>Instalar:</b> toca em Partilhar e depois em “Adicionar ao ecrã principal”.';b.textContent='OK';b.onclick=()=>{box.classList.remove('on');try{localStorage.setItem('__P___inst','x')}catch(e){}};box.classList.add('on')}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;t.innerHTML='<b>Instalar a app</b> no ecrã principal, em ecrã inteiro.';b.textContent='Instalar';b.onclick=async()=>{ev.prompt();await ev.userChoice;box.classList.remove('on')};box.classList.add('on')});
+}
+@@SLOT body.part#9@@
+// descarregar as imagens uma vez, para jogar sem internet (cache própria, que sobrevive às atualizações)
+@@SLOT body.part#10@@
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Geografia de Portugal",
+  "short_name": "Geografia PT",
+  "description": "Quiz dos 308 municípios, distritos, ilhas, rios e serras de Portugal",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1546a0",
+  "theme_color": "#1546a0",
+  "lang": "pt-PT",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

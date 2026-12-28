@@ -1,0 +1,243 @@
+{
+"head.part#0": [
+"<meta name=\"theme-color\" content=\"#7a4a22\" media=\"(prefers-color-scheme: light)\">",
+"<meta name=\"theme-color\" content=\"#4a2c14\" media=\"(prefers-color-scheme: dark)\">",
+"<title>História</title>"
+],
+"head.part#1": [
+"<meta name=\"apple-mobile-web-app-title\" content=\"Geografia Mundo\">"
+],
+"head.part#2": [
+"<link href=\"https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&family=Rubik:wght@500;600;700&display=swap\" rel=\"stylesheet\">"
+],
+"head.part#3": [
+"   COLOUR/TYPE: cobalto #1546a0 e branco, ouro #c98a00 | azul-noite #0a1226 e ouro #e9c46a; Fredoka+Nunito | Rubik"
+],
+"head.part#4": [
+" --bg:#efe3c8;--bgimg:none;--ink:#2e1d0e;--mute:#6c5436;--pri:#7a4a22;--onpri:#fff;--acc:#9e2b25;",
+" --tile:#f8efdb;--tbd:2px solid #7a4a22;--tring:inset 0 0 0 3px #f8efdb,inset 0 0 0 4px #c7a774;--ticon:#7a4a22;--rad:4px;",
+" --hint:#9e2b25;--hintink:#fff;--ok:#2e7d32;--bad:#c62828;--land:#e9dcc0;--hi:#9e2b25;--sea:#d6e3e4;--line:#c8b48e;--river:#1f78c8;--sea2:#b9cfd2;",
+" --hdbg:#7a4a22;--hdink:#fff;--hdsub:#f3d9a8;--tabbg:#f8efdb;--tabon:#7a4a22;--track:#dcc9a4;--corner:#7a4a22;",
+" --fh:Fredoka,Nunito,system-ui,sans-serif;--fb:Nunito,system-ui,sans-serif;--pat:0;--tilebg:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%237a4a22%22%20stroke-opacity%3D%220.14%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2040h110a12%2012%200%200%201%200%2024H42a12%2012%200%200%201%200-24%22%2F%3E%3Cpath%20d%3D%22M42%2064v70h110V52%22%2F%3E%3Cpath%20d%3D%22M58%2080h70M58%2094h60M58%20108h74M58%20122h40%22%2F%3E%3Cpath%20d%3D%22M190%20120l-40%2070%206%204%2040-70z%22%2F%3E%3Cpath%20d%3D%22M196%20124c8-18%2020-30%2030-34-4%2014-14%2028-30%2034z%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%22190%22%20r%3D%2222%22%2F%3E%3Cpath%20d%3D%22M60%20168v44M38%20190h44M45%20175l30%2030M75%20175l-30%2030%22%20stroke-opacity%3D%220.098%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");--hdpat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23f3d9a8%22%20stroke-opacity%3D%220.28%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2040h110a12%2012%200%200%201%200%2024H42a12%2012%200%200%201%200-24%22%2F%3E%3Cpath%20d%3D%22M42%2064v70h110V52%22%2F%3E%3Cpath%20d%3D%22M58%2080h70M58%2094h60M58%20108h74M58%20122h40%22%2F%3E%3Cpath%20d%3D%22M190%20120l-40%2070%206%204%2040-70z%22%2F%3E%3Cpath%20d%3D%22M196%20124c8-18%2020-30%2030-34-4%2014-14%2028-30%2034z%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%22190%22%20r%3D%2222%22%2F%3E%3Cpath%20d%3D%22M60%20168v44M38%20190h44M45%20175l30%2030M75%20175l-30%2030%22%20stroke-opacity%3D%220.196%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")}"
+],
+"head.part#5": [
+" --bg:#1d140c;--bgimg:none;--ink:#f3e6cf;--mute:#bfa684;--pri:#d9a066;--onpri:#2a1606;--acc:#e06a5c;",
+" --tile:#2a1e13;--tbd:2px solid #6b4a2c;--tring:inset 0 0 0 3px #2a1e13,inset 0 0 0 4px #5a3e24;--ticon:#d9a066;--rad:4px;",
+" --hint:#e06a5c;--hintink:#fff;--ok:#43a047;--bad:#ef5350;--land:#4a3a28;--hi:#e06a5c;--sea:#1d2a2c;--line:rgba(217,160,102,.25);--river:#4fc3ff;--sea2:#2c3c3e;",
+" --hdbg:#4a2c14;--hdink:#f3e6cf;--hdsub:#d9a066;--tabbg:rgba(0,0,0,.28);--tabon:#d9a066;--track:rgba(255,255,255,.1);--corner:#d9a066;",
+" --fh:Fredoka,Nunito,system-ui,sans-serif;--fb:Nunito,system-ui,sans-serif;--pat:0;--tilebg:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23d9a066%22%20stroke-opacity%3D%220.1%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2040h110a12%2012%200%200%201%200%2024H42a12%2012%200%200%201%200-24%22%2F%3E%3Cpath%20d%3D%22M42%2064v70h110V52%22%2F%3E%3Cpath%20d%3D%22M58%2080h70M58%2094h60M58%20108h74M58%20122h40%22%2F%3E%3Cpath%20d%3D%22M190%20120l-40%2070%206%204%2040-70z%22%2F%3E%3Cpath%20d%3D%22M196%20124c8-18%2020-30%2030-34-4%2014-14%2028-30%2034z%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%22190%22%20r%3D%2222%22%2F%3E%3Cpath%20d%3D%22M60%20168v44M38%20190h44M45%20175l30%2030M75%20175l-30%2030%22%20stroke-opacity%3D%220.06999999999999999%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");--hdpat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23d9a066%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2040h110a12%2012%200%200%201%200%2024H42a12%2012%200%200%201%200-24%22%2F%3E%3Cpath%20d%3D%22M42%2064v70h110V52%22%2F%3E%3Cpath%20d%3D%22M58%2080h70M58%2094h60M58%20108h74M58%20122h40%22%2F%3E%3Cpath%20d%3D%22M190%20120l-40%2070%206%204%2040-70z%22%2F%3E%3Cpath%20d%3D%22M196%20124c8-18%2020-30%2030-34-4%2014-14%2028-30%2034z%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%22190%22%20r%3D%2222%22%2F%3E%3Cpath%20d%3D%22M60%20168v44M38%20190h44M45%20175l30%2030M75%20175l-30%2030%22%20stroke-opacity%3D%220.154%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")}}"
+],
+"head.part#6": [
+" --bg:#1d140c;--bgimg:none;--ink:#f3e6cf;--mute:#bfa684;--pri:#d9a066;--onpri:#2a1606;--acc:#e06a5c;",
+" --tile:#2a1e13;--tbd:2px solid #6b4a2c;--tring:inset 0 0 0 3px #2a1e13,inset 0 0 0 4px #5a3e24;--ticon:#d9a066;--rad:4px;",
+" --hint:#e06a5c;--hintink:#fff;--ok:#43a047;--bad:#ef5350;--land:#4a3a28;--hi:#e06a5c;--sea:#1d2a2c;--line:rgba(217,160,102,.25);--river:#4fc3ff;--sea2:#2c3c3e;",
+" --hdbg:#4a2c14;--hdink:#f3e6cf;--hdsub:#d9a066;--tabbg:rgba(0,0,0,.28);--tabon:#d9a066;--track:rgba(255,255,255,.1);--corner:#d9a066;",
+" --fh:Fredoka,Nunito,system-ui,sans-serif;--fb:Nunito,system-ui,sans-serif;--pat:0;--tilebg:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23d9a066%22%20stroke-opacity%3D%220.1%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2040h110a12%2012%200%200%201%200%2024H42a12%2012%200%200%201%200-24%22%2F%3E%3Cpath%20d%3D%22M42%2064v70h110V52%22%2F%3E%3Cpath%20d%3D%22M58%2080h70M58%2094h60M58%20108h74M58%20122h40%22%2F%3E%3Cpath%20d%3D%22M190%20120l-40%2070%206%204%2040-70z%22%2F%3E%3Cpath%20d%3D%22M196%20124c8-18%2020-30%2030-34-4%2014-14%2028-30%2034z%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%22190%22%20r%3D%2222%22%2F%3E%3Cpath%20d%3D%22M60%20168v44M38%20190h44M45%20175l30%2030M75%20175l-30%2030%22%20stroke-opacity%3D%220.06999999999999999%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");--hdpat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23d9a066%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2040h110a12%2012%200%200%201%200%2024H42a12%2012%200%200%201%200-24%22%2F%3E%3Cpath%20d%3D%22M42%2064v70h110V52%22%2F%3E%3Cpath%20d%3D%22M58%2080h70M58%2094h60M58%20108h74M58%20122h40%22%2F%3E%3Cpath%20d%3D%22M190%20120l-40%2070%206%204%2040-70z%22%2F%3E%3Cpath%20d%3D%22M196%20124c8-18%2020-30%2030-34-4%2014-14%2028-30%2034z%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%22190%22%20r%3D%2222%22%2F%3E%3Cpath%20d%3D%22M60%20168v44M38%20190h44M45%20175l30%2030M75%20175l-30%2030%22%20stroke-opacity%3D%220.154%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")}"
+],
+"head.part#7": [
+"body{background:var(--bg);background-image:var(--tilebg);background-size:240px;background-position:center;background-attachment:fixed;color:var(--ink);font:16px/1.4 var(--fb);font-weight:700}"
+],
+"head.part#8": [
+".tile{background-color:var(--tile);border:var(--tbd);box-shadow:var(--tring);border-radius:var(--rad)}"
+],
+"head.part#9": [
+"html:not([lang=en]) [data-l=en],html[lang=en] [data-l=pt]{display:none!important}",
+".trow.lk{grid-template-columns:1fr;opacity:.6}.lkh{margin:14px 2px 6px;font-size:15px}",
+".hd .pat{display:none}",
+".hd,#menu{background-image:var(--hdcol)!important;background-size:300px!important}",
+"body{background-size:300px}",
+".tile{background-image:linear-gradient(var(--corner),var(--corner)) 4px 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) 4px 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px top 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px top 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) left 4px bottom 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) left 4px bottom 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px bottom 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px bottom 4px/2px 12px no-repeat}",
+".bigtxt{font:700 54px/1.15 var(--fh);color:var(--pri);text-align:center;padding:18px 12px;background:var(--tile);border:var(--tbd);box-shadow:var(--tring);border-radius:var(--rad);max-width:100%;overflow-wrap:anywhere}",
+".bigtxt.nm{font-size:24px;line-height:1.3}",
+".ptab{width:100%;max-width:520px;display:block;margin:0 auto}",
+"",
+"",
+".hd,#menu{background-image:var(--hdpat)!important;background-size:240px}",
+"#qVis figure.capf{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;max-height:100%;min-height:0;max-width:100%}",
+"#qVis figure.capf img{min-height:0;flex:0 1 auto;max-height:calc(100% - 26px);max-width:100%;object-fit:contain}",
+"#qVis figure.mapf img{width:100%;border:2px solid var(--pri);border-radius:6px;background:#d6e3e4}",
+".cap{font:800 15px var(--fb);color:var(--mute);margin-top:4px;flex:none;text-align:center}"
+],
+"head.part#10": [
+"<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs><pattern id=\"az\" width=\"48\" height=\"48\" patternUnits=\"userSpaceOnUse\"><g stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\".8\" fill=\"none\"><rect x=\"6\" y=\"8\" width=\"16\" height=\"12\"/><rect x=\"8.5\" y=\"10.5\" width=\"11\" height=\"7\"/><rect x=\"30\" y=\"4\" width=\"11\" height=\"15\"/><rect x=\"28\" y=\"28\" width=\"15\" height=\"13\"/><rect x=\"5\" y=\"30\" width=\"12\" height=\"12\"/></g></pattern></defs></svg>"
+],
+"body.part#0": [
+".mbtn{min-height:56px;border-radius:20px 4px 20px 4px;background:#fff;color:#7a4a22;font:600 20px var(--fh);box-shadow:0 4px 0 rgba(0,0,0,.18)}"
+],
+"body.part#1": [
+" <div class=\"mtitle\"><div class=\"logo\"><img src=\"icons/icon-192.png\" alt=\"\"></div><h1>História</h1><p class=\"sub\" id=\"mSub\"></p></div>"
+],
+"body.part#2": [
+"  <button class=\"mbtn sm\" onclick=\"location.href='../jogos/'\">Outros quizzes</button>"
+],
+"body.part#3": [],
+"body.part#4": [],
+"body.part#5": [
+"  <div class=\"setrow tile\"><span>Língua</span><div class=\"seg\" id=\"stLang\"><button data-lang=\"pt\">Português</button><button data-lang=\"en\">English</button></div></div>",
+"  <div class=\"row\"><button class=\"btn alt\" id=\"bReset\">Apagar progresso</button></div>",
+"  <div class=\"cred tile scroll\" data-l=\"pt\" data-nt>",
+"   <p><b>Pessoas, acontecimentos, datas, bandeiras e locais:</b> Wikidata (CC0), a partir de listas escolhidas à mão.</p>",
+"   <p><b>Retratos, quadros, fotografias e bandeiras:</b> Wikimedia Commons, com licenças livres ou em domínio público.</p>",
+"   <p><b>Mapas dos impérios:</b> historical-basemaps de Aourednik (GPL-3.0). Fronteiras aproximadas.</p>",
+"      <p>Inspirado no formato dos quizzes da Atom Games. Projeto não oficial.</p>",
+"  </div>",
+"  <div class=\"cred tile scroll\" data-l=\"en\" data-nt>",
+"   <p><b>People, events, dates, flags and places:</b> Wikidata (CC0), from hand-picked lists.</p>",
+"   <p><b>Portraits, paintings, photographs and flags:</b> Wikimedia Commons, with free licences or in the public domain.</p>",
+"   <p><b>Empire maps:</b> Aourednik's historical-basemaps (GPL-3.0). Borders are approximate.</p>",
+"      <p>Inspired by the format of Atom Games' quizzes. Unofficial project.</p>"
+],
+"body.part#6": [
+"  <div class=\"help tile scroll\" data-l=\"pt\" data-nt>",
+"   <p><b>Conjuntos:</b> as perguntas estão divididas em conjuntos (Reis de Portugal 1, Figuras históricas 1…). Começas com Reis de Portugal 1 e Figuras históricas 1. Cada vez que sobes de nível escolhes entre 5 opções: abrir um conjunto novo ou subir a dificuldade de um que já tens.</p>",
+"   <p><b>Novo jogo</b> mistura perguntas de todos os conjuntos ligados. Em <b>Conjuntos</b> ligas ou desligas cada um e escolhes 10, 25, 50 ou 100 perguntas.</p>"
+],
+"body.part#7": [
+"  <div class=\"help tile scroll\" data-l=\"en\" data-nt>",
+"   <p><b>Sets:</b> questions are split into sets (Kings of Portugal 1, Historical figures 1…). You start with Kings of Portugal 1 and Historical figures 1. Each time you level up you choose from 5 options: unlock a new set or raise the difficulty of one you already have.</p>",
+"   <p><b>New game</b> mixes questions from all sets that are switched on. In <b>Sets</b> you switch each one on or off and choose 10, 25, 50 or 100 questions.</p>",
+"   <p>Each set has 4 levels: <b>1</b> with 4 options, <b>2</b> with 6, <b>3</b> with 8 and <b>4</b> where you type the answer (with suggestions).</p>",
+"   <p><b>XP:</b> each correct answer is worth 600 to 1,200 XP at level 1 (900–1,800 at 2, 1,200–2,400 at 3, 1,800–3,600 at 4). You have 60 seconds and every tenth of a second saved counts. Achievements increase XP. A wrong answer gives 0.</p>",
+"   <p><b>Player level:</b> level 2 costs 37,000 XP and each following level costs 3.5% more than the previous one (as in Atom).</p>",
+"   <p><b>Achievements:</b> each achievement level gives +0.25% XP. Topic achievements count only on questions from those topics; general ones count on all.</p>",
+"   <p><b>Hints (?):</b> remove half of the wrong options or show the first letters. You win them in the bonus, chests, quests, achievements and the shop. They are free in training.</p>",
+"   <p><b>Training:</b> at the end of a game you repeat the ones you got wrong until you get them all right. Training gives one more pick in the bonus.</p>",
+"   <p><b>Bonus:</b> pick boxes and win XP, hints, chests or puzzle pieces. With <b>Bonus ×3</b> (from quests) everything is worth triple.</p>",
+"   <p><b>Quests and achievements</b> give rewards. The <b>ranking</b> uses total XP and this week's XP.</p>",
+"  </div>"
+],
+"body.part#8": [
+""
+],
+"body.part#9": [],
+"body.part#10": [
+"if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(reg=>{let done=false;try{done=localStorage.getItem('__P___pre')==='1'}catch(e){}",
+"  if(!done&&reg.active){reg.active.postMessage({type:'precache',urls:IMGLIST});try{localStorage.setItem('__P___pre','1')}catch(e){}}});"
+],
+"_head.js#0": [],
+"_tail.js#0": [
+"const gk=(t,g,L)=>t+'|'+g+'|'+L;"
+],
+"_tail.js#1": [
+"const START=[['reis',0],['s20',0]];"
+],
+"_tail.js#2": [
+"function fixSets(){regroupSets();",
+"  // as Figuras históricas foram divididas (dez. 2026): quem tinha progresso lá recebe o mesmo nível nos três temas novos",
+"  if(S.sets&&!TP.fig){let best=0;for(const k in S.sets)if(k.startsWith('fig|'))best=Math.max(best,S.sets[k].lv||1);if(best)for(const t of ['pen','rev','mil'])if(TP[t]&&!S.sets[sk(t,0)])S.sets[sk(t,0)]={lv:best,sel:best}}if(S.sets&&!Object.keys(S.sets).some(k=>TP[k.split('|')[0]]))S.sets[sk(START[1][0],0)]={lv:1,sel:1};for(const k in S.sets){const st=S.sets[k];if(st.sel==null)st.sel=st.lv;if(st.sel>st.lv)st.sel=st.lv;const[t,g]=k.split('|');if(!TP[t]||!groups(TP[t])[+g])delete S.sets[k]}}"
+],
+"game_c.js#0": [
+"function go(id){"
+],
+"game_c.js#1": [
+"const newPz=()=>{const done=new Set((S.pzDone||[]).map(x=>x.id));let pool=PHOTOS.filter(p=>!done.has(p.id));if(!pool.length)pool=PHOTOS;return{id:rnd(pool).id,n:0,ord:shuf([...Array(PZN).keys()])}};"
+],
+"game_c.js#2": [
+"    if(S.pz.n>=PZN){S.st.puzzles++;S.pzq.push(S.pz.id);S.pzDone.push({id:S.pz.id,d:today()});toast('Puzzle completo: '+nm(PH[S.pz.id])+'!');S.pz=newPz()}}"
+],
+"game_c.js#3": [
+"  let h=card('d','Missão diária',`Acerta ${d.need} respostas em: ${d.tp.map(i=>TP[i].t()).join(', ')}.`,d.got,d.need,'Bónus ×5',!d.done&&d.got>=d.need,d.done);"
+],
+"game_c.js#4": [
+" {id:'mon',t:'Cronista do reino',tp:['reis','pres','gov','mom'],d:'história de Portugal'},",
+" {id:'cor',t:'Cortesão',tp:['uk','fr','es','ru','papa','usa','de','it','ot','cn','jp'],d:'reis, presidentes e papas'},",
+" {id:'bio',t:'Biógrafo',tp:['s20','pen','rev','mil'],d:'figuras históricas'},",
+" {id:'dip',t:'Diplomata',tp:['geu','gas','gmo','gaf','gam','lus'],d:'governantes do mundo'},",
+" {id:'arq',t:'Arqueólogo',tp:['ant'],d:'Antiguidade'},",
+" {id:'rep',t:'Repórter',tp:['s20e'],d:'acontecimentos do século XX'},",
+" {id:'car',t:'Cartógrafo',tp:['imp','bat'],d:'impérios e batalhas'},",
+" {id:'vex',t:'Vexilologista',tp:['band'],d:'bandeiras históricas'},",
+" {id:'nav',t:'Navegador',tp:['expl','nav'],d:'exploradores e navios'}"
+],
+"game_c.js#5": [
+"function placeInfo(p){return `<img src=\"${photoUrl(p.id)}\" alt=\"\" style=\"width:100%;max-height:240px;object-fit:contain;border-radius:10px\"><p><b>${esc(nm(p))}</b></p><p>${esc(p.mn)} · ${esc(p.d)}</p><p class=\"muted\" style=\"font-size:12px\">Foto: ${esc(p.au||'ver no Wikimedia Commons')}${p.li?' · '+esc(p.li):''}</p>`}"
+],
+"game_c.js#6": [
+"  $('#pzBody').innerHTML=`<div class=\"tile\" style=\"padding:10px;flex:none\">${pzGrid(true)}<p style=\"margin-top:8px\"><b>${S.pz.n} de ${PZN} peças</b></p><p class=\"muted\" style=\"font-size:13px\">As peças ganham-se no bónus e nos baús. Quando completares o puzzle descobres quem é e ganhas prémios a dobrar.</p></div>"
+],
+"game_c.js#7": [
+"   ${S.pzDone.length?`<div class=\"pzgal\">${S.pzDone.slice().reverse().map(x=>PH[x.id]?`<button class=\"tile\" data-pz=\"${x.id}\"><img src=\"${photoUrl(x.id)}\" alt=\"\" loading=\"lazy\"><span>${esc(nm(PH[x.id]))}</span></button>`:'').join('')}</div>`:'<p class=\"muted\">Ainda não completaste nenhum puzzle.</p>'}`;"
+],
+"game_c.js#8": [
+"      if(o.up){const L=S.sets[o.k].lv+1;return `<button class=\"it tile\" data-m=\"up:${o.k}\">${icon(t,26)}<div><b>${esc(setName(o.k))} → nível ${L}</b><span>Subir a dificuldade: ${LVN()[L-1]}</span></div></button>`}"
+],
+"game_c.js#9": [],
+"game_c.js#10": [
+"async function startGame(keys,N){",
+"  try{const rc=keys.filter(k=>k.startsWith('regm|')).flatMap(k=>groups(TP.regm)[+k.split('|')[1]].map(r=>r.c));if(rc.length){toast(TT('A carregar mapas…','Loading maps…'));await loadRG(rc)}",
+"    const qs=buildQs(keys,N).filter(q=>!(q.v&&q.v.t==='rmap'&&!(RG[q.v.c]&&RG[q.v.c][q.v.id])));if(!qs.length){toast('Não foi possível criar perguntas.');return}"
+],
+"game_c.js#11": [
+"function preload(qs){qs.slice(0,8).forEach(q=>{const a=[];if(q.v&&q.v.t==='img')a.push(q.v.u);if(q.v&&q.v.t==='photo')a.push(photoUrl(q.v.id));if(q.oi)q.o.forEach(o=>a.push(cleanImg(o,q.oi)));a.filter(Boolean).forEach(u=>{const i=new Image();i.src=u})})}"
+],
+"game_c.js#12": [
+"  const vis=$('#qVis');const h=drawVis(q.v,L);vis.innerHTML=h;vis.classList.toggle('empty',!h);vis.classList.toggle('map',!!q.v&&q.v.t!=='img'&&q.v.t!=='photo');"
+],
+"game_c.js#13": [
+"  const list=q.sug&&q.sug.length?q.sug:CN();"
+],
+"game_c.js#14": [
+"const label=(q,v)=>q.oi?nm(byId[v]):v;"
+],
+"game_c.js#15": [
+"function alsoOk(q,v,info){const acc=[...new Set((q.acc||[]).map(x=>label(q,x)))];const g=v==null?'':normFull(label(q,v));const rest=acc.filter(x=>normFull(x)!==g);info=info||'';if(acc.length<2||!rest.length)return info;const dup=info&&info.split(/,\\s*/).every(p=>acc.some(a=>normFull(a)===normFull(p)));return TT('Também se aceitava: ','Also accepted: ')+rest.join(', ')+(info&&!dup?' · '+info:'')}",
+"function answer(v,btn){"
+],
+"game_c.js#16": [
+"    const ans=q.acc&&q.acc.length>1?[...new Set(q.acc.map(x=>label(q,x)))].join(TT(' ou ',' or ')):label(q,q.a);",
+"    fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?'Tempo esgotado':'Errado')+' · '+ans;$('#qFbI').textContent=alsoOk(q,v,q.info);$('#qNext').style.display='';"
+],
+"game_c.js#17": [
+"$('#qRep').onclick=()=>{if(!G||!G.qs)return;const q=G.qs[G.i];const en=LANG==='en';modal(qRepHtml(en,false),async m=>{if(m==='x'){closeModal();return}const ok=await qRepSend('__P__',SB,SBK,m,qRepPayload(q,label(q,q.a)),S&&S.nick,LANG);closeModal();toast(ok?(en?'Thanks! We will check this question.':'Obrigado! Vamos rever esta pergunta.'):(en?'No connection. Try again later.':'Sem ligação. Tenta mais tarde.'))})};"
+],
+"game_c.js#18": [
+"$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(performance.now()-(G.ansAt||0)<400)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio'))return;next()});"
+],
+"game_c.js#19": [
+"  $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class=\"c\">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(' ou '):label(m.q,m.q.a))}</span> <span class=\"w\">${esc(m.given)}</span></li>`).join('')}</ul><p class=\"muted\" style=\"font-size:13px\">No treino as pistas são grátis e ganhas mais uma escolha no bónus.</p>`:'<h3>Sem erros. Excelente!</h3>';"
+],
+"game_c.js#20": [
+"function boxHtml(b){const r={...b.r,n:b.r.n*B.mult};return `<div class=\"in\">${cleanTag(b.m.id,'f')}<b>${rwTxt(r)}</b><small>${esc(nm(b.m))}</small></div>`}"
+],
+"game_c.js#21": [
+"  modal(`<h2>Jogo de memória</h2><p>${TT('Gasta <b>100 baús</b>. Encontra os 50 pares de animais; quanto mais rápido acabares, mais caixas escolhes no fim (com prémios a dobrar).','Costs <b>100 chests</b>. Find the 50 pairs of paintings; the faster you finish, the more boxes you pick at the end (with double rewards).')}</p><button class=\"btn\" data-m=\"f\">${TT('Jogar','Play')}</button><button class=\"btn alt\" data-m=\"x\">Agora não</button>`,k=>{"
+],
+"game_c.js#22": [
+"  return sbRpc('__P___submit2',{p_id:S.uid,p_secret:S.sec,p_nick:S.nick,p_xp:S.xp,p_lvl:lvlInfo(S.xp).L,p_week:w,p_week_xp:Math.min(S.wk.xp,S.xp),p_avatar:S.avatar||null,p_place:S.place||null,p_since:S.since||today(),p_stats:st}).then(r=>{if(r==='nick_taken'&&S.autoNick&&(S._an=(S._an||0)+1)<4){S.nick=qAutoNick(S.uid,1);save();return submitScore()}return r}).catch(()=>'offline');"
+],
+"game_c.js#23": [
+"  const q=wk?`__P___scores?select=nick,week_xp,lvl,avatar&week=eq.${w}&week_xp=gt.0&order=week_xp.desc&limit=100`:'__P___scores?select=nick,xp,lvl,avatar&order=xp.desc&limit=100';"
+],
+"game_c.js#24": [
+"    let pos=null;if(S.nick){const mine=wk?(S.wk.w===w?S.wk.xp:0):S.xp;const c=await fetch(SB+'/rest/v1/'+(wk?`__P___scores?select=nick&week=eq.${w}&week_xp=gt.${mine}`:`__P___scores?select=nick&xp=gt.${mine}`),{headers:{...SBH,Prefer:'count=exact',Range:'0-0'}});const cr=c.headers.get('content-range');if(cr)pos=+cr.split('/')[1]+1}"
+],
+"game_c.js#25": [
+"  try{const r=await fetch(SB+'/rest/v1/__P___scores?select=nick,xp,lvl,avatar,place,since,stats&nick=eq.'+encodeURIComponent(b.dataset.nick),{headers:SBH});const x=(await r.json())[0];if(!x)return;"
+],
+"game_c.js#26": [
+"  return `<div class=\"pfh tile\">${avTag(p.avatar,'')}<div><b>${esc(p.nick||'Jogador')}</b><small>${pl?esc(nm(pl))+' · '+esc(L2(pl.con)):'Sem figura favorita'}</small><small>Joga desde ${sinceTxt}</small></div></div>"
+],
+"game_c.js#27": [
+"  const opts=CN().slice().sort((a,b)=>a.localeCompare(b)).map(n=>`<option value=\"${esc(n)}\">`).join('');const pl=S.place&&byId[S.place];const k=(S.avatar||'f:').split(':')[0]||'f';",
+"  modal(`<h2>Perfil</h2><input id=\"peNick\" maxlength=\"16\" placeholder=\"Nome (2 a 16 letras)\" value=\"${esc(S.nick||'')}\" autocomplete=\"off\"><input id=\"pePlace\" list=\"peList\" placeholder=\"A tua figura histórica favorita\" value=\"${pl?esc(nm(pl)):''}\" autocomplete=\"off\"><datalist id=\"peList\">${opts}</datalist>",
+"    <p class=\"muted\" style=\"font-size:13px\">Imagem: o retrato da tua figura favorita</p><div class=\"seg\" style=\"justify-content:center;display:none\" id=\"peK\"><button data-k=\"f\" class=\"on\">Foto</button></div><div id=\"pePrev\" style=\"height:70px;display:grid;place-items:center\"></div>"
+],
+"game_c.js#28": [
+"  try{const r=await fetch(SB+'/rest/v1/__P___saves',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+a.at,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:a.uid,save:S,xp:S.xp,updated_at:new Date().toISOString()})});"
+],
+"game_c.js#29": [
+"  let cloud=null,ok=false;try{const r=await fetch(SB+'/rest/v1/__P___saves?select=save,xp,updated_at&user_id=eq.'+a.uid,{headers:{apikey:SBK,Authorization:'Bearer '+a.at}});if(r.ok){cloud=(await r.json())[0];ok=true}}catch(e){}"
+],
+"game_c.js#30": [
+"  let ch=false;try{const r=await fetch(SB+'/rest/v1/rpc/q_mine',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+a.at,'Content-Type':'application/json'},body:JSON.stringify({p_tbl:'__P___scores'})});const m=r.ok?(await r.json())[0]:null;if(m){if(m.nick&&S.nick!==m.nick){S.nick=m.nick;ch=true}if((m.xp||0)>(S.xp||0)){S.xp=m.xp;ch=true}if(ch){save();await submitScore()}}}catch(e){}"
+],
+"game_c.js#31": [
+"  modal(`<h2>Sugestão ou erro</h2><p class=\"muted\">Diz o que encontraste (ex.: um autor errado ou uma pergunta confusa).</p><textarea id=\"fbIn\" maxlength=\"1000\"></textarea><p id=\"fbErr\" style=\"min-height:1.2em\"></p><button class=\"btn\" data-m=\"ok\">Enviar</button><button class=\"btn alt\" data-m=\"x\">Cancelar</button>`,async k=>{"
+],
+"game_c.js#32": [
+"    try{const r=await fetch(SB+'/rest/v1/__P___feedback',{method:'POST',headers:{...SBH,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({nick:S.nick||null,msg:v})});if(!r.ok)throw 0;closeModal();toast('Obrigado! Mensagem enviada.')}"
+],
+"game_c.js#33": [
+""
+]
+}
