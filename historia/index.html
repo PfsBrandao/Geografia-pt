@@ -74,6 +74,7 @@ body{background-size:300px}
 .tile{background-image:linear-gradient(var(--corner),var(--corner)) 4px 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) 4px 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px top 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px top 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) left 4px bottom 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) left 4px bottom 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px bottom 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px bottom 4px/2px 12px no-repeat}
 .bigtxt{font:700 54px/1.15 var(--fh);color:var(--pri);text-align:center;padding:18px 12px;background:var(--tile);border:var(--tbd);box-shadow:var(--tring);border-radius:var(--rad);max-width:100%;overflow-wrap:anywhere}
 .bigtxt.nm{font-size:24px;line-height:1.3}
+.capf.tlf svg.tl{width:100%;height:auto;max-height:56px;flex:none;display:block;margin-top:4px}
 .ptab{width:100%;max-width:520px;display:block;margin:0 auto}
 
 
@@ -161,7 +162,7 @@ body{background-size:300px}
 .qtext{font-size:calc(24px*var(--tz))!important}.opt{font-size:calc(21px*var(--tz))!important}.rpa{font-size:calc(32px*var(--tz))!important}.rpp{font-size:calc(22px*var(--tz))!important}
 #quiz.t1 .qtext{font-size:calc(21px*var(--tz))!important}#quiz.t1 .opt{font-size:calc(18px*var(--tz))!important}
 #quiz.t2 .qtext{font-size:calc(17px*var(--tz))!important}#quiz.t2 .opt{font-size:calc(15px*var(--tz))!important}
-.opts.n8 .opt{font-size:calc(17px*var(--tz))!important}
+.opts.n8 .opt{font-size:calc(19px*var(--tz))!important}
 </style>
 <style>
 /* ===== redesenho: acabamentos (cabeçalhos e fim de jogo) ===== */
@@ -176,6 +177,29 @@ body{background-size:300px}
 .appg button{border:0;background:none;color:var(--ink);font:700 24px var(--fh);min-width:40px;cursor:pointer}.appg button:disabled{opacity:.25}.appg span{font:700 20px var(--fh)}
 .scroll{overscroll-behavior:none}
 #help .set,#settings .set,#shop .shop,#eList,#sBody,#qList,#aGrid,#pzBody{flex:1;min-height:0}
+</style>
+<style>
+/* pergunta: imagem com altura fixa no topo (como na referência); opções logo a seguir; sobra espaço em baixo quando há poucas opções */
+#quiz .vis{flex:none!important;height:calc(var(--vvh,100vh)*.36)}
+#quiz.novis:not(:has(#qAns.grow)) .qtext{flex:none!important;height:calc(var(--vvh,100vh)*.36);margin:10px 12px 0;border:3px solid var(--pri);border-radius:14px;background:var(--tile);display:flex;align-items:center;justify-content:center;padding:12px}
+#quiz.t1 .vis{height:calc(var(--vvh,100vh)*.3)}#quiz.t2 .vis{height:calc(var(--vvh,100vh)*.25)}#quiz.t3 .vis{height:140px}
+#quiz.ans .sheetfb{flex:none}#qAns .opts .opt{min-height:62px}#qAns .opts.n8 .opt{min-height:54px}#quiz.t1 #qAns .opts .opt{min-height:50px}#quiz.t2 #qAns .opts .opt{min-height:42px}#quiz .rp{min-height:200px}
+</style>
+<style>
+/* ===== opções fixas: imagem, texto e barra com alturas fixas; botões sempre do mesmo tamanho e no mesmo sítio ===== */
+:root{--qV:calc(var(--vvh,100vh)*.34);--qQ:64px;--qR:58px;--qG:8px}
+#quiz.t1{--qV:calc(var(--vvh,100vh)*.28)}#quiz.t2{--qV:calc(var(--vvh,100vh)*.22)}#quiz.t3{--qV:calc(var(--vvh,100vh)*.16)}
+#quiz .vis{flex:none!important;height:var(--qV)!important;margin-top:10px!important}
+#quiz .qtext{flex:none!important;height:var(--qQ)!important;min-height:0!important;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 10px!important;margin:0!important;line-height:1.15}
+#quiz.novis .qtext{height:calc(var(--qV) + var(--qQ))!important;margin:10px 12px 0!important;border:3px solid var(--pri);border-radius:14px;background:var(--tile);padding:12px!important}
+#qBarQ,#qBarA{height:56px;margin:8px 12px!important;flex:none}
+#qAns{flex:none!important;height:calc(4*var(--qR) + 3*var(--qG) + 16px)!important;min-height:0!important;padding:8px 12px!important;overflow:hidden;display:block!important}
+#qAns .opts{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:none!important;grid-auto-rows:var(--qR)!important;gap:var(--qG)!important;align-content:start!important;height:auto!important;flex:none!important}
+#qAns .opt{height:var(--qR)!important;min-height:0!important;max-height:var(--qR)!important;padding:2px 6px!important;font-size:calc(21px*var(--tz))!important;line-height:1.1!important;overflow:hidden;word-break:break-word}
+#qAns.grow .opts{grid-auto-rows:calc((4*var(--qR) + 3*var(--qG) - (var(--rows,2) - 1)*var(--qG))/var(--rows,2))!important}
+#qAns.grow .opt{height:auto!important;max-height:none!important}
+#qAns.kbd{height:auto!important;overflow:visible}
+#quiz.ans #qAns{display:none!important}
 </style>
 <!-- ===== HUB ===== -->
 <style>
@@ -908,7 +932,12 @@ const RG={};async function loadRG(){}
 function setupZoom(){}
 const imgV=u=>`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>Imagem indisponível</div>'">`;
 const capV=c=>c?`<div class="cap">${esc(c)}</div>`:'';
-function drawVis(v){if(!v)return'';if(v.t==='img')return v.c!=null?`<figure class="capf${v.m?' mapf':''}">${imgV(v.u)}${capV(v.c)}</figure>`:imgV(v.u);if(v.t==='cap')return `<div class="bigtxt nm">${esc(v.c)}</div>`;if(v.t==='photo')return imgV(photoUrl(v.id));if(v.t==='big')return`<div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>`;return''}
+function tlSvg(tl,c){const[a,b,lo0,hi0]=tl;const span=hi0-lo0||1;const st=span>1500?500:span>600?100:span>250?50:span>100?25:10;
+  const lo=Math.floor(lo0/st)*st,hi=Math.ceil(hi0/st)*st;const X=y=>12+(y-lo)/(hi-lo)*276;let tk='';
+  for(let y=lo;y<=hi;y+=st)tk+=`<line x1="${X(y)}" y1="30" x2="${X(y)}" y2="36" stroke="var(--mute)" stroke-width="1"/>`+((y-lo)/st%(Math.ceil((hi-lo)/st/6))===0?`<text x="${X(y)}" y="47" text-anchor="middle" font-size="9" fill="var(--mute)" font-weight="700">${y<0?(-y)+TT(' a.C.',' BC'):y}</text>`:'');
+  const xa=X(a),xb=b!=null?X(b):xa;const w=Math.max(4,xb-xa);const mid=Math.min(Math.max(xa+w/2,40),260);
+  return `<svg class="tl" viewBox="0 0 300 50" role="img" aria-label="${esc(c||'')}"><line x1="12" y1="33" x2="288" y2="33" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>${tk}<rect x="${xa}" y="28" width="${w}" height="10" rx="3" fill="#e23b3b" stroke="#9e1b1b" stroke-width="1"/><text x="${mid}" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${esc(c||'')}</text></svg>`}
+function drawVis(v){if(!v)return'';if(v.t==='img')return v.c!=null?`<figure class="capf${v.m?' mapf':''}${v.tl?' tlf':''}">${imgV(v.u)}${v.tl?tlSvg(v.tl,v.c):capV(v.c)}</figure>`:imgV(v.u);if(v.t==='cap')return `<div class="bigtxt nm">${esc(v.c)}</div>`;if(v.t==='photo')return imgV(photoUrl(v.id));if(v.t==='big')return`<div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>`;return''}
 
 // ================= PROGRESSO =================
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
@@ -992,12 +1021,15 @@ function firstQ(id,it,L,g){
 function hTopic(id){const d=TOPD[id];const kind=KIND[id];return{id,t:()=>d.t,size:40,items:()=>ITEMS(id),gen(it,L,g){
   if(FIRST[id]&&L<4&&Math.random()<.18){const f=firstQ(id,it,L,g);if(f)return f}
   const all=ITEMS(id);const cap=years(it,kind);
+  // barra cronológica: o período deste item (vermelho) no meio de todos os do tema
+  const ys=all.flatMap(o=>[o.b,o.d,o.s]).filter(y=>typeof y==='number');const y0=typeof it.b==='number'?it.b:it.s,y1=typeof it.d==='number'?it.d:null;
+  const tl=kind!=='imp'&&typeof y0==='number'&&ys.length>3?[y0,y1,Math.min(...ys),Math.max(...ys)]:null;
   // nos reis de Portugal, às vezes pergunta a dinastia
   // governantes por região: às vezes pergunta onde governou (ou a dinastia, na China)
   const RQ={cn:['Dinastia?','Dynasty?'],geu:['Onde governou?','Where did they rule?'],gas:['Onde governou?','Where did they rule?'],gmo:['Onde governou?','Where did they rule?'],gaf:['Onde governou?','Where did they rule?'],gam:['Onde governou?','Where did they rule?'],lus:['País?','Country?']};
-  if(RQ[id]&&it.x&&Math.random()<.3){const xs=uniq(all.map(o=>o.x).filter(x=>x&&x!==it.x));if(xs.length>=3)return mk(Math.min(L,3),TT(RQ[id][0],RQ[id][1]),{t:'img',u:img(d.f,it.id),c:cap},it.x,shuf(xs),{k:'rg'+it.id,info:it.a})}
-  if(id==='reis'&&it.x&&Math.random()<.25){const dn=uniq(all.map(o=>o.x).filter(Boolean));return mk(Math.min(L,2),TT('Dinastia?','Dynasty?'),{t:'img',u:img(d.f,it.id),c:cap},it.x,shuf(dn.filter(x=>x!==it.x)),{k:'dn'+it.id,info:it.a})}
-  return mk(L,QQ(id),{t:'img',u:img(d.f,it.id),c:cap,m:kind==='imp'||id==='bat'},it.a,cands(it,g,all),{U:all.map(o=>o.a),k:id+it.id})}}}
+  if(RQ[id]&&it.x&&Math.random()<.3){const xs=uniq(all.map(o=>o.x).filter(x=>x&&x!==it.x));if(xs.length>=3)return mk(Math.min(L,3),TT(RQ[id][0],RQ[id][1]),{t:'img',u:img(d.f,it.id),c:cap,tl},it.x,shuf(xs),{k:'rg'+it.id,info:it.a})}
+  if(id==='reis'&&it.x&&Math.random()<.25){const dn=uniq(all.map(o=>o.x).filter(Boolean));return mk(Math.min(L,2),TT('Dinastia?','Dynasty?'),{t:'img',u:img(d.f,it.id),c:cap,tl},it.x,shuf(dn.filter(x=>x!==it.x)),{k:'dn'+it.id,info:it.a})}
+  return mk(L,QQ(id),{t:'img',u:img(d.f,it.id),c:cap,m:kind==='imp'||id==='bat',tl},it.a,cands(it,g,all),{U:all.map(o=>o.a),k:id+it.id})}}}
 const T=['reis','pres','gov','mom','ant','rom','s20','s20e','imp','band','uk','fr','es','de','it','usa','papa','ru','ot','cn','jp','geu','gas','gmo','gaf','gam','lus','pen','rev','mil','bat','expl','nav'].filter(id=>TOPD[id]&&TOPD[id].it.length>=6).map(hTopic);
 
 // conjuntos maiores (40 perguntas); o progresso dos conjuntos antigos passa para os novos
@@ -1345,8 +1377,15 @@ function showQ(){
   G.lock=false;startTimer(60);
 }
 // garante que a pergunta e as opções cabem no ecrã
+
+// opções fixas: a letra encolhe dentro da caixa, a caixa nunca muda
+function fitText(el,max,min){if(!el||!el.clientHeight)return;let s=max;el.style.setProperty('font-size',s+'px','important');let k=0;while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&s>min&&k++<20){s-=1;el.style.setProperty('font-size',s+'px','important')}}
+function fitOpts(){const tz=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz'))||1;const qz=$('#quiz');
+  const os=$$('#qAns .opts .opt');const g=$('#qAns .opts');if(g)g.style.setProperty('--rows',Math.max(2,Math.ceil(os.length/2)));
+  if(!$('#qAns').classList.contains('grow'))os.forEach(o=>fitText(o,Math.round(21*tz),11));
+  fitText($('#qText'),Math.round((qz.classList.contains('novis')?28:24)*tz),13)}
 function fitQuiz(){
-  const qz=$('#quiz');if(!qz.classList.contains('on'))return;qz.classList.remove('t1','t2','t3');qz.scrollTop=0;
+  const qz=$('#quiz');if(!qz.classList.contains('on'))return;qz.classList.remove('t1','t2','t3');qz.scrollTop=0;fitOpts();
   const vis=$('#qVis'),A=$('#qAns');
   const over=()=>{const zb=qz.getBoundingClientRect().bottom,ab=A.getBoundingClientRect().bottom;const vh=vis.classList.contains('empty')?999:vis.getBoundingClientRect().height;const ov=[...A.querySelectorAll('.opt,.k')].some(o=>o.getBoundingClientRect().bottom>zb+1);return ab>zb+1||ov||vh<90};
   for(const c of ['t1','t2','t3']){if(!over())return;qz.classList.add(c)}

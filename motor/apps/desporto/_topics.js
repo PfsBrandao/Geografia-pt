@@ -53,7 +53,7 @@ function placeTopic(id){const d=TOPD[id];const isC=d.k==='c';return{id,t:()=>d.t
   const all=ITEMS(id);const u=img(d.k,it.id);
   if(!isC&&it.city&&L<4&&Math.random()<.3){const cs=uniq(all.map(o=>o.city).filter(Boolean));if(cs.length>=5)return mk(L,TT('Cidade?','City?'),{t:'img',u,c:it.a},it.city,shuf(cs.filter(x=>x!==it.city)),{k:'ci'+it.id})}
   if(isC&&it.c&&L<4&&Math.random()<.3){const cs=uniq(all.map(o=>o.c).filter(Boolean));if(cs.length>=5)return mk(L,TT('País?','Country?'),{t:'img',u,c:'',m:1},it.c,shuf(cs.filter(x=>x!==it.c)),{k:'pc'+it.id,info:it.a})}
-  return mk(L,isC?TT('Circuito?','Circuit?'):TT('Estádio?','Stadium?'),{t:'img',u,c:isC?'':it.c,m:isC?1:0},it.a,others(all,it,o=>o.a),{U:all.map(o=>o.a),k:id+it.id})}}}
+  return mk(L,isC?TT('Circuito?','Circuit?'):TT('Estádio?','Stadium?'),{t:'img',u,c:isC?'':it.c,m:isC?1:0,cm:isC?'img/cm/'+it.id+'.svg':null},it.a,others(all,it,o=>o.a),{U:all.map(o=>o.a),k:id+it.id})}}}
 function medalTopic(id){const d=TOPD[id];return{id,t:()=>d.t,size:40,items:()=>ITEMS(id),gen(it,L,g){
   const all=ITEMS(id);const ns=uniq(all.map(o=>o.a));
   return mk(L,TT('Medalha de quem?','Whose medal?'),{t:'big',x:it.city+' '+it.y,c:it.sp+' · '+metal(it.metal)},it.a,shuf(ns.filter(x=>x!==it.a)),{U:ns,k:id+it.id})}}}

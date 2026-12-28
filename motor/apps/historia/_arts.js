@@ -31,4 +31,9 @@ const RG={};async function loadRG(){}
 function setupZoom(){}
 const imgV=u=>`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>Imagem indisponível</div>'">`;
 const capV=c=>c?`<div class="cap">${esc(c)}</div>`:'';
-function drawVis(v){if(!v)return'';if(v.t==='img')return v.c!=null?`<figure class="capf${v.m?' mapf':''}">${imgV(v.u)}${capV(v.c)}</figure>`:imgV(v.u);if(v.t==='cap')return `<div class="bigtxt nm">${esc(v.c)}</div>`;if(v.t==='photo')return imgV(photoUrl(v.id));if(v.t==='big')return`<div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>`;return''}
+function tlSvg(tl,c){const[a,b,lo0,hi0]=tl;const span=hi0-lo0||1;const st=span>1500?500:span>600?100:span>250?50:span>100?25:10;
+  const lo=Math.floor(lo0/st)*st,hi=Math.ceil(hi0/st)*st;const X=y=>12+(y-lo)/(hi-lo)*276;let tk='';
+  for(let y=lo;y<=hi;y+=st)tk+=`<line x1="${X(y)}" y1="30" x2="${X(y)}" y2="36" stroke="var(--mute)" stroke-width="1"/>`+((y-lo)/st%(Math.ceil((hi-lo)/st/6))===0?`<text x="${X(y)}" y="47" text-anchor="middle" font-size="9" fill="var(--mute)" font-weight="700">${y<0?(-y)+TT(' a.C.',' BC'):y}</text>`:'');
+  const xa=X(a),xb=b!=null?X(b):xa;const w=Math.max(4,xb-xa);const mid=Math.min(Math.max(xa+w/2,40),260);
+  return `<svg class="tl" viewBox="0 0 300 50" role="img" aria-label="${esc(c||'')}"><line x1="12" y1="33" x2="288" y2="33" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>${tk}<rect x="${xa}" y="28" width="${w}" height="10" rx="3" fill="#e23b3b" stroke="#9e1b1b" stroke-width="1"/><text x="${mid}" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${esc(c||'')}</text></svg>`}
+function drawVis(v){if(!v)return'';if(v.t==='img')return v.c!=null?`<figure class="capf${v.m?' mapf':''}${v.tl?' tlf':''}">${imgV(v.u)}${v.tl?tlSvg(v.tl,v.c):capV(v.c)}</figure>`:imgV(v.u);if(v.t==='cap')return `<div class="bigtxt nm">${esc(v.c)}</div>`;if(v.t==='photo')return imgV(photoUrl(v.id));if(v.t==='big')return`<div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>`;return''}

@@ -173,7 +173,8 @@ function cmpIn(d,val,label,unit,big,key){
 }
 function imgQ(L,m,grp,k){
   const word=k==='f'?'bandeira':'brasão';
-  if(L<4&&Math.random()<.3){
+  // perguntas com imagens nas opções foram retiradas (28/12): fica só a imagem com opções em texto
+  if(false){
     const n=NOPT[L-1];const c=uniq(shuf(grp.filter(x=>x!==m&&hasImg(x,k))).concat(shuf(RANK.filter(x=>x!==m&&hasImg(x,k)))).map(x=>x.id)).slice(0,n-1);
     return{q:k==='f'?TT(`Bandeira: ${m.n}?`,`Flag: ${m.n}?`):TT(`Brasão: ${m.n}?`,`Coat of arms: ${m.n}?`),v:null,a:m.id,o:shuf([m.id].concat(c)),oi:k,k:'r'+k+m.id,info:m.n+' · '+m.d};
   }

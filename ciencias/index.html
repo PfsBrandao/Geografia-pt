@@ -74,6 +74,7 @@ body{background-size:300px}
 .tile{background-image:linear-gradient(var(--corner),var(--corner)) 4px 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) 4px 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px top 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px top 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) left 4px bottom 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) left 4px bottom 4px/2px 12px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px bottom 4px/12px 2px no-repeat,linear-gradient(var(--corner),var(--corner)) right 4px bottom 4px/2px 12px no-repeat}
 .bigtxt{font:700 54px/1.15 var(--fh);color:var(--pri);text-align:center;padding:18px 12px;background:var(--tile);border:var(--tbd);box-shadow:var(--tring);border-radius:var(--rad);max-width:100%;overflow-wrap:anywhere}
 .bigtxt.nm{font-size:24px;line-height:1.3}
+.elx{display:flex;flex-direction:column;gap:10px;align-items:stretch;justify-content:center;height:100%;padding:6px}.elx .bigtxt{flex:none;padding:10px;font-size:48px}.elx .bigtxt.nm{font-size:24px}.elx .ptab{width:100%;height:auto;max-height:45%;flex:none}
 .ptab{width:100%;max-width:520px;display:block;margin:0 auto}
 
 </style>
@@ -155,7 +156,7 @@ body{background-size:300px}
 .qtext{font-size:calc(24px*var(--tz))!important}.opt{font-size:calc(21px*var(--tz))!important}.rpa{font-size:calc(32px*var(--tz))!important}.rpp{font-size:calc(22px*var(--tz))!important}
 #quiz.t1 .qtext{font-size:calc(21px*var(--tz))!important}#quiz.t1 .opt{font-size:calc(18px*var(--tz))!important}
 #quiz.t2 .qtext{font-size:calc(17px*var(--tz))!important}#quiz.t2 .opt{font-size:calc(15px*var(--tz))!important}
-.opts.n8 .opt{font-size:calc(17px*var(--tz))!important}
+.opts.n8 .opt{font-size:calc(19px*var(--tz))!important}
 </style>
 <style>
 /* ===== redesenho: acabamentos (cabeçalhos e fim de jogo) ===== */
@@ -170,6 +171,29 @@ body{background-size:300px}
 .appg button{border:0;background:none;color:var(--ink);font:700 24px var(--fh);min-width:40px;cursor:pointer}.appg button:disabled{opacity:.25}.appg span{font:700 20px var(--fh)}
 .scroll{overscroll-behavior:none}
 #help .set,#settings .set,#shop .shop,#eList,#sBody,#qList,#aGrid,#pzBody{flex:1;min-height:0}
+</style>
+<style>
+/* pergunta: imagem com altura fixa no topo (como na referência); opções logo a seguir; sobra espaço em baixo quando há poucas opções */
+#quiz .vis{flex:none!important;height:calc(var(--vvh,100vh)*.36)}
+#quiz.novis:not(:has(#qAns.grow)) .qtext{flex:none!important;height:calc(var(--vvh,100vh)*.36);margin:10px 12px 0;border:3px solid var(--pri);border-radius:14px;background:var(--tile);display:flex;align-items:center;justify-content:center;padding:12px}
+#quiz.t1 .vis{height:calc(var(--vvh,100vh)*.3)}#quiz.t2 .vis{height:calc(var(--vvh,100vh)*.25)}#quiz.t3 .vis{height:140px}
+#quiz.ans .sheetfb{flex:none}#qAns .opts .opt{min-height:62px}#qAns .opts.n8 .opt{min-height:54px}#quiz.t1 #qAns .opts .opt{min-height:50px}#quiz.t2 #qAns .opts .opt{min-height:42px}#quiz .rp{min-height:200px}
+</style>
+<style>
+/* ===== opções fixas: imagem, texto e barra com alturas fixas; botões sempre do mesmo tamanho e no mesmo sítio ===== */
+:root{--qV:calc(var(--vvh,100vh)*.34);--qQ:64px;--qR:58px;--qG:8px}
+#quiz.t1{--qV:calc(var(--vvh,100vh)*.28)}#quiz.t2{--qV:calc(var(--vvh,100vh)*.22)}#quiz.t3{--qV:calc(var(--vvh,100vh)*.16)}
+#quiz .vis{flex:none!important;height:var(--qV)!important;margin-top:10px!important}
+#quiz .qtext{flex:none!important;height:var(--qQ)!important;min-height:0!important;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 10px!important;margin:0!important;line-height:1.15}
+#quiz.novis .qtext{height:calc(var(--qV) + var(--qQ))!important;margin:10px 12px 0!important;border:3px solid var(--pri);border-radius:14px;background:var(--tile);padding:12px!important}
+#qBarQ,#qBarA{height:56px;margin:8px 12px!important;flex:none}
+#qAns{flex:none!important;height:calc(4*var(--qR) + 3*var(--qG) + 16px)!important;min-height:0!important;padding:8px 12px!important;overflow:hidden;display:block!important}
+#qAns .opts{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:none!important;grid-auto-rows:var(--qR)!important;gap:var(--qG)!important;align-content:start!important;height:auto!important;flex:none!important}
+#qAns .opt{height:var(--qR)!important;min-height:0!important;max-height:var(--qR)!important;padding:2px 6px!important;font-size:calc(21px*var(--tz))!important;line-height:1.1!important;overflow:hidden;word-break:break-word}
+#qAns.grow .opts{grid-auto-rows:calc((4*var(--qR) + 3*var(--qG) - (var(--rows,2) - 1)*var(--qG))/var(--rows,2))!important}
+#qAns.grow .opt{height:auto!important;max-height:none!important}
+#qAns.kbd{height:auto!important;overflow:visible}
+#quiz.ans #qAns{display:none!important}
 </style>
 <!-- ===== HUB ===== -->
 <style>
@@ -894,7 +918,7 @@ function elPos(z){
 function tableSvg(z){
   const W=19,H=10.6,c=1;let s='';
   for(let k=1;k<=118;k++){const[r,g]=elPos(k);const y=r>7?r+.6:r;const on=k===z;
-    s+=`<rect x="${g-1+.06}" y="${y-1+.06}" width=".88" height=".88" rx=".08" fill="${on?'var(--acc)':'var(--tile)'}" stroke="${on?'var(--pri)':'var(--mute)'}" stroke-width="${on?.08:.03}"/>`}
+    s+=`<rect x="${g-1+.06}" y="${y-1+.06}" width=".88" height=".88" rx=".08" fill="${on?'#e23b3b':'var(--tile)'}" stroke="${on?'#9e1b1b':'var(--mute)'}" stroke-width="${on?.08:.03}"/>`}
   return `<svg viewBox="0 0 18 ${H}" class="ptab" role="img" aria-label="Tabela periódica">${s}</svg>`;
 }
 // imagens: os seres vivos e objetos vêm das pastas; perfil, memória e puzzle usam os animais
@@ -914,7 +938,7 @@ const PH={};PHOTOS.forEach(p=>{PH[p.id]=p});
 const RG={};async function loadRG(){}
 function setupZoom(){}
 const imgV=u=>`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>Imagem indisponível</div>'">`;
-function drawVis(v){if(!v)return'';if(v.t==='img')return imgV(v.u);if(v.t==='photo')return imgV(photoUrl(v.id));if(v.t==='big')return`<div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>`;if(v.t==='tab')return tableSvg(v.z);return''}
+function drawVis(v){if(!v)return'';if(v.t==='img')return imgV(v.u);if(v.t==='photo')return imgV(photoUrl(v.id));if(v.t==='big')return`<div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>`;if(v.t==='tab')return tableSvg(v.z);if(v.t==='elx')return `<div class="elx"><div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>${tableSvg(v.z)}</div>`;return''}
 
 // ================= PROGRESSO =================
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
@@ -986,14 +1010,14 @@ const T=[
  imgTopic('mus'),imgTopic('oss'),imgTopic('ner'),
  imgTopic('gem'),imgTopic('roc'),imgTopic('din'),
  {id:'els',t:()=>TOPD['els'].t,size:20,items:()=>ELS,gen(e,L,g){
-   if(Math.random()<.5){const all=ELS.map(x=>x.a);return mk(L,TT('Elemento?','Element?'),big(e.x),e.a,fill(shuf(g.filter(x=>x!==e)).map(x=>x.a),all),{U:all,k:'es'+e.y})}
+   if(Math.random()<.5){const all=ELS.map(x=>x.a);return mk(L,TT('Elemento?','Element?'),{t:'elx',x:e.x,z:e.y},e.a,fill(shuf(g.filter(x=>x!==e)).map(x=>x.a),all),{U:all,k:'es'+e.y})}
    const all=ELS.map(x=>x.x);const near=ELS.filter(x=>x!==e&&(x.x[0]===e.x[0]||x.a[0]===e.a[0])).map(x=>x.x);
-   return mk(L,TT('Símbolo?','Symbol?'),big(e.a,'nm'),e.x,fill(shuf(near).slice(0,4),all),{U:all,k:'eS'+e.y})}},
+   return mk(L,TT('Símbolo?','Symbol?'),{t:'elx',x:e.a,s:'nm',z:e.y},e.x,fill(shuf(near).slice(0,4),all),{U:all,k:'eS'+e.y})}},
  {id:'eln',t:()=>TOPD['eln'].t,size:20,items:()=>ELS,gen(e,L,g){
    if(Math.random()<.5){const ns=[e.y];for(const d of shuf([-3,-2,-1,1,2,3,4,-4,5,-5,8,-8]))if(e.y+d>=1&&e.y+d<=118&&ns.length<9)ns.push(e.y+d);const all=ELS.map(x=>String(x.y));
      return mk(L,TT('Número atómico?','Atomic number?'),big(e.a+' ('+e.x+')','nm'),String(e.y),ns.slice(1).map(String),{U:all,k:'nz'+e.y})}
    const all=ELS.map(x=>x.a);const near=[-2,-1,1,2,3,-3].map(d=>byZ[e.y+d]).filter(Boolean).map(x=>x.a);
-   return mk(L,TT('Elemento?','Element?'),big(String(e.y)),e.a,fill(shuf(near),all),{U:all,k:'zn'+e.y})}},
+   return mk(L,TT('Elemento?','Element?'),{t:'elx',x:String(e.y),z:e.y},e.a,fill(shuf(near),all),{U:all,k:'zn'+e.y})}},
  {id:'elt',t:()=>TOPD['elt'].t,size:20,items:()=>ELS,gen(e,L,g){const all=ELS.map(x=>x.a);
    const near=[-1,1,-2,2].map(d=>byZ[e.y+d]).filter(Boolean).map(x=>x.a).concat(ELS.filter(x=>x!==e&&elPos(x.y)[1]===elPos(e.y)[1]).map(x=>x.a));
    return mk(L,TT('Elemento?','Element?'),{t:'tab',z:e.y},e.a,fill(shuf(near).slice(0,5),all),{U:all,k:'pt'+e.y,info:e.x+TT(' · número atómico ',' · atomic number ')+e.y})}},
@@ -1358,8 +1382,15 @@ function showQ(){
   G.lock=false;startTimer(60);
 }
 // garante que a pergunta e as opções cabem no ecrã
+
+// opções fixas: a letra encolhe dentro da caixa, a caixa nunca muda
+function fitText(el,max,min){if(!el||!el.clientHeight)return;let s=max;el.style.setProperty('font-size',s+'px','important');let k=0;while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&s>min&&k++<20){s-=1;el.style.setProperty('font-size',s+'px','important')}}
+function fitOpts(){const tz=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz'))||1;const qz=$('#quiz');
+  const os=$$('#qAns .opts .opt');const g=$('#qAns .opts');if(g)g.style.setProperty('--rows',Math.max(2,Math.ceil(os.length/2)));
+  if(!$('#qAns').classList.contains('grow'))os.forEach(o=>fitText(o,Math.round(21*tz),11));
+  fitText($('#qText'),Math.round((qz.classList.contains('novis')?28:24)*tz),13)}
 function fitQuiz(){
-  const qz=$('#quiz');if(!qz.classList.contains('on'))return;qz.classList.remove('t1','t2','t3');qz.scrollTop=0;
+  const qz=$('#quiz');if(!qz.classList.contains('on'))return;qz.classList.remove('t1','t2','t3');qz.scrollTop=0;fitOpts();
   const vis=$('#qVis'),A=$('#qAns');
   const over=()=>{const zb=qz.getBoundingClientRect().bottom,ab=A.getBoundingClientRect().bottom;const vh=vis.classList.contains('empty')?999:vis.getBoundingClientRect().height;const ov=[...A.querySelectorAll('.opt,.k')].some(o=>o.getBoundingClientRect().bottom>zb+1);return ab>zb+1||ov||vh<90};
   for(const c of ['t1','t2','t3']){if(!over())return;qz.classList.add(c)}

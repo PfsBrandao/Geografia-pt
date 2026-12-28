@@ -25,7 +25,7 @@ function elPos(z){
 function tableSvg(z){
   const W=19,H=10.6,c=1;let s='';
   for(let k=1;k<=118;k++){const[r,g]=elPos(k);const y=r>7?r+.6:r;const on=k===z;
-    s+=`<rect x="${g-1+.06}" y="${y-1+.06}" width=".88" height=".88" rx=".08" fill="${on?'var(--acc)':'var(--tile)'}" stroke="${on?'var(--pri)':'var(--mute)'}" stroke-width="${on?.08:.03}"/>`}
+    s+=`<rect x="${g-1+.06}" y="${y-1+.06}" width=".88" height=".88" rx=".08" fill="${on?'#e23b3b':'var(--tile)'}" stroke="${on?'#9e1b1b':'var(--mute)'}" stroke-width="${on?.08:.03}"/>`}
   return `<svg viewBox="0 0 18 ${H}" class="ptab" role="img" aria-label="Tabela periódica">${s}</svg>`;
 }
 // imagens: os seres vivos e objetos vêm das pastas; perfil, memória e puzzle usam os animais
@@ -45,4 +45,4 @@ const PH={};PHOTOS.forEach(p=>{PH[p.id]=p});
 const RG={};async function loadRG(){}
 function setupZoom(){}
 const imgV=u=>`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>Imagem indisponível</div>'">`;
-function drawVis(v){if(!v)return'';if(v.t==='img')return imgV(v.u);if(v.t==='photo')return imgV(photoUrl(v.id));if(v.t==='big')return`<div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>`;if(v.t==='tab')return tableSvg(v.z);return''}
+function drawVis(v){if(!v)return'';if(v.t==='img')return imgV(v.u);if(v.t==='photo')return imgV(photoUrl(v.id));if(v.t==='big')return`<div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>`;if(v.t==='tab')return tableSvg(v.z);if(v.t==='elx')return `<div class="elx"><div class="bigtxt${v.s?' '+v.s:''}">${esc(v.x)}</div>${tableSvg(v.z)}</div>`;return''}

@@ -151,7 +151,8 @@ function cmpQ(L,grp,it,val,qq,unit,big,key,name){
 }
 const flagsOf=c=>c.fl;
 function imgCountryQ(L,c,grp,k,url,qq,rq){
-  if(L<4&&Math.random()<.3){
+  // perguntas com imagens nas opções foram retiradas (28/12): fica só a imagem com opções em texto
+  if(false){
     const n=NOPT[L-1];const pool=grp.filter(x=>x!==c&&hasImg(x,k));const c2=uniq(shuf(pool).concat(shuf(RANK.filter(x=>x!==c&&hasImg(x,k))))).slice(0,n-1);
     return{q:rq(nm(c)),v:null,a:c.id,o:shuf([c.id].concat(c2.map(x=>x.id))),oi:k,k:'r'+k+c.id,info:nm(c)};
   }

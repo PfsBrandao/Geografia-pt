@@ -54,10 +54,13 @@ function firstQ(id,it,L,g){
 function hTopic(id){const d=TOPD[id];const kind=KIND[id];return{id,t:()=>d.t,size:40,items:()=>ITEMS(id),gen(it,L,g){
   if(FIRST[id]&&L<4&&Math.random()<.18){const f=firstQ(id,it,L,g);if(f)return f}
   const all=ITEMS(id);const cap=years(it,kind);
+  // barra cronológica: o período deste item (vermelho) no meio de todos os do tema
+  const ys=all.flatMap(o=>[o.b,o.d,o.s]).filter(y=>typeof y==='number');const y0=typeof it.b==='number'?it.b:it.s,y1=typeof it.d==='number'?it.d:null;
+  const tl=kind!=='imp'&&typeof y0==='number'&&ys.length>3?[y0,y1,Math.min(...ys),Math.max(...ys)]:null;
   // nos reis de Portugal, às vezes pergunta a dinastia
   // governantes por região: às vezes pergunta onde governou (ou a dinastia, na China)
   const RQ={cn:['Dinastia?','Dynasty?'],geu:['Onde governou?','Where did they rule?'],gas:['Onde governou?','Where did they rule?'],gmo:['Onde governou?','Where did they rule?'],gaf:['Onde governou?','Where did they rule?'],gam:['Onde governou?','Where did they rule?'],lus:['País?','Country?']};
-  if(RQ[id]&&it.x&&Math.random()<.3){const xs=uniq(all.map(o=>o.x).filter(x=>x&&x!==it.x));if(xs.length>=3)return mk(Math.min(L,3),TT(RQ[id][0],RQ[id][1]),{t:'img',u:img(d.f,it.id),c:cap},it.x,shuf(xs),{k:'rg'+it.id,info:it.a})}
-  if(id==='reis'&&it.x&&Math.random()<.25){const dn=uniq(all.map(o=>o.x).filter(Boolean));return mk(Math.min(L,2),TT('Dinastia?','Dynasty?'),{t:'img',u:img(d.f,it.id),c:cap},it.x,shuf(dn.filter(x=>x!==it.x)),{k:'dn'+it.id,info:it.a})}
-  return mk(L,QQ(id),{t:'img',u:img(d.f,it.id),c:cap,m:kind==='imp'||id==='bat'},it.a,cands(it,g,all),{U:all.map(o=>o.a),k:id+it.id})}}}
+  if(RQ[id]&&it.x&&Math.random()<.3){const xs=uniq(all.map(o=>o.x).filter(x=>x&&x!==it.x));if(xs.length>=3)return mk(Math.min(L,3),TT(RQ[id][0],RQ[id][1]),{t:'img',u:img(d.f,it.id),c:cap,tl},it.x,shuf(xs),{k:'rg'+it.id,info:it.a})}
+  if(id==='reis'&&it.x&&Math.random()<.25){const dn=uniq(all.map(o=>o.x).filter(Boolean));return mk(Math.min(L,2),TT('Dinastia?','Dynasty?'),{t:'img',u:img(d.f,it.id),c:cap,tl},it.x,shuf(dn.filter(x=>x!==it.x)),{k:'dn'+it.id,info:it.a})}
+  return mk(L,QQ(id),{t:'img',u:img(d.f,it.id),c:cap,m:kind==='imp'||id==='bat',tl},it.a,cands(it,g,all),{U:all.map(o=>o.a),k:id+it.id})}}}
 const T=['reis','pres','gov','mom','ant','rom','s20','s20e','imp','band','uk','fr','es','de','it','usa','papa','ru','ot','cn','jp','geu','gas','gmo','gaf','gam','lus','pen','rev','mil','bat','expl','nav'].filter(id=>TOPD[id]&&TOPD[id].it.length>=6).map(hTopic);

@@ -144,8 +144,15 @@ async function showQ(){
   G.lock=false;startTimer(60,1);
   const nx=G.qs[G.i+1];if(nx)expand(nx.app,nx).then(x=>{if(G&&G.qs[G.i+1]===nx)G.qs[G.i+1]=x;const m=(x.vh||'').match(/src="([^"]+)"/);if(m){const im=new Image();im.src=m[1]}});
 }
+
+// opções fixas: a letra encolhe dentro da caixa, a caixa nunca muda
+function fitText(el,max,min){if(!el||!el.clientHeight)return;let s=max;el.style.setProperty('font-size',s+'px','important');let k=0;while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&s>min&&k++<20){s-=1;el.style.setProperty('font-size',s+'px','important')}}
+function fitOpts(){const tz=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz'))||1;const qz=$('#quiz');
+  const os=$$('#qAns .opts .opt');const g=$('#qAns .opts');if(g)g.style.setProperty('--rows',Math.max(2,Math.ceil(os.length/2)));
+  if(!$('#qAns').classList.contains('grow'))os.forEach(o=>fitText(o,Math.round(21*tz),11));
+  fitText($('#qText'),Math.round((qz.classList.contains('novis')?28:24)*tz),13)}
 function fitQuiz(){
-  const qz=$('#quiz');if(!qz.classList.contains('on'))return;qz.classList.remove('t1','t2','t3');qz.scrollTop=0;
+  const qz=$('#quiz');if(!qz.classList.contains('on'))return;qz.classList.remove('t1','t2','t3');qz.scrollTop=0;fitOpts();
   const vis=$('#qVis'),A=$('#qAns');
   const over=()=>{const zb=qz.getBoundingClientRect().bottom,ab=A.getBoundingClientRect().bottom;const vh=vis.classList.contains('empty')?999:vis.getBoundingClientRect().height;const ov=[...A.querySelectorAll('.opt')].some(o=>o.getBoundingClientRect().bottom>zb+1);return ab>zb+1||ov||vh<90};
   for(const c of ['t1','t2','t3']){if(!over())return;qz.classList.add(c)}

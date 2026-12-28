@@ -42,14 +42,14 @@ const T=[
  imgTopic('mus'),imgTopic('oss'),imgTopic('ner'),
  imgTopic('gem'),imgTopic('roc'),imgTopic('din'),
  {id:'els',t:()=>TOPD['els'].t,size:20,items:()=>ELS,gen(e,L,g){
-   if(Math.random()<.5){const all=ELS.map(x=>x.a);return mk(L,TT('Elemento?','Element?'),big(e.x),e.a,fill(shuf(g.filter(x=>x!==e)).map(x=>x.a),all),{U:all,k:'es'+e.y})}
+   if(Math.random()<.5){const all=ELS.map(x=>x.a);return mk(L,TT('Elemento?','Element?'),{t:'elx',x:e.x,z:e.y},e.a,fill(shuf(g.filter(x=>x!==e)).map(x=>x.a),all),{U:all,k:'es'+e.y})}
    const all=ELS.map(x=>x.x);const near=ELS.filter(x=>x!==e&&(x.x[0]===e.x[0]||x.a[0]===e.a[0])).map(x=>x.x);
-   return mk(L,TT('Símbolo?','Symbol?'),big(e.a,'nm'),e.x,fill(shuf(near).slice(0,4),all),{U:all,k:'eS'+e.y})}},
+   return mk(L,TT('Símbolo?','Symbol?'),{t:'elx',x:e.a,s:'nm',z:e.y},e.x,fill(shuf(near).slice(0,4),all),{U:all,k:'eS'+e.y})}},
  {id:'eln',t:()=>TOPD['eln'].t,size:20,items:()=>ELS,gen(e,L,g){
    if(Math.random()<.5){const ns=[e.y];for(const d of shuf([-3,-2,-1,1,2,3,4,-4,5,-5,8,-8]))if(e.y+d>=1&&e.y+d<=118&&ns.length<9)ns.push(e.y+d);const all=ELS.map(x=>String(x.y));
      return mk(L,TT('Número atómico?','Atomic number?'),big(e.a+' ('+e.x+')','nm'),String(e.y),ns.slice(1).map(String),{U:all,k:'nz'+e.y})}
    const all=ELS.map(x=>x.a);const near=[-2,-1,1,2,3,-3].map(d=>byZ[e.y+d]).filter(Boolean).map(x=>x.a);
-   return mk(L,TT('Elemento?','Element?'),big(String(e.y)),e.a,fill(shuf(near),all),{U:all,k:'zn'+e.y})}},
+   return mk(L,TT('Elemento?','Element?'),{t:'elx',x:String(e.y),z:e.y},e.a,fill(shuf(near),all),{U:all,k:'zn'+e.y})}},
  {id:'elt',t:()=>TOPD['elt'].t,size:20,items:()=>ELS,gen(e,L,g){const all=ELS.map(x=>x.a);
    const near=[-1,1,-2,2].map(d=>byZ[e.y+d]).filter(Boolean).map(x=>x.a).concat(ELS.filter(x=>x!==e&&elPos(x.y)[1]===elPos(e.y)[1]).map(x=>x.a));
    return mk(L,TT('Elemento?','Element?'),{t:'tab',z:e.y},e.a,fill(shuf(near).slice(0,5),all),{U:all,k:'pt'+e.y,info:e.x+TT(' · número atómico ',' · atomic number ')+e.y})}},
