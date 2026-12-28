@@ -15,8 +15,9 @@ let cur='menu',prevScr='menu';
 @@SLOT game_c.js#0@@
   if(id!==cur&&['rank','settings','help'].includes(id))prevScr=cur;
   cur=id;$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+  setTimeout(()=>{if(typeof apAll==='function')apAll()},20);
   if(id==='hub')renderHub();if(id==='menu')renderMenu();
-  if(id!=='quiz'&&window.__reloadLater){location.reload()}
+  if(id!=='quiz'&&id!=='sheet'&&window.__reloadLater){location.reload()}
 }
 window.__inGame=()=>cur==='quiz'||cur==='bonus'||cur==='memo';
 
@@ -200,7 +201,7 @@ const cellHtml=(key,L)=>{const st=S.sets[key];
   return `<button class="cell ${st.sel===L?'next':'open'}" data-c="${key}|${L}" aria-label="Nível ${L}${st.sel===L?' escolhido':''}">${st.sel===L?'':L}</button>`};
 @@SLOT game_c.js#9@@
 // Conjuntos: todos os temas, com os níveis abertos; os temas com vários conjuntos abrem uma página própria (▼)
-let tView=null,tPage=0,tPrev=0;const TPP=7;
+let tView=null,tPage=0,tPrev=0;let TPP=7;
 const tName=t=>typeof t.t==='function'?t.t():t.t;
 const lvName=L=>(typeof LVN==='function'?LVN():LVN)[L-1];
 const lockCells=()=>[1,2,3,4].map(()=>`<span class="cell lock" aria-label="Bloqueado">🔒</span>`).join('');
@@ -229,6 +230,8 @@ function renderTopics(){
     `<button class="b2" id="tBack2" style="margin:6px 40px 4px">${TT('Voltar','Back')}</button><p class="muted" style="font-size:13px;padding:4px 2px">${TT('Verde: entra no jogo nesse nível. Cinzento: nível aberto. Cadeado: ainda fechado (abre ao subir de nível; faltam '+left+').','Green: in the game at that level. Grey: open level. Lock: still closed (opens as you level up; '+left+' left).')}</p>`;
 }
 $('#tList').addEventListener('click',e=>{if(e.target.closest('#tBack2'))$('#tBack').click()});
+// a lista de temas não desliza: se não couber, mostra menos temas por página
+const _rT=renderTopics;renderTopics=function(){TPP=7;_rT();const L=$('#tList');let k=0;while(L.offsetParent&&L.scrollHeight>L.clientHeight+2&&TPP>3&&k++<5){TPP--;_rT()}};
 $('#tGt').onclick=e=>{if(e.target.closest('#tUnl'))askUnlock()};
 $('#tBack').onclick=()=>{if(tView){tView=null;tPage=tPrev||0;renderTopics()}else{renderNg();go('ng')}};
 $('#tList').onclick=e=>{
@@ -263,8 +266,10 @@ let G=null,timer=null;
 function buildQs(keys,N){
   const qs=[],seen=new Set(),bags={};let guard=0;
   while(qs.length<N&&guard<N*40){guard++;const key=rnd(keys);const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
-    if(!bags[key]||!bags[key].length)bags[key]=shuf(grp);const it=bags[key].pop();let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}q=qFix(q,label);
-    if(!q||q.a==null||(q.o&&q.o.some(x=>x==null)))continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
+    // baralho guardado por conjunto e nível: nenhum item se repete até o baralho acabar (mesmo entre jogos)
+    if(!S.deck)S.deck={};const dk=key+'|'+L;let d=S.deck[dk];if(!d||d.n!==grp.length||!d.r||!d.r.length)d=S.deck[dk]={n:grp.length,r:shuf([...grp.keys()])};
+    const ix=d.r.pop();const it=grp[ix];let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}q=qFix(q,label);
+    if(!q||q.a==null||(q.o&&q.o.some(x=>x==null)))continue;if((seen.has(q.k)&&guard<N*15)||(qs.length&&qs[qs.length-1].k===q.k)){d.r.unshift(ix);continue}
     seen.add(q.k);q.L=L;q.tid=t;q.sk=key;qs.push(q)}
   return qs;
 }
@@ -376,8 +381,19 @@ function ansView(q,v,good){
 }
 function next(){if(G.i>=G.qs.length-1)finish();else{G.i++;showQ()}}
 $('#qNext').onclick=next;
+// Info: abre a ficha da enciclopédia do item (a mesma em todo o lado); se não houver ficha, mostra um resumo com a Wikipédia
+function infoSheet(name){
+  try{if(typeof renderList!=='function'||typeof eTab==='undefined')return false;
+    const tabs=(typeof TABS==='function'?TABS():TABS).map(t=>t[0]);const s0=$('#eSearch').value,t0=eTab;const n=normFull(name);
+    for(const t of [t0].concat(tabs.filter(x=>x!==t0))){eTab=t;$('#eSearch').value=name;renderList();
+      const it=[...$$('#eList .it')].find(x=>{const bb=x.querySelector('b');return bb&&normFull(bb.textContent)===n});
+      if(it){window.__infoQ=1;it.click();setTimeout(()=>{eTab=t0;$('#eSearch').value=s0;try{if(typeof drawTabs==='function')drawTabs()}catch(e){}renderList()},50);return true}}
+    eTab=t0;$('#eSearch').value=s0;renderList();}catch(e){}
+  return false}
 $('#qInfo').onclick=e=>{e.stopPropagation();if(!G)return;const q=G.qs[G.i];const a=uniq((q.acc||[q.a]).map(x=>label(q,x)));const w=(LANG==='en'?'en':'pt');
+  if(infoSheet(a[0]))return;
   modal(`<h2>${esc(a.join(TT(' ou ',' or ')))}</h2>${q.info?`<p>${esc(q.info)}</p>`:''}<p><a class="lnk" target="_blank" rel="noopener" href="https://${w}.wikipedia.org/w/index.php?search=${encodeURIComponent(a[0])}">Wikipédia ›</a></p><button class="btn" data-m="x">OK</button>`,()=>closeModal())};
+$('#sBack').addEventListener('click',e=>{if(window.__infoQ){e.stopPropagation();window.__infoQ=0;go('quiz')}});
 
 @@SLOT game_c.js#17@@
 $('#qFbRep').textContent=TT('⚑ Pergunta errada? Reportar','⚑ Wrong question? Report it');$('#qFbRep').onclick=()=>$('#qRep').click();
@@ -522,7 +538,7 @@ async function loadRank(){
     }).catch(()=>{});
   }
 }
-let RT={k:'all',key:'',page:0,pl:null,n:0};const RTP=25;
+let RT={k:'all',key:'',page:0,pl:null,n:0};const RTP=10;
 async function loadTop(k,page,pl){
   const x=rkKinds().find(y=>y.k===k);RT={k,key:x.key,page:page||0,pl:pl||null,t:x.t,n:RT.n};
   $('#rkCards').style.display='none';$('#rkTopW').style.display='';$('#rkTopH').textContent='Top · '+x.t+(RT.pl?' · '+(placeName(RT.pl)||''):'');
@@ -671,3 +687,35 @@ $('#hpFb').onclick=()=>{
 };
 
 @@SLOT game_c.js#33@@
+
+// ===== ecrãs sem deslizar: o conteúdo que não cabe passa para páginas (« ‹ n | N › ») =====
+const AP_SEL=['#eList','#sBody','#qList','#aGrid','#rMist','#help .set','#settings .set','#shop .shop','#pzBody'];
+const apSt=new Map();
+function apRun(el){
+  if(!el||!el.offsetParent)return;const st=apSt.get(el)||{p:0};apSt.set(el,st);st.busy=1;
+  const old=el.querySelector(':scope>.appg');if(old)old.remove();
+  let kids=[...el.querySelectorAll('*')];kids.forEach(k=>{if(k.style.display==='none'&&k.dataset.aph)k.style.display='';delete k.dataset.aph});
+  el.style.overflow='hidden';el.style.position='relative';
+  const H=el.clientHeight-56;
+  // divide tabelas compridas em várias
+  for(const k of kids){if(k.offsetHeight>H&&k.querySelector('table')){const t=k.querySelector('table');const rows=[...t.rows];if(rows.length<2)continue;const rh=k.offsetHeight/rows.length;const per=Math.max(1,Math.floor(H/rh)-1);if(rows.length<=per)continue;
+    const parts=[];for(let i=0;i<rows.length;i+=per){const c=k.cloneNode(true);const ct=c.querySelector('table');[...ct.rows].forEach((r,j)=>{if(j<i||j>=i+per)r.remove()});parts.push(c)}k.replaceWith(...parts)}}
+  // itens: filhos diretos; um filho mais alto do que o ecrã (lista, bloco de texto) é dividido nos seus próprios filhos
+  const flat=(arr,d)=>arr.flatMap(k=>d<3&&(k.offsetHeight>H||k.scrollHeight>k.clientHeight+2)&&k.children.length>1&&!k.matches('table,tr,svg')?flat([...k.children],d+1):[k]);
+  kids=flat([...el.children].filter(k=>!k.classList.contains('appg')),0);
+  const top0=el.getBoundingClientRect().top+parseFloat(getComputedStyle(el).paddingTop||0);
+  const pages=[];let cur=[],start=null;
+  for(const k of kids){const r=k.getBoundingClientRect();const t=r.top-top0,bt=r.bottom-top0;if(start==null)start=t;
+    if(cur.length&&bt-start>H&&t>start+1){pages.push(cur);cur=[];start=t}cur.push(k)}
+  if(cur.length)pages.push(cur);
+  if(pages.length<=1){el.style.overflow='';st.busy=0;return}
+  st.n=pages.length;st.p=Math.min(st.p,pages.length-1);
+  kids.forEach(k=>{k.style.display='none';k.dataset.aph=1});pages[st.p].forEach(k=>{k.style.display='';delete k.dataset.aph});
+  const pg=document.createElement('div');pg.className='appg';
+  pg.innerHTML=`<button data-ap="0"${st.p?'':' disabled'}>«</button><button data-ap="${st.p-1}"${st.p?'':' disabled'}>‹</button><span>${st.p+1} | ${pages.length}</span><button data-ap="${st.p+1}"${st.p<pages.length-1?'':' disabled'}>›</button><button data-ap="${pages.length-1}"${st.p<pages.length-1?'':' disabled'}>»</button>`;
+  pg.onclick=e=>{const x=e.target.closest('[data-ap]');if(!x||x.disabled)return;e.stopPropagation();st.p=+x.dataset.ap;apRun(el)};
+  el.appendChild(pg);setTimeout(()=>{st.busy=0},0);
+}
+function apAll(){AP_SEL.forEach(s=>{const el=$(s);if(el&&el.offsetParent&&el.dataset.apd){delete el.dataset.apd;apRun(el)}})}
+function apWatch(){AP_SEL.forEach(s=>{const el=$(s);if(!el)return;el.dataset.apd=1;new MutationObserver(()=>{const st=apSt.get(el);if(st&&st.busy)return;if(st)st.p=0;el.dataset.apd=1;clearTimeout(el._apT);el._apT=setTimeout(()=>{if(el.offsetParent){delete el.dataset.apd;apRun(el)}},30)}).observe(el,{childList:true})})}
+apWatch();addEventListener('resize',()=>AP_SEL.forEach(s=>{const el=$(s);if(el){el.dataset.apd=1}})||setTimeout(apAll,100));

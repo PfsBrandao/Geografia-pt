@@ -184,7 +184,7 @@
 "$('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList.contains('on')||!G||!G.lock)return;if(performance.now()-(G.ansAt||0)<400)return;if(e.target.closest('#qFbRep,#qRep,#qQuit,#qNext,.ib,.mp,audio'))return;next()});"
 ],
 "game_c.js#19": [
-"  $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class=\"c\">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(' ou '):label(m.q,m.q.a))}</span> <span class=\"w\">${esc(m.given)}</span></li>`).join('')}</ul><p class=\"muted\" style=\"font-size:13px\">No treino as pistas são grátis e ganhas mais uma escolha no bónus.</p>`:'<h3>Sem erros. Excelente!</h3>';"
+"  $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class=\"c\">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(' ou '):label(m.q,m.q.a))}</span> <span class=\"w\">${esc(m.given)}</span></li>`).join('')}</ul><p class=\"muted\" style=\"font-size:13px\">No treino as pistas são grátis e os prémios do bónus ficam 10% maiores.</p>`:'<h3>Sem erros. Excelente!</h3>';"
 ],
 "game_c.js#20": [
 "function boxHtml(b){const r={...b.r,n:b.r.n*B.mult};return `<div class=\"in\">${cleanTag(b.m.id,'f')}<b>${rwTxt(r)}</b><small>${esc(nm(b.m))}</small></div>`}"

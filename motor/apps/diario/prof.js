@@ -172,7 +172,7 @@ function playInfo(){
   modal(`<h2>⏱️ ${TT('Antes de começar','Before you start')}</h2>
    <div class="pinfo"><p class="pbig">${TT('O tempo conta muito.','Time matters a lot.')}</p>
    <p>${TT('Cada resposta certa vale entre <b>1000 pontos</b> (resposta imediata) e <b>100</b> (muito lenta).','Each right answer is worth between <b>1000 points</b> (instant) and <b>100</b> (very slow).')}</p>
-   <div class="pdec" aria-hidden="true">${[[0,1000],[5,646],[10,431],[20,222]].map(([s,v])=>`<div><i style="height:${Math.round(v*.07)}px"></i><b>${v}</b><span>${s} s</span></div>`).join('')}</div>
+   <table class="ptab">${[[TT('Resposta imediata','Instant answer'),1000],[TT('Aos 5 s','After 5 s'),646],[TT('Aos 10 s','After 10 s'),431],[TT('Aos 20 s','After 20 s'),222],[TT('Resposta errada','Wrong answer'),0]].map(([a,v])=>`<tr><td>${a}</td><td>${fmt(v)}</td></tr>`).join('')}</table>
    <ul>${li('❌',TT('Resposta errada vale 0. Mais vale arriscar depressa do que pensar muito.','A wrong answer is worth 0. Better to risk it fast than to think too long.'))}
    ${li('🎵',TT('Nas perguntas com som, o relógio espera pelo som. Na música começa 3 segundos depois de a música começar a tocar. Nas línguas começa quando o áudio acaba.','In questions with sound, the clock waits for the sound. For music it starts 3 seconds after the song starts playing. For languages it starts when the audio ends.'))}
    ${day>='2027-01-01'?li('📖',TT('Nas perguntas médias o relógio só começa 1 segundo depois e nas difíceis 2 segundos depois, para dar tempo de ler.','For medium questions the clock starts 1 second later, and for hard ones 2 seconds later, to give you time to read.')):''}
@@ -183,7 +183,7 @@ function playInfo(){
    ${day>=BSTART?li('🏆',TT('Conta para a liga do dia, da semana, do mês e do ano, e para os badges.','It counts for the daily, weekly, monthly and yearly leagues, and for badges.')):''}
    ${!S.nick?li('👤',TT('Escolhe um nome no Perfil para apareceres na liga.','Pick a name in Profile to appear in the league.')):''}</ul>
    <label class="pchk"><input type="checkbox" id="piNo"> ${TT('Não voltar a mostrar','Don\'t show again')}</label></div>
-   <button class="btn" data-m="go">${TT('Começar','Start')}</button><button class="btn alt" data-m="x">${TT('Agora não','Not now')}</button>`,m=>{
+   <div class="row2" style="margin-top:6px"><button class="b2" data-m="x">${TT('Voltar','Back')}</button><button class="b2 pri" data-m="go">${TT('Começar','Start')}</button></div>`,m=>{
      const no=$('#piNo');if(no&&no.checked){S.noInfo=1;save()}
      closeModal();if(m==='go')startDay()});
 }

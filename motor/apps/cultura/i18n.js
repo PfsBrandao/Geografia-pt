@@ -24,7 +24,7 @@ const P=[
 ['A app foi renovada. O teu progresso foi mantido e recebeste 10 pistas e 2 baús de boas-vindas.','The app has been updated. Your progress was kept and you got 10 hints and 2 chests as a welcome gift.'],
 ['Bem-vindo! Começas com 5 pistas e 1 baú.','Welcome! You start with 5 hints and 1 chest.'],
 ['Imagem: um quadro do teu pintor favorito','Picture: a painting by your favourite painter'],['O teu pintor favorito','Your favourite painter'],
-['No treino as pistas são grátis e ganhas mais uma escolha no bónus.','Hints are free in training and you get one more pick in the bonus.'],
+['No treino as pistas são grátis e os prémios do bónus ficam 10% maiores.','Hints are free in practice and bonus prizes are 10% bigger.'],
 ['O nome tem de ter entre 2 e 16 letras.','The name must have 2 to 16 letters.'],
 ['Saíste da conta. O progresso continua neste telemóvel.','You signed out. Your progress stays on this phone.'],
 ['Se saíres perdes os 100 baús gastos.','If you quit you lose the 100 chests spent.'],

@@ -1,2 +1,3 @@
 __pycache__/
 motor/out/
+motor/apps/*/data_gerar*.py

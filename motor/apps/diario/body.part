@@ -55,25 +55,26 @@
 /*COMMON*/
 
 <section class="scr on" id="menu">
- <header class="hd mhd"><div class="mosaic"></div><h1 id="mT">Quiz do dia</h1><p id="mDate"></p></header>
- <div class="mbody scroll" id="mBody"></div>
+ <span id="mT" hidden></span><span id="mDate" hidden></span>
+ <div class="mbody2" id="mBody"></div>
 </section>
 
 <section class="scr" id="quiz">
- <div class="qtop"><button class="ib" id="qQuit" aria-label="Sair">✕</button><span class="clock" id="qClock">60</span><span class="prog" id="qProg"></span><button class="ib" id="qRep" aria-label="Reportar pergunta" style="font-size:17px">⚑</button><span class="clock" id="qPts" style="min-width:64px">0</span></div>
- <div class="timer"><i id="qTimer"></i></div>
- <p class="qtext" id="qText"></p>
  <div class="vis" id="qVis"></div>
+ <p class="qtext" id="qText"></p>
+ <div class="qbar" id="qBarQ"><div class="qb"><small>Tempo</small><b id="qClock">60</b></div><div class="qb"><small>Pontos</small><b id="qPts">0</b></div><div class="qb"><small id="qProgL">Pergunta</small><b id="qProg"></b></div></div>
+ <div class="timer"><i id="qTimer"></i></div>
+ <div class="qbar" id="qBarA"><button class="qb b" id="qRep">Reportar</button><button class="qb b" id="qInfo">Info</button><button class="qb b" id="qQuit">Sair</button></div>
+
  <div id="qAns"></div>
  <div class="sheetfb" id="qFb"><div class="rib" id="qRib"></div><div class="rp"><b class="rpp" id="qRp"></b><b class="rpa" id="qRa"></b><small id="qFbI"></small><span class="tap" id="qTap">(toca para continuar)</span></div><b id="qFbT" hidden></b><button id="qFbRep" style="background:none;border:0;color:inherit;font-weight:800;font-size:14px;text-decoration:underline;align-self:center;padding:2px 8px;cursor:pointer">⚑ Pergunta errada? Reportar</button><button class="btn" id="qNext" hidden><span id="qNextT">Continuar</span></button></div>
 </section>
 
 <section class="scr" id="result">
- <div class="endw scroll">
-  <div class="medal"><div class="mosaic"></div><h2 id="rTitle"></h2><div class="big" id="rScore"></div><p id="rMsg"></p></div>
-  <div class="perq tile" id="rPer"></div>
-  <div class="row"><button class="btn" id="rShare">Partilhar resultado</button></div>
-  <div class="row"><button class="btn alt" id="rRev">Ver respostas</button><button class="btn alt" id="rMenu">Menu</button></div>
+ <div class="wrap2" style="justify-content:center">
+  <div class="panel2" style="padding:14px;text-align:center"><h2 id="rTitle" style="font:600 24px var(--fh)"></h2><div id="rScore" style="font:600 40px var(--fh);margin-top:4px"></div><p class="muted" style="font-weight:800"><span id="rPtsL">pontos</span></p>
+   <table class="stt" id="rTab" style="margin-top:8px"></table><div class="sqs" id="rSq"></div><p class="muted" id="rMsg" style="font-weight:800"></p><div id="rPer" hidden></div>
+   <div class="row2" style="margin-top:10px"><button class="b2 pri" id="rShare" style="grid-column:1/-1">Partilhar resultado</button><button class="b2" id="rRev">Ver respostas</button><button class="b2" id="rMenu">Menu</button></div></div>
  </div>
 </section>
 
@@ -83,18 +84,21 @@
 </section>
 
 <section class="scr" id="liga">
- <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" data-go="menu" aria-label="Voltar">‹</button><h2 id="lgT">Liga</h2></div></header>
- <div class="etabs" id="lgTabs"></div>
- <div class="etabs lgapps" id="lgApps"></div>
- <p class="muted lgnote" id="lgNote" style="display:none"></p>
- <div class="list scroll" id="lgList"></div>
- <div class="rkme tile" id="lgMe" style="display:none"></div>
+ <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" id="lgBack" aria-label="Voltar">‹</button><h2 id="lgT">Liga</h2></div></header>
+ <div class="wrap2">
+  <div class="chips" id="lgApps"></div>
+  <p class="muted lgnote" id="lgNote" style="display:none;margin:0"></p>
+  <div class="rkcards" id="lgCards"></div>
+  <div class="panel2" id="lgTopW" style="display:none"><div class="ptitle" id="lgTopH"></div><div id="lgList"></div><div class="pg2" id="lgPg"></div>
+   <div style="display:grid;grid-template-columns:56px 1fr;gap:8px;padding:0 10px 10px"><button class="b2" id="lgMine" aria-label="A minha posição">🎯</button><button class="b2" id="lgTopBack">Voltar</button></div></div>
+  <div id="lgTabs" hidden></div><div id="lgMe" hidden></div>
+ </div>
 </section>
 
 <section class="scr" id="hist">
  <header class="hd"><div class="mosaic"></div><div class="bar"><button class="ib" data-go="menu" aria-label="Voltar">‹</button><h2 id="hsT">Histórico</h2></div></header>
  <div class="calbar"><button class="ib" style="background:var(--tile);color:var(--ink)" id="hsPrev">‹</button><h3 id="hsM"></h3><button class="ib" style="background:var(--tile);color:var(--ink)" id="hsNext">›</button></div>
- <div class="cal" id="hsCal"></div>
+ <div class="panel2" style="margin:0 12px;padding:6px"><div class="cal" id="hsCal" style="padding:0"></div></div>
  <div class="pf" id="hsSum" style="padding-top:0"></div>
 </section>
 

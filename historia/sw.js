@@ -1,5 +1,5 @@
 // História: guarda a app para funcionar sem internet (caches próprias, gh-*)
-const V='gh-v5',IMG='gh-img3',GEO='gh-geo';
+const V='gh-v6',IMG='gh-img3',GEO='gh-geo';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{

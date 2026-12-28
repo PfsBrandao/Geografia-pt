@@ -152,10 +152,24 @@ body{background-size:300px}
 .pfpt{font:600 22px var(--fh);text-align:center}
 .txs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .txpv{border:2px dashed var(--line);border-radius:12px;padding:8px}
-.qtext{font-size:calc(24px*var(--tz))!important}.opt{font-size:calc(19px*var(--tz))!important}.rpa{font-size:calc(32px*var(--tz))!important}.rpp{font-size:calc(22px*var(--tz))!important}
-#quiz.t1 .qtext{font-size:calc(21px*var(--tz))!important}#quiz.t1 .opt{font-size:calc(16px*var(--tz))!important}
-#quiz.t2 .qtext{font-size:calc(17px*var(--tz))!important}#quiz.t2 .opt{font-size:calc(13.5px*var(--tz))!important}
-.opts.n8 .opt{font-size:calc(15px*var(--tz))!important}
+.qtext{font-size:calc(24px*var(--tz))!important}.opt{font-size:calc(21px*var(--tz))!important}.rpa{font-size:calc(32px*var(--tz))!important}.rpp{font-size:calc(22px*var(--tz))!important}
+#quiz.t1 .qtext{font-size:calc(21px*var(--tz))!important}#quiz.t1 .opt{font-size:calc(18px*var(--tz))!important}
+#quiz.t2 .qtext{font-size:calc(17px*var(--tz))!important}#quiz.t2 .opt{font-size:calc(15px*var(--tz))!important}
+.opts.n8 .opt{font-size:calc(17px*var(--tz))!important}
+</style>
+<style>
+/* ===== redesenho: acabamentos (cabeçalhos e fim de jogo) ===== */
+.scr>header.hd{margin:10px 12px 0;border-radius:14px;overflow:hidden;flex:none}
+#result .medal{background:var(--tile);color:var(--ink);border:3px solid var(--pri);border-radius:16px}
+#result .medal .pat{display:none}#result .medal h2{font:600 24px var(--fh);opacity:1}
+#result .mist{border:3px solid var(--pri)!important;border-radius:16px!important}
+#result .row .btn{min-height:56px;border-radius:14px;font:600 19px var(--fh)}
+</style>
+<style>
+.appg{display:flex;justify-content:space-around;align-items:center;padding:8px 4px;flex:none;grid-column:1/-1;margin-top:auto;position:absolute;left:0;right:0;bottom:0;background:var(--bg)}
+.appg button{border:0;background:none;color:var(--ink);font:700 24px var(--fh);min-width:40px;cursor:pointer}.appg button:disabled{opacity:.25}.appg span{font:700 20px var(--fh)}
+.scroll{overscroll-behavior:none}
+#help .set,#settings .set,#shop .shop,#eList,#sBody,#qList,#aGrid,#pzBody{flex:1;min-height:0}
 </style>
 <!-- ===== HUB ===== -->
 <style>
@@ -179,6 +193,7 @@ body{background-size:300px}
 .mb2{position:relative;min-height:62px;border-radius:14px;border:2px solid var(--pri);background:var(--tile);color:var(--ink);font:600 20px var(--fh);cursor:pointer}
 .mb2.pri{background:var(--pri);color:var(--onpri)}
 .mb2 .badge{position:absolute;top:6px;right:8px}
+.mb2.all{grid-column:1/-1;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .mlist{display:flex;flex-direction:column;gap:8px;text-align:left}
 .mlist .btn{justify-content:flex-start}
 </style>
@@ -222,6 +237,7 @@ body{background-size:300px}
    <button class="mb2" data-act="ach">Conquistas</button>
    <button class="mb2" data-act="rank">Rankings</button>
    <button class="mb2" data-act="hmenu">Menu</button>
+   <a class="mb2 all" href="/Geografia-pt/jogos/">Todos os quizzes</a>
   </div>
  </div>
 </section>
@@ -311,7 +327,7 @@ body{background-size:300px}
 .vis.empty{visibility:hidden}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:38px;height:38px;border-radius:10px;background:var(--tile);border:var(--tbd);font:800 20px var(--fb);color:var(--ink);backdrop-filter:blur(4px)}
-#qAns{flex:none;height:42%;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-start}
+#qAns{flex:none;height:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-start}
 #qAns.grow{flex:1;height:auto;min-height:0}#qAns.kbd{height:auto}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .grow .opts{flex:1;grid-auto-rows:minmax(0,1fr)}
@@ -439,7 +455,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #bonus .box .bow{position:absolute;top:0;left:0;right:0;height:14px;background:linear-gradient(90deg,transparent 36%,var(--bad) 36% 64%,transparent 64%);border-bottom:2px solid var(--bad)}
 #bonus .box img{width:80%;height:auto;max-height:80%;object-fit:contain;border:1px solid var(--line)}
 #bonus .box.open{padding-top:0}#bonus .box.open img{width:70%;max-height:40%}
-#bonus .box.pk{opacity:1;border:3px solid var(--hint);background:#fff6dc;transform:scale(1.08)}
+#bonus .box.pk{opacity:1;border:3px solid var(--hint);background:color-mix(in srgb,var(--hint) 22%,var(--tile));transform:scale(1.08)}
 #bDone:disabled{opacity:.45}.bmsg{font:600 24px var(--fh);margin-top:10px}.bmsg:empty{display:none}
 .bpk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 4px 0}.bpk img{width:62px;height:auto;border:1px solid var(--line)}.bpk b{font:600 22px var(--fh)}
 .bpr{font:600 26px var(--fh);margin-top:6px}
@@ -531,7 +547,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rkth{background:var(--hdbg);color:var(--hdink);font:600 20px var(--fh);text-align:center;padding:8px}
 .rr2{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:16px;text-align:left;cursor:pointer}
 .rr2 .p{width:34px;font-family:var(--fh)}.rr2 .av{width:44px;height:30px;object-fit:cover;border:1px solid var(--line);border-radius:3px;flex:none}.rr2 .av.ph{display:inline-block;background:var(--track)}
-.rr2 .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr2 .x{font-size:14px}.rr2.me{background:#fff6dc}
+.rr2 .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr2 .x{font-size:14px}.rr2.me{background:color-mix(in srgb,var(--acc,var(--pri)) 18%,transparent);box-shadow:inset 4px 0 0 var(--acc,var(--pri))}
 .rkpg{display:flex;justify-content:space-around;align-items:center;padding:8px}.rkpg button{border:0;background:none;font:700 24px var(--fh);color:var(--ink);min-width:40px;cursor:pointer}.rkpg button:disabled{opacity:.25}.rkpg span{font:700 20px var(--fh)}
 .rkbt{display:grid;grid-template-columns:56px 56px 1fr;gap:8px;padding:0 10px 12px}
 </style>
@@ -563,7 +579,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <div class="list scroll" id="eList"></div>
 </section>
 <section class="scr" id="sheet">
- <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" data-go="enc" aria-label="Voltar">‹</button><h2 id="sTitle"></h2></div></header>
+ <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="sBack" data-go="enc" aria-label="Voltar">‹</button><h2 id="sTitle"></h2></div></header>
  <div class="sheet scroll" id="sBody"></div>
 </section>
 
@@ -754,6 +770,7 @@ let L=qLang(QAPP);
 if(L!=='en')return;
 document.documentElement.lang='en';
 const X={
+'Jogadores no mundo':'Players in the world','Perguntas respondidas':'Questions answered','As minhas perguntas':'My questions','Certas':'Right','Sucesso':'Success','Começar':'Start','Temas':'Topics','Limpar tudo':'Clear all','Selecionar tudo':'Select all','Novo jogo':'New game','Todos os quizzes':'All quizzes','Enciclopédia':'Encyclopedia','Missões':'Quests','Conquistas':'Achievements','pistas':'hints','baús':'chests','ranking':'ranking','estrelas':'stars','peças':'pieces','medalhas':'medals','por escolher':'to choose','Tempo':'Time','Pergunta':'Question','Reportar':'Report','Info':'Info','Terminar':'Finish','Sair':'Quit','Pontos':'Points','Escolhe um':'Pick one','Voltar':'Back','Bónus':'Bonus',
 'Jogar':'Play','Outros quizzes':'Other quizzes','Voltar aos temas':'Back to topics','Dificuldade':'Difficulty','Nos temas com ▼ toca no nome para ver todos os conjuntos.':'For topics with ▼, tap the name to see all their sets.','Rankings':'Rankings','Definições':'Settings','Ajuda':'Help','Menu':'Menu','Voltar':'Back','Sair':'Quit','Continuar':'Continue','Seguinte':'Next','Anterior':'Previous','Instalar':'Install','Mudar':'Change','Perfil':'Profile','Loja':'Shop','Missões':'Quests','Conquistas':'Achievements','Enciclopédia':'Encyclopedia','Conjuntos':'Sets','Conjunto':'Set','Novo jogo':'New game','Treino':'Training','Treinar erros':'Practise mistakes','Saltar treino':'Skip training','Bónus':'Bonus','Bónus ×3':'Bonus ×3','Baús':'Chests','Pistas':'Hints','Puzzle':'Puzzle','Memória':'Memory','Jogo de memória':'Memory game','Jogo terminado':'Game over','Esta semana':'This week','Nível':'Level','Nível:':'Level:','XP':'XP','Aspeto':'Appearance','Auto':'Auto','Claro':'Light','Escuro':'Dark','Língua':'Language','Apagar progresso':'Delete progress','Nome no ranking':'Ranking name','Conjuntos de perguntas':'Question sets','Níveis dos conjuntos':'Set levels','Peças do puzzle':'Puzzle pieces','Procurar…':'Search…','Enviar sugestão ou erro':'Send a suggestion or report an error','Geografia':'World','do Mundo':'Geography','Missões e conquistas':'Quests and achievements','Bandeira':'Flag','Brasão':'Coat of arms','Brasões':'Coats of arms','Bandeiras':'Flags',
 'Encontra os 50 pares. Quanto mais depressa acabares, mais caixas escolhes no fim.':'Find the 50 pairs. The faster you finish, the more boxes you pick at the end.',
 '(sem resposta)':'(no answer)','A tua posição':'Your position','Abrir baú':'Open chest','Abrir prémios':'Open rewards','Agora não':'Not now','Ainda ninguém. Sê o primeiro!':'Nobody yet. Be the first!','Ainda não completaste nenhum puzzle.':"You haven't completed any puzzle yet.",'Ainda não confirmaste o email.':"You haven't confirmed your email yet.",'Ainda sem nome':'No name yet','Baú aberto!':'Chest opened!','Bónus diário':'Daily bonus','Criar perfil e entrar no ranking':'Create a profile and join the ranking','Experiência':'Experience','Tesouro':'Treasure','Treinador':'Trainer','Explorador':'Explorer','Viajante':'Traveller','Professor':'Teacher','Desafiante':'Challenger','Aventureiro':'Adventurer','Caçador de tesouros':'Treasure hunter','Assistente':'Assistant',
@@ -773,7 +790,7 @@ const P=[
 ['A app foi renovada. O teu progresso foi mantido e recebeste 10 pistas e 2 baús de boas-vindas.','The app has been updated. Your progress was kept and you got 10 hints and 2 chests as a welcome gift.'],
 ['Bem-vindo! Começas com 5 pistas e 1 baú.','Welcome! You start with 5 hints and 1 chest.'],
 ['Imagem: um quadro do teu pintor favorito','Picture: a painting by your favourite painter'],['O teu pintor favorito','Your favourite painter'],
-['No treino as pistas são grátis e ganhas mais uma escolha no bónus.','Hints are free in training and you get one more pick in the bonus.'],
+['No treino as pistas são grátis e os prémios do bónus ficam 10% maiores.','Hints are free in practice and bonus prizes are 10% bigger.'],
 ['O nome tem de ter entre 2 e 16 letras.','The name must have 2 to 16 letters.'],
 ['Saíste da conta. O progresso continua neste telemóvel.','You signed out. Your progress stays on this phone.'],
 ['Se saíres perdes os 100 baús gastos.','If you quit you lose the 100 chests spent.'],
@@ -1047,8 +1064,9 @@ let cur='menu',prevScr='menu';
 function go(id){
   if(id!==cur&&['rank','settings','help'].includes(id))prevScr=cur;
   cur=id;$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+  setTimeout(()=>{if(typeof apAll==='function')apAll()},20);
   if(id==='hub')renderHub();if(id==='menu')renderMenu();
-  if(id!=='quiz'&&window.__reloadLater){location.reload()}
+  if(id!=='quiz'&&id!=='sheet'&&window.__reloadLater){location.reload()}
 }
 window.__inGame=()=>cur==='quiz'||cur==='bonus'||cur==='memo';
 
@@ -1239,7 +1257,7 @@ const cellHtml=(key,L)=>{const st=S.sets[key];
   if(L>st.lv)return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`;
   return `<button class="cell ${st.sel===L?'next':'open'}" data-c="${key}|${L}" aria-label="Nível ${L}${st.sel===L?' escolhido':''}">${st.sel===L?'':L}</button>`};
 // Conjuntos: todos os temas, com os níveis abertos; os temas com vários conjuntos abrem uma página própria (▼)
-let tView=null,tPage=0,tPrev=0;const TPP=7;
+let tView=null,tPage=0,tPrev=0;let TPP=7;
 const tName=t=>typeof t.t==='function'?t.t():t.t;
 const lvName=L=>(typeof LVN==='function'?LVN():LVN)[L-1];
 const lockCells=()=>[1,2,3,4].map(()=>`<span class="cell lock" aria-label="Bloqueado">🔒</span>`).join('');
@@ -1268,6 +1286,8 @@ function renderTopics(){
     `<button class="b2" id="tBack2" style="margin:6px 40px 4px">${TT('Voltar','Back')}</button><p class="muted" style="font-size:13px;padding:4px 2px">${TT('Verde: entra no jogo nesse nível. Cinzento: nível aberto. Cadeado: ainda fechado (abre ao subir de nível; faltam '+left+').','Green: in the game at that level. Grey: open level. Lock: still closed (opens as you level up; '+left+' left).')}</p>`;
 }
 $('#tList').addEventListener('click',e=>{if(e.target.closest('#tBack2'))$('#tBack').click()});
+// a lista de temas não desliza: se não couber, mostra menos temas por página
+const _rT=renderTopics;renderTopics=function(){TPP=7;_rT();const L=$('#tList');let k=0;while(L.offsetParent&&L.scrollHeight>L.clientHeight+2&&TPP>3&&k++<5){TPP--;_rT()}};
 $('#tGt').onclick=e=>{if(e.target.closest('#tUnl'))askUnlock()};
 $('#tBack').onclick=()=>{if(tView){tView=null;tPage=tPrev||0;renderTopics()}else{renderNg();go('ng')}};
 $('#tList').onclick=e=>{
@@ -1302,8 +1322,10 @@ let G=null,timer=null;
 function buildQs(keys,N){
   const qs=[],seen=new Set(),bags={};let guard=0;
   while(qs.length<N&&guard<N*40){guard++;const key=rnd(keys);const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
-    if(!bags[key]||!bags[key].length)bags[key]=shuf(grp);const it=bags[key].pop();let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}q=qFix(q,label);
-    if(!q||q.a==null||(q.o&&q.o.some(x=>x==null)))continue;if(seen.has(q.k)&&guard<N*15)continue;if(qs.length&&qs[qs.length-1].k===q.k)continue;
+    // baralho guardado por conjunto e nível: nenhum item se repete até o baralho acabar (mesmo entre jogos)
+    if(!S.deck)S.deck={};const dk=key+'|'+L;let d=S.deck[dk];if(!d||d.n!==grp.length||!d.r||!d.r.length)d=S.deck[dk]={n:grp.length,r:shuf([...grp.keys()])};
+    const ix=d.r.pop();const it=grp[ix];let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}q=qFix(q,label);
+    if(!q||q.a==null||(q.o&&q.o.some(x=>x==null)))continue;if((seen.has(q.k)&&guard<N*15)||(qs.length&&qs[qs.length-1].k===q.k)){d.r.unshift(ix);continue}
     seen.add(q.k);q.L=L;q.tid=t;q.sk=key;qs.push(q)}
   return qs;
 }
@@ -1419,8 +1441,19 @@ function ansView(q,v,good){
 }
 function next(){if(G.i>=G.qs.length-1)finish();else{G.i++;showQ()}}
 $('#qNext').onclick=next;
+// Info: abre a ficha da enciclopédia do item (a mesma em todo o lado); se não houver ficha, mostra um resumo com a Wikipédia
+function infoSheet(name){
+  try{if(typeof renderList!=='function'||typeof eTab==='undefined')return false;
+    const tabs=(typeof TABS==='function'?TABS():TABS).map(t=>t[0]);const s0=$('#eSearch').value,t0=eTab;const n=normFull(name);
+    for(const t of [t0].concat(tabs.filter(x=>x!==t0))){eTab=t;$('#eSearch').value=name;renderList();
+      const it=[...$$('#eList .it')].find(x=>{const bb=x.querySelector('b');return bb&&normFull(bb.textContent)===n});
+      if(it){window.__infoQ=1;it.click();setTimeout(()=>{eTab=t0;$('#eSearch').value=s0;try{if(typeof drawTabs==='function')drawTabs()}catch(e){}renderList()},50);return true}}
+    eTab=t0;$('#eSearch').value=s0;renderList();}catch(e){}
+  return false}
 $('#qInfo').onclick=e=>{e.stopPropagation();if(!G)return;const q=G.qs[G.i];const a=uniq((q.acc||[q.a]).map(x=>label(q,x)));const w=(LANG==='en'?'en':'pt');
+  if(infoSheet(a[0]))return;
   modal(`<h2>${esc(a.join(TT(' ou ',' or ')))}</h2>${q.info?`<p>${esc(q.info)}</p>`:''}<p><a class="lnk" target="_blank" rel="noopener" href="https://${w}.wikipedia.org/w/index.php?search=${encodeURIComponent(a[0])}">Wikipédia ›</a></p><button class="btn" data-m="x">OK</button>`,()=>closeModal())};
+$('#sBack').addEventListener('click',e=>{if(window.__infoQ){e.stopPropagation();window.__infoQ=0;go('quiz')}});
 
 $('#qRep').onclick=()=>{if(!G||!G.qs)return;const q=G.qs[G.i];const en=LANG==='en';modal(qRepHtml(en,false),async m=>{if(m==='x'){closeModal();return}const ok=await qRepSend('gc',SB,SBK,m,qRepPayload(q,label(q,q.a)),S&&S.nick,LANG);closeModal();toast(ok?(en?'Thanks! We will check this question.':'Obrigado! Vamos rever esta pergunta.'):(en?'No connection. Try again later.':'Sem ligação. Tenta mais tarde.'))})};
 $('#qFbRep').textContent=TT('⚑ Pergunta errada? Reportar','⚑ Wrong question? Report it');$('#qFbRep').onclick=()=>$('#qRep').click();
@@ -1454,7 +1487,7 @@ function finish(){
   $('#rScore').textContent=G.ok+' / '+n;
   $('#rStars').innerHTML='★'.repeat(stars)+'<span style="opacity:.35">'+'★'.repeat(3-stars)+'</span>';
   $('#rMsg').innerHTML=`+${fmt(G.xp)} XP · 🎁 ${TT('bónus','bonus')} ×${multTxt(bonusPicks(false))}`+(G.adv.length?'<br>'+G.adv.map(esc).join('<br>'):'');
-  $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class="c">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(' ou '):label(m.q,m.q.a))}</span> <span class="w">${esc(m.given)}</span></li>`).join('')}</ul><p class="muted" style="font-size:13px">No treino as pistas são grátis e ganhas mais uma escolha no bónus.</p>`:'<h3>Sem erros. Excelente!</h3>';
+  $('#rMist').innerHTML=G.miss.length?`<h3>${G.miss.length} ${G.miss.length===1?'pergunta para treinar':'perguntas para treinar'}</h3><ul>${G.miss.map(m=>`<li>${esc(m.q.q)}<br><span class="c">${esc(m.q.acc&&m.q.acc.length>1?m.q.acc.join(' ou '):label(m.q,m.q.a))}</span> <span class="w">${esc(m.given)}</span></li>`).join('')}</ul><p class="muted" style="font-size:13px">No treino as pistas são grátis e os prémios do bónus ficam 10% maiores.</p>`:'<h3>Sem erros. Excelente!</h3>';
   $('#rRow1').style.display=G.miss.length?'':'none';$('#rRow2').style.display=G.miss.length?'none':'';
   go('result');
 }
@@ -1565,7 +1598,7 @@ async function loadRank(){
     }).catch(()=>{});
   }
 }
-let RT={k:'all',key:'',page:0,pl:null,n:0};const RTP=25;
+let RT={k:'all',key:'',page:0,pl:null,n:0};const RTP=10;
 async function loadTop(k,page,pl){
   const x=rkKinds().find(y=>y.k===k);RT={k,key:x.key,page:page||0,pl:pl||null,t:x.t,n:RT.n};
   $('#rkCards').style.display='none';$('#rkTopW').style.display='';$('#rkTopH').textContent='Top · '+x.t+(RT.pl?' · '+(placeName(RT.pl)||''):'');
@@ -1715,6 +1748,39 @@ $('#hpFb').onclick=()=>{
     catch(e){$('#fbErr').textContent='Sem ligação. Tenta mais tarde.'}});
 };
 
+
+
+// ===== ecrãs sem deslizar: o conteúdo que não cabe passa para páginas (« ‹ n | N › ») =====
+const AP_SEL=['#eList','#sBody','#qList','#aGrid','#rMist','#help .set','#settings .set','#shop .shop','#pzBody'];
+const apSt=new Map();
+function apRun(el){
+  if(!el||!el.offsetParent)return;const st=apSt.get(el)||{p:0};apSt.set(el,st);st.busy=1;
+  const old=el.querySelector(':scope>.appg');if(old)old.remove();
+  let kids=[...el.querySelectorAll('*')];kids.forEach(k=>{if(k.style.display==='none'&&k.dataset.aph)k.style.display='';delete k.dataset.aph});
+  el.style.overflow='hidden';el.style.position='relative';
+  const H=el.clientHeight-56;
+  // divide tabelas compridas em várias
+  for(const k of kids){if(k.offsetHeight>H&&k.querySelector('table')){const t=k.querySelector('table');const rows=[...t.rows];if(rows.length<2)continue;const rh=k.offsetHeight/rows.length;const per=Math.max(1,Math.floor(H/rh)-1);if(rows.length<=per)continue;
+    const parts=[];for(let i=0;i<rows.length;i+=per){const c=k.cloneNode(true);const ct=c.querySelector('table');[...ct.rows].forEach((r,j)=>{if(j<i||j>=i+per)r.remove()});parts.push(c)}k.replaceWith(...parts)}}
+  // itens: filhos diretos; um filho mais alto do que o ecrã (lista, bloco de texto) é dividido nos seus próprios filhos
+  const flat=(arr,d)=>arr.flatMap(k=>d<3&&(k.offsetHeight>H||k.scrollHeight>k.clientHeight+2)&&k.children.length>1&&!k.matches('table,tr,svg')?flat([...k.children],d+1):[k]);
+  kids=flat([...el.children].filter(k=>!k.classList.contains('appg')),0);
+  const top0=el.getBoundingClientRect().top+parseFloat(getComputedStyle(el).paddingTop||0);
+  const pages=[];let cur=[],start=null;
+  for(const k of kids){const r=k.getBoundingClientRect();const t=r.top-top0,bt=r.bottom-top0;if(start==null)start=t;
+    if(cur.length&&bt-start>H&&t>start+1){pages.push(cur);cur=[];start=t}cur.push(k)}
+  if(cur.length)pages.push(cur);
+  if(pages.length<=1){el.style.overflow='';st.busy=0;return}
+  st.n=pages.length;st.p=Math.min(st.p,pages.length-1);
+  kids.forEach(k=>{k.style.display='none';k.dataset.aph=1});pages[st.p].forEach(k=>{k.style.display='';delete k.dataset.aph});
+  const pg=document.createElement('div');pg.className='appg';
+  pg.innerHTML=`<button data-ap="0"${st.p?'':' disabled'}>«</button><button data-ap="${st.p-1}"${st.p?'':' disabled'}>‹</button><span>${st.p+1} | ${pages.length}</span><button data-ap="${st.p+1}"${st.p<pages.length-1?'':' disabled'}>›</button><button data-ap="${pages.length-1}"${st.p<pages.length-1?'':' disabled'}>»</button>`;
+  pg.onclick=e=>{const x=e.target.closest('[data-ap]');if(!x||x.disabled)return;e.stopPropagation();st.p=+x.dataset.ap;apRun(el)};
+  el.appendChild(pg);setTimeout(()=>{st.busy=0},0);
+}
+function apAll(){AP_SEL.forEach(s=>{const el=$(s);if(el&&el.offsetParent&&el.dataset.apd){delete el.dataset.apd;apRun(el)}})}
+function apWatch(){AP_SEL.forEach(s=>{const el=$(s);if(!el)return;el.dataset.apd=1;new MutationObserver(()=>{const st=apSt.get(el);if(st&&st.busy)return;if(st)st.p=0;el.dataset.apd=1;clearTimeout(el._apT);el._apT=setTimeout(()=>{if(el.offsetParent){delete el.dataset.apd;apRun(el)}},30)}).observe(el,{childList:true})})}
+apWatch();addEventListener('resize',()=>AP_SEL.forEach(s=>{const el=$(s);if(el){el.dataset.apd=1}})||setTimeout(apAll,100));
 
 // ================= ENCICLOPÉDIA =================
 const TABS=()=>[['ani',TT('Animais','Animals'),['mam','ave','rep','anf','mar','ins']],['pla',TT('Plantas','Plants'),['arv','cog','fru']],['cor',TT('Corpo humano','Human body'),['mus','oss','ner']],['ter',TT('Terra','Earth'),['gem','roc','din']],['ele',TT('Elementos','Elements'),['els']],['fis',TT('Física e matemática','Physics and maths'),['uni','lei','teo']],['esp',TT('Constelações','Constellations'),['con']],['tec',TT('Técnica','Technology'),['maq','inv']],['cie',TT('Cientistas','Scientists'),['cie','exp']]];
