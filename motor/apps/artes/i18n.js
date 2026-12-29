@@ -36,7 +36,7 @@ const P=[
 ['Toca num nível aberto para jogar esse conjunto nesse nível (os níveis mais baixos dão menos XP). Toca no nível aceso para tirar o conjunto do jogo. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um','Tap an unlocked level to play that set at that level (lower levels give less XP). Tap the lit level to take the set out of the game. Each time you level up you unlock a new set or raise the difficulty of one'],
 ['O Bónus ×3 multiplica os prémios do próximo bónus no fim de um jogo. Tens','Bonus ×3 multiplies the rewards of the next bonus at the end of a game. You have'],
 ['Encontra os 50 pares de imagens; quanto mais rápido acabares, mais caixas escolhes no fim (com prémios a dobrar).','Find the 50 pairs of pictures; the faster you finish, the more boxes you pick at the end (with double rewards).'],
-['peças. Ganham-se no bónus e nos baús. Toca para ver o puzzle e os que já completaste.','pieces. Win them in the bonus and in chests. Tap to see the puzzle and the ones you have completed.'],
+['peças. Ganham-se no bónus e ao subir de nível. Toca para ver o puzzle e os que já completaste.','pieces. Win them in the bonus and when you level up. Tap to see the puzzle and the ones you have completed.'],
 ['Treino concluído! +1 escolha no bónus','Training complete! +1 bonus pick'],
 ['Missão diária: +1 baú e +2 pistas','Daily quest: +1 chest and +2 hints'],
 ['% de XP. As gerais contam em todas as perguntas (agora +','% XP. General ones count on every question (now +'],

@@ -514,6 +514,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pz .g i{background:#fff;border:.5px solid #dfe6f2}.pz .g i.got{background:transparent;border-color:transparent}
 .pz.big{width:100%;height:auto;aspect-ratio:2/1}
 .puz{cursor:pointer}
+.pzc{padding:10px;display:flex;flex-direction:column;gap:6px;text-align:center}.pzsv{width:100%;height:auto;display:block;border-radius:6px;background:#e6d8bb}.pzt{font-size:16px;margin-top:4px}.pzi{font-size:13px}.pzm{font-size:15px;margin-top:2px}.pzc .tpg{justify-content:center}
 .pzgal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pzgal button{padding:6px;display:flex;flex-direction:column;gap:4px;color:var(--ink)}.pzgal img{width:100%;height:90px;object-fit:cover;border-radius:6px}.pzgal span{font-size:12.5px;font-weight:800;line-height:1.15}
 .sitems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:340px}
 .si{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
@@ -826,7 +827,7 @@ const P=[
 ['Toca num nível aberto para jogar esse conjunto nesse nível (os níveis mais baixos dão menos XP). Toca no nível aceso para tirar o conjunto do jogo. Cada vez que sobes de nível abres um conjunto novo ou sobes a dificuldade de um','Tap an unlocked level to play that set at that level (lower levels give less XP). Tap the lit level to take the set out of the game. Each time you level up you unlock a new set or raise the difficulty of one'],
 ['O Bónus ×3 multiplica os prémios do próximo bónus no fim de um jogo. Tens','Bonus ×3 multiplies the rewards of the next bonus at the end of a game. You have'],
 ['Encontra os 50 pares de imagens; quanto mais rápido acabares, mais caixas escolhes no fim (com prémios a dobrar).','Find the 50 pairs of pictures; the faster you finish, the more boxes you pick at the end (with double rewards).'],
-['peças. Ganham-se no bónus e nos baús. Toca para ver o puzzle e os que já completaste.','pieces. Win them in the bonus and in chests. Tap to see the puzzle and the ones you have completed.'],
+['peças. Ganham-se no bónus e ao subir de nível. Toca para ver o puzzle e os que já completaste.','pieces. Win them in the bonus and when you level up. Tap to see the puzzle and the ones you have completed.'],
 ['Treino concluído! +1 escolha no bónus','Training complete! +1 bonus pick'],
 ['Missão diária: +1 baú e +2 pistas','Daily quest: +1 chest and +2 hints'],
 ['% de XP. As gerais contam em todas as perguntas (agora +','% XP. General ones count on every question (now +'],
@@ -1090,14 +1091,14 @@ function go(id){
   if(id!==cur&&['rank','settings','help'].includes(id))prevScr=cur;
   cur=id;$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
   setTimeout(()=>{if(typeof apAll==='function')apAll()},20);
-  if(id==='hub')renderHub();if(id==='menu')renderMenu();
+  if(id==='hub')renderHub();if(id==='menu')renderMenu();if(id==='sum')setTimeout(pzNow,600);
   if(id!=='quiz'&&id!=='sheet'&&window.__reloadLater){location.reload()}
 }
 window.__inGame=()=>cur==='quiz'||cur==='bonus'||cur==='memo';
 
 // ================= XP, RECURSOS, MISSÕES, CONQUISTAS =================
 function addXP(n){
-  if(!n)return;const before=lvlInfo(S.xp).L;S.xp+=n;const after=lvlInfo(S.xp).L;if(after>before){S.unl=(S.unl||0)+(after-before);toast('Subiste ao nível '+after+'!')}S.xpw+=n;const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};S.wk.xp+=n;ppAdd(n);
+  if(!n)return;const before=lvlInfo(S.xp).L;S.xp+=n;const after=lvlInfo(S.xp).L;if(after>before){S.unl=(S.unl||0)+(after-before);const k=after-before;let pz='';if(S.lvPz!=null){fixPuzzle();addPieces(k);S.lvPz=after;pz=k>1?TT(` +${k} peças de puzzle`,` +${k} puzzle pieces`):TT(' +1 peça de puzzle',' +1 puzzle piece')}toast('Subiste ao nível '+after+'!'+pz)}S.xpw+=n;const w=isoWeek();if(S.wk.w!==w)S.wk={w,xp:0};S.wk.xp+=n;ppAdd(n);
   ensureQuests();S.q.xp.got+=n;
 }
 // XP do ano, do mês e do dia (para os rankings)
@@ -1113,12 +1114,17 @@ function addPieces(n){
   for(let i=0;i<n;i++){if(!S.pz||!PH[S.pz.id])S.pz=newPz();S.pz.n++;
     if(S.pz.n>=PZN){S.st.puzzles++;S.pzq.push(S.pz.id);S.pzDone.push({id:S.pz.id,d:today()});toast('Puzzle completo: '+nm(PH[S.pz.id])+'!');S.pz=newPz()}}
 }
+const _addPz=addPieces;addPieces=function(n){const k=(S.pzq||[]).length;_addPz(n);if((S.pzq||[]).length>k)setTimeout(pzNow,700)};
 // puzzle completo: mostrar o sítio e abrir as caixas com prémios a dobrar
 function puzzleDone(){
   const id=S.pzq.shift();save();const p=PH[id];
-  modal(`<h2>Puzzle completo!</h2>${placeInfo(p)}<button class="btn" data-m="ok">Abrir prémios</button>`,()=>{closeModal();startBonus(4,2,'Prémio do puzzle')});
+  if(!p){save();return}
+  modal(`<h2>${TT('Puzzle completo!','Puzzle complete!')}</h2>${pzSvg(id,new Set([...Array(PZN).keys()]))}<p style="margin-top:8px"><b>${esc(nm(p))}</b></p><p class="muted" style="font-size:13px">${esc([p.mn,p.d].filter(Boolean).join(' · '))}</p><button class="btn" data-m="ok">${TT('Receber prémio','Claim prize')}</button>`,()=>{closeModal();B_PREV=B&&B.left<=0&&B.game&&B.game.qs?B:null;startBonus(4,3,TT('Prémio do puzzle','Puzzle prize'))});
   $('#modal').dataset.lock=1;
 }
+// puzzle completo: mostrar logo (exceto a meio de uma pergunta, da memória ou antes de escolher a caixa do bónus)
+function pzNow(){if(S.pzq&&S.pzq.length&&!$('#modal').classList.contains('on')&&cur!=='quiz'&&cur!=='memo'&&!(cur==='bonus'&&B&&B.left>0))puzzleDone()}
+let B_PREV=null;
 function openChest(){
   if(S.chests<1)return null;S.chests--;S.st.chests++;ensureQuests();S.q.ch.got++;
   const r=Math.random();let out=[];addXP(1800);out.push('+1 800 XP');
@@ -1140,14 +1146,14 @@ function claimable(){ensureQuests();let n=0;for(const k in QDEF){const q=S.q[k];
 function renderQuests(){
   ensureQuests();const d=S.q.d;
   const card=(id,t,desc,got,need,rw,can,done)=>`<div class="qc tile"><div class="t"><b>${t}</b>${done?'<span class="pill">Feita</span>':''}</div><p>${desc}</p><div class="pbar"><i style="width:${Math.min(100,got/need*100)}%"></i></div><div class="ft"><span>${fmt(Math.min(got,need))} / ${fmt(need)} · Prémio: ${rw}</span>${can?`<button class="btn" data-claim="${id}">Receber</button>`:''}</div></div>`;
-  let h=card('d','Missão diária',`Acerta ${d.need} respostas em: ${d.tp.map(i=>TP[i].t()).join(', ')}.`,d.got,d.need,'Bónus ×5',!d.done&&d.got>=d.need,d.done);
+  let h=card('d','Missão diária',`Acerta ${d.need} respostas em: ${d.tp.map(i=>TP[i].t()).join(', ')}.`,d.got,d.need,'Bónus ×8',!d.done&&d.got>=d.need,d.done);
   for(const k in QDEF){const q=S.q[k],D=QDEF[k];h+=card(k,D.t+' '+(q.t+1),D.d(q),q.got,D.need(q),D.rw,q.got>=D.need(q),false)}
   h+=`<p class="muted" style="font-size:13px;padding:0 4px">Cada missão cumprida abre o bónus e aparece logo uma nova. A diária renova-se todos os dias e dá prémios maiores.</p>`;
   $('#qList').innerHTML=h;
 }
 $('#qList').onclick=e=>{const b=e.target.closest('[data-claim]');if(!b)return;const k=b.dataset.claim;ensureQuests();
   // cada missão cumprida abre o bónus (a diária com prémios maiores); aparece logo uma nova
-  let m=0,t='';if(k==='d'){const d=S.q.d;if(d.done||d.got<d.need)return;d.done=1;m=5;t=TT('Missão diária','Daily quest')}
+  let m=0,t='';if(k==='d'){const d=S.q.d;if(d.done||d.got<d.need)return;d.done=1;m=8;t=TT('Missão diária','Daily quest')}
   else{const q=S.q[k],D=QDEF[k];if(q.got<D.need(q))return;q.got-=D.need(q);q.t++;m=D.m;t=D.t}
   S.st.quests++;save();checkAch();B_RET='quests';startBonus(m,1,t)};
 // Conquistas como na Atom: cada nível dá +0,25% de XP.
@@ -1205,19 +1211,45 @@ function renderPuz(){
    <h3 style="font-size:17px;flex:none">Puzzles completos (${S.pzDone.length})</h3>
    ${S.pzDone.length?`<div class="pzgal">${S.pzDone.slice().reverse().map(x=>PH[x.id]?`<button class="tile" data-pz="${x.id}"><img src="${photoUrl(x.id)}" alt="" loading="lazy"><span>${esc(nm(PH[x.id]))}</span></button>`:'').join('')}</div>`:'<p class="muted">Ainda não completaste nenhum puzzle.</p>'}`;
 }
+// página do puzzle: imagem com as peças em falta em forma de peça de puzzle; páginas para o atual e os completos
+function pzRand(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+function pzPaths(seed){const C=10,R=5,W=100,rnd=pzRand(seed);
+  const H=[...Array(R+1)].map((_,r)=>[...Array(C)].map(()=>r&&r<R?(rnd()<.5?1:-1):0)),V=[...Array(R)].map(()=>[...Array(C+1)].map((_,c)=>c&&c<C?(rnd()<.5?1:-1):0));
+  // aresta de (x0,y0) a (x1,y1); d = lado da saliência (perpendicular), 0 = reta
+  const E=(x0,y0,x1,y1,d)=>{if(!d)return`L${x1} ${y1}`;const dx=x1-x0,dy=y1-y0,nx=-dy*d,ny=dx*d,P=(u,v)=>`${(x0+dx*u+nx*v).toFixed(1)} ${(y0+dy*u+ny*v).toFixed(1)}`;
+    return`C${P(.35,0)} ${P(.45,.05)} ${P(.4,.15)}C${P(.35,.25)} ${P(.45,.35)} ${P(.5,.35)}C${P(.55,.35)} ${P(.65,.25)} ${P(.6,.15)}C${P(.55,.05)} ${P(.65,0)} ${x1} ${y1}`};
+  const out=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++){const x=c*W,y=r*W;
+    out.push(`M${x} ${y}`+E(x,y,x+W,y,-H[r][c])+E(x+W,y,x+W,y+W,-V[r][c+1])+E(x+W,y+W,x,y+W,H[r+1][c])+E(x,y+W,x,y,V[r][c])+'Z')}
+  return out}
+let pzPg=0;
+function pzSvg(id,got){const P=pzPaths(id);
+  return `<svg class="pzsv" viewBox="-2 -2 1004 504"><defs><filter id="pzp"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .82  0 0 0 0 .74  0 0 0 0 .6  0 0 0 .35 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter></defs>
+   <image href="${photoUrl(id)}" width="1000" height="500" preserveAspectRatio="xMidYMid slice"/>
+   <g fill="#e6d8bb" filter="url(#pzp)">${P.map((d,i)=>got.has(i)?'':`<path d="${d}"/>`).join('')}</g>
+   <g fill="none" stroke="#000" stroke-opacity=".38" stroke-width="1.6">${P.map(d=>`<path d="${d}"/>`).join('')}</g>
+   <rect x="0" y="0" width="1000" height="500" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="3"/></svg>`}
+renderPuz=function(){
+  fixPuzzle();const done=S.pzDone.slice().reverse().filter(x=>PH[x.id]);const pages=1+done.length;pzPg=Math.min(Math.max(0,pzPg),pages-1);
+  let body;
+  if(pzPg===0){body=`${pzSvg(S.pz.id,new Set(S.pz.ord.slice(0,S.pz.n)))}<p class="pzt"><b>${TT('Puzzle atual','Current puzzle')}</b> · ${S.pz.n} ${TT('de','of')} ${PZN} ${TT('peças','pieces')}</p><p class="muted pzi">${TT('As peças ganham-se no bónus e ao subir de nível (1 por nível). Quando completares o puzzle descobres o que é e ganhas prémios.','You win pieces in the bonus and when you level up (1 per level). Complete the puzzle to find out what it is and win prizes.')}</p>`}
+  else{const x=done[pzPg-1],p=PH[x.id];body=`${pzSvg(x.id,new Set([...Array(PZN).keys()]))}<button class="b2 pzt" data-pz="${x.id}">${esc(nm(p))}</button><p class="muted pzi">${TT('Completado a','Completed on')} ${new Date(x.d+'T12:00').toLocaleDateString((LANG==='en'?'en-GB':'pt-PT'))}</p>`}
+  $('#pzBody').innerHTML=`<div class="tile pzc">${body}
+   <div class="tpg"><button data-pp="0"${pzPg?'':' disabled'}>«</button><button data-pp="${pzPg-1}"${pzPg?'':' disabled'}>‹</button><span>${pzPg+1} | ${pages}</span><button data-pp="${pzPg+1}"${pzPg<pages-1?'':' disabled'}>›</button><button data-pp="${pages-1}"${pzPg<pages-1?'':' disabled'}>»</button></div>
+   <p class="pzm">🏅 <b>${done.length}</b> ${done.length===1?TT('puzzle completo','puzzle completed'):TT('puzzles completos','puzzles completed')}</p></div>`};
+$('#pzBody').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b||b.disabled)return;pzPg=+b.dataset.pp;renderPuz()});
 $('#pzBody').onclick=e=>{const b=e.target.closest('[data-pz]');if(!b)return;const x=S.pzDone.find(y=>y.id===b.dataset.pz);
   modal(`<h2>Puzzle completo</h2>${placeInfo(PH[b.dataset.pz])}${x?`<p class="muted" style="font-size:12px">Completado a ${new Date(x.d+'T12:00').toLocaleDateString((LANG==='en'?'en-GB':'pt-PT'))}</p>`:''}<button class="btn" data-m="ok">Fechar</button>`,()=>closeModal())};
 function renderShop(){
   fixPuzzle();const p=PH[S.pz.id];
   $('#sWallet').innerHTML=`<span class="res">${ICO.hint} ${S.hints} pistas</span><span class="res">${ICO.chest} ${S.chests} baús</span>`;
-  $('#sPuz').innerHTML=`${pzGrid()}<div><b style="font-family:var(--fh);font-size:17px">Puzzle</b><p class="muted" style="font-size:13px">${S.pz.n} de ${PZN} peças. Ganham-se no bónus e nos baús. Toca para ver o puzzle e os que já completaste.</p></div>`;
+  $('#sPuz').innerHTML=`${pzGrid()}<div><b style="font-family:var(--fh);font-size:17px">Puzzle</b><p class="muted" style="font-size:13px">${S.pz.n} de ${PZN} peças. Ganham-se no bónus e ao subir de nível. Toca para ver o puzzle e os que já completaste.</p></div>`;
   $('#sItems').innerHTML=SHOP.map(s=>`<div class="si tile"><b>${s.t}</b><small>${s.c}</small><button class="btn" data-buy="${s.id}" ${s.ok()?'':'disabled'}>${s.id==='memo'?'Jogar':s.id==='open'?'Abrir':'Trocar'}</button></div>`).join('');
 }
-$('#sPuz').onclick=()=>{renderPuz();go('puz')};
+$('#sPuz').onclick=()=>{pzPg=0;renderPuz();go('puz')};
 $('#sItems').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.buy);if(!s.ok())return;s.buy();save();checkAch();renderShop();if(s.id!=='open'&&s.id!=='memo')toast('Feito: '+s.t)};
 
 // ================= MENU E HUB =================
-function renderMenu(){const li=lvlInfo(S.xp);$('#mSub').textContent='Nível '+li.L+(S.nick?' · '+S.nick:'')}
+function renderMenu(){const li=lvlInfo(S.xp);$('#mSub').textContent='Nível '+li.L+(S.nick?' · '+S.nick:'');if(cur==='menu')setTimeout(()=>{if(cur==='menu')go('hub')},0)}
 function renderHub(){
   const li=lvlInfo(S.xp);
   $('#hLvl').innerHTML=SHIELD(li.L);$('#hName').textContent=S.nick||TT('Jogador','Player');
@@ -1229,11 +1261,14 @@ function renderHub(){
   $('#hX3').style.display=S.x3?'':'none';$('#hX3').textContent='Bónus ×3'+(S.x3>1?' ('+S.x3+')':'');
   const c=claimable();$('#hQb').style.display=c?'':'none';$('#hQb').textContent=c;
   $('#hUnlB').style.display=S.unl>0?'':'none';$('#hUnl').textContent=S.unl;
+  // 1 peça de puzzle por cada nível subido; quem já jogava recebe as peças dos níveis que já subiu
+  if(S.lvPz==null&&!$('#modal').classList.contains('on')){const L=lvlInfo(S.xp).L;S.lvPz=L;if(L>1){fixPuzzle();addPieces(L-1);save();
+    modal(`<h2>${TT('Peças de puzzle!','Puzzle pieces!')}</h2><p style="font-size:40px">🧩</p><p>${TT('Agora ganhas 1 peça de puzzle por cada nível que sobes.','You now get 1 puzzle piece for every level you reach.')}</p><p><b>${TT(`Recebeste ${L-1} ${L-1>1?'peças':'peça'} pelos níveis que já subiste.`,`You received ${L-1} ${L-1>1?'pieces':'piece'} for the levels you already reached.`)}</b></p><button class="btn" data-m="ok">${TT('Continuar','Continue')}</button>`,()=>{closeModal();renderHub()});return}save()}
   if(S.pzq&&S.pzq.length&&!$('#modal').classList.contains('on')){puzzleDone();return}
   dailyBonus();
 }
 function hubMenu(){
-  const it=[['prof',TT('Perfil','Profile')],['shop',TT('Loja','Shop')],['memo',TT('Jogo de memória','Memory game')],['trainSaved',(S.err.length?`${TT('Treinar erros','Practise mistakes')} (${S.err.length})`:TT('Treinar erros','Practise mistakes'))],['puz',TT('Puzzle','Puzzle')],['settings',TT('Definições','Settings')],['help',TT('Ajuda','Help')],['home',TT('Ecrã inicial','Home screen')]];
+  const it=[['prof',TT('Perfil','Profile')],['shop',TT('Loja','Shop')],['memo',TT('Jogo de memória','Memory game')],['trainSaved',(S.err.length?`${TT('Treinar erros','Practise mistakes')} (${S.err.length})`:TT('Treinar erros','Practise mistakes'))],['puz',TT('Puzzle','Puzzle')],['settings',TT('Definições','Settings')],['help',TT('Ajuda','Help')]];
   modal(`<h2>Menu</h2><div class="mlist">${it.map(([a,t])=>`<button class="btn alt" data-m="${a}">${esc(t)}</button>`).join('')}</div><button class="btn" data-m="x">${TT('Fechar','Close')}</button>`,m=>{closeModal();if(m==='x')return;if(m==='home'){go('menu');return}const f=document.createElement('button');f.dataset.act=m;f.style.display='none';document.body.appendChild(f);f.click();f.remove()});
 }
 function dailyBonus(){
@@ -1251,7 +1286,7 @@ document.addEventListener('click',e=>{
   if(act==='quick'){renderNg();go('ng')}
   else if(act==='memo'){startMemo()}
   else if(act==='prof'){pfPage=0;renderProf();go('prof')}
-  else if(act==='puz'){renderPuz();go('puz')}
+  else if(act==='puz'){pzPg=0;renderPuz();go('puz')}
   else if(act==='topics'){tView=null;tPage=0;go('topics');renderTopics()}
   else if(act==='enc'){renderList();go('enc')}
   else if(act==='quests'){renderQuests();go('quests')}
@@ -1531,17 +1566,26 @@ $('#rBonus').onclick=()=>startBonus(bonusPicks(false));
 // ================= BÓNUS =================
 let B=null;
 const GIFT='<svg class="gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9h18v4H3zM5 13h14v8H5zM12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>';
-function rollReward(){const r=Math.random();
-  if(r<.25)return{t:'xp',n:1200};if(r<.45)return{t:'xp',n:3000};if(r<.55)return{t:'xp',n:6000};
-  if(r<.73)return{t:'h',n:1};if(r<.80)return{t:'h',n:2};if(r<.88)return{t:'c',n:1};return{t:'p',n:ri(1,3)}}
+// prémios do bónus: valores sorteados (não fixos), com prémios altos e raros; escalam com o multiplicador
+// (nº de perguntas e acerto; ×3; memória; missões). m=1 ≈ jogo de 10 perguntas.
+const sig2=v=>{if(v<100)return Math.round(v/10)*10||10;const e=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/e)*e};
+const lu=(a,b)=>a*Math.pow(b/a,Math.random()); // uniforme em escala log
+function rollReward(m){m=m||1;const r=Math.random(),q=Math.random();
+  // prémio enorme e raro (até 100 pistas ou 100 baús): mais provável quanto maior o multiplicador
+  const jack=Math.min(.6,.012+.014*m);
+  if(r<.62){const v=q<.75?lu(700,5000):q<.95?lu(5000,12000):lu(15000,40000);return{t:'xp',n:sig2(v*m)}}
+  if(r<.80){if(q<jack)return{t:'h',n:Math.round(lu(20,100))};let n=Math.max(1,Math.round(lu(.8,1.6)*m));if(q<.08+jack)n*=ri(2,3);return{t:'h',n:Math.min(n,100)}}
+  if(r<.94){if(q<jack)return{t:'c',n:Math.round(lu(20,100))};let n=Math.max(1,Math.round(lu(.4,1.2)*m));if(q<.06+jack)n*=4;return{t:'c',n:Math.min(n,100)}}
+  // peças: normalmente 1; 2 ou 3 é raro (mais provável com mais perguntas)
+  const p2=Math.min(.6,.08+.035*m);return{t:'p',n:q<p2*.35?3:q<p2?2:1}}
 const rwTxt=r=>r.t==='xp'?`+${fmt(r.n)} XP`:r.t==='h'?`+${r.n} ${r.n>1?'pistas':'pista'}`:r.t==='c'?`+${r.n} ${r.n>1?'baús':'baú'}`:`+${r.n} ${r.n>1?'peças':'peça'}`;
 function startBonus(picks,extra,title){
   clearInterval(timer);
   let x3=S.x3>0?3:1;if(x3>1)S.x3--;const mult=Math.round((picks||1)*x3*(extra||1)*10)/10;save();$('#bTitle').textContent=title||TT('Bónus','Bonus');
   const flags=shuf(RANK.filter(m=>hasImg(m,'f'))).slice(0,25);
-  const sc=r=>({...r,n:r.t==='xp'?Math.round(r.n*mult/10)*10:Math.max(1,Math.round(r.n*mult))});
+  
   const pg=G&&G.mode==='play'?G:G&&G.from;
-  B={left:1,mult:1,show:mult,game:title||B_RET?null:pg,boxes:flags.map(m=>({m,r:sc(rollReward()),open:false}))};
+  B={left:1,mult:1,show:mult,game:title||B_RET?null:pg,boxes:flags.map(m=>({m,r:rollReward(mult),open:false}))};
   $('#bX3').style.display='none';
   $('#bSub').innerHTML=B.game&&B.game.qs?`${B.game.qs.length} ${TT('perguntas','questions')} · ${B.game.ok} ${TT('certas','right')} → ${TT('prémios','prizes')} <b>×${multTxt(mult)}</b>`:(mult!==1?`${TT('prémios','prizes')} <b>×${multTxt(mult)}</b>`:'');
   $('#bGrid').innerHTML=B.boxes.map((b,i)=>`<button class="box" data-b="${i}" aria-label="Caixa ${i+1}"><span class="bow"></span>${cleanTag(b.m.id,'f')}</button>`).join('');
@@ -1556,7 +1600,7 @@ $('#bGrid').onclick=e=>{const el=e.target.closest('[data-b]');if(!el||!B||B.left
   $('#bPick').innerHTML=`<div class="bpk">${cleanTag(b.m.id,'f')}<b>${esc(typeof b.m.n==='string'?b.m.n:typeof itemName==='function'?itemName(b.m):nm(b.m))}</b>${cleanTag(b.m.id,'f')}</div><p class="bpr">${rwTxt(b.r)}</p>`;
   setTimeout(()=>{B.boxes.forEach((x,i)=>{if(!x.open){const e2=$('#bGrid').children[i];e2.className='box open dim';e2.innerHTML=boxHtml(x)}})},500);checkAch();submitScore()};
 let B_RET=null;
-$('#bDone').onclick=()=>{const bb=B;B=null;const r=B_RET;B_RET=null;if(bb&&bb.game&&bb.game.qs){renderSum(bb);go('sum')}else if(r==='quests'){renderQuests();go('quests')}else go('hub')};
+$('#bDone').onclick=()=>{if(B_PREV){const pb=B_PREV;B_PREV=null;B=null;renderSum(pb);go('sum');return}const bb=B;B=null;const r=B_RET;B_RET=null;if(bb&&bb.game&&bb.game.qs){renderSum(bb);go('sum')}else if(r==='quests'){renderQuests();go('quests')}else go('hub')};
 // resumo do jogo
 function renderSum(bb){
   const p=bb.game,li=lvlInfo(S.xp),xb=p.xb||p.xp||0,pc=xb?Math.round((p.xp/xb-1)*100):0,bx=bb.got&&bb.got.r.t==='xp'?bb.got.r.n:0;
@@ -1591,7 +1635,7 @@ $('#mgGrid').onclick=e=>{const c=e.target.closest('.mc');if(!c||!MG||MG.lock)ret
 function endMemo(){
   clearInterval(MG.tm);const s=(Date.now()-MG.t0)/1000;MG=null;S.st.memo=(S.st.memo||0)+1;save();
   const picks=s<240?6:s<360?5:s<540?4:s<780?3:2;
-  modal(`<h2>Muito bem!</h2><p>Acabaste em <b>${Math.floor(s/60)} min ${Math.round(s%60)} s</b>.</p><p>${TT('Prémios do bónus','Bonus prizes')} <b>×${picks*2}</b>.</p><button class="btn" data-m="ok">Abrir caixas</button>`,()=>{closeModal();startBonus(picks,2,'Prémio da memória')});$('#modal').dataset.lock=1;
+  modal(`<h2>Muito bem!</h2><p>Acabaste em <b>${Math.floor(s/60)} min ${Math.round(s%60)} s</b>.</p><p>${TT('Prémios do bónus','Bonus prizes')} <b>×${picks*5}</b>.</p><button class="btn" data-m="ok">Abrir caixas</button>`,()=>{closeModal();startBonus(picks,5,'Prémio da memória')});$('#modal').dataset.lock=1;
 }
 $('#mgQuit').onclick=()=>{modal(`<h2>Sair?</h2><p>Se saíres perdes os 100 baús gastos.</p><button class="btn" data-m="x">Continuar a jogar</button><button class="btn alt" data-m="out">Sair</button>`,m=>{closeModal();if(m==='out'){clearInterval(MG&&MG.tm);MG=null;go('hub')}})};
 window.__inGame2=()=>cur==='memo';

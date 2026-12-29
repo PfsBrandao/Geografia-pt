@@ -420,6 +420,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pz .g i{background:#fff;border:.5px solid #dfe6f2}.pz .g i.got{background:transparent;border-color:transparent}
 .pz.big{width:100%;height:auto;aspect-ratio:2/1}
 .puz{cursor:pointer}
+.pzc{padding:10px;display:flex;flex-direction:column;gap:6px;text-align:center}.pzsv{width:100%;height:auto;display:block;border-radius:6px;background:#e6d8bb}.pzt{font-size:16px;margin-top:4px}.pzi{font-size:13px}.pzm{font-size:15px;margin-top:2px}.pzc .tpg{justify-content:center}
 .pzgal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pzgal button{padding:6px;display:flex;flex-direction:column;gap:4px;color:var(--ink)}.pzgal img{width:100%;height:90px;object-fit:cover;border-radius:6px}.pzgal span{font-size:12.5px;font-weight:800;line-height:1.15}
 .sitems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:340px}
 .si{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}

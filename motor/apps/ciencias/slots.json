@@ -127,7 +127,7 @@
 "    if(S.pz.n>=PZN){S.st.puzzles++;S.pzq.push(S.pz.id);S.pzDone.push({id:S.pz.id,d:today()});toast('Puzzle completo: '+nm(PH[S.pz.id])+'!');S.pz=newPz()}}"
 ],
 "game_c.js#3": [
-"  let h=card('d','Missão diária',`Acerta ${d.need} respostas em: ${d.tp.map(i=>TP[i].t()).join(', ')}.`,d.got,d.need,'Bónus ×5',!d.done&&d.got>=d.need,d.done);"
+"  let h=card('d','Missão diária',`Acerta ${d.need} respostas em: ${d.tp.map(i=>TP[i].t()).join(', ')}.`,d.got,d.need,'Bónus ×8',!d.done&&d.got>=d.need,d.done);"
 ],
 "game_c.js#4": [
 " {id:'zoo',t:'Zoólogo',tp:['mam','ave','rep','anf','mar','ins'],d:'animais'},",
