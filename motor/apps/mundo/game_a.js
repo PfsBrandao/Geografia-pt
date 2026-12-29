@@ -237,10 +237,10 @@ const T=[
    if(r<.75&&p.m&&L2(p.m)){const ms=uniq(NA('riv').filter(x=>x.m&&L2(x.m)).map(x=>L2(x.m)));return mk(L,TT(`Rio ${nm(p)}: foz?`,`${nm(p)} river: mouth?`),{t:'line',k:'riv',id:p.id},L2(p.m),shuf(ms),{U:ms,k:'rvm'+p.id})}
    return countryQ(L,p,TT(`Rio ${nm(p)}: país?`,`${nm(p)} river: country?`),{v:{t:'line',k:'riv',id:p.id}})}},
  {id:'lago',t:()=>TT('Lagos','Lakes'),size:13,items:()=>NA('lak'),gen(p,L,g){
-   if(Math.random()<.55)return mk(L,TT('Lago?','Lake?'),{t:'poly',k:'lak',id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('lak').map(nm)),{U:NA('lak').map(nm),k:'lk'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`${/^lago/i.test(nm(p))?nm(p):'Lago '+nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:'lak',id:p.id}})}},
- {id:'mare',t:()=>TT('Mares, oceanos e golfos','Seas, oceans and gulfs'),size:14,items:()=>NA('sea').concat(NA('gul')),gen(p,L,g){
-   const all=NA('sea').concat(NA('gul'));
+   if(Math.random()<.55)return mk(L,TT('Lago?','Lake?'),{t:'img',u:`img/map/lago/${p.id}.webp`},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('lak').map(nm)),{U:NA('lak').map(nm),k:'lk'+p.id,info:csTxt(p.cs)});
+   return countryQ(L,p,TT(`${/^lago/i.test(nm(p))?nm(p):'Lago '+nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'img',u:`img/map/lago/${p.id}.webp`}})}},
+ {id:'mare',t:()=>TT('Mares e golfos','Seas and gulfs'),size:14,items:()=>NA('sea').filter(x=>x.k!=='ocean').concat(NA('gul')),gen(p,L,g){
+   const all=NA('sea').filter(x=>x.k!=='ocean').concat(NA('gul'));
    if(Math.random()<.65||!(p.cs||[]).length)return mk(L,TT('Mar ou golfo?','Sea or gulf?'),{t:'poly',k:p.id.slice(0,3),id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),all.map(nm)),{U:all.map(nm),k:'se'+p.id,info:csTxt(p.cs)});
    return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:p.id.slice(0,3),id:p.id}})}},
  {id:'estr',t:()=>TT('Estreitos e canais','Straits and canals'),size:12,items:()=>NA('str').concat((PHS.can||[])),gen(p,L,g){

@@ -6,7 +6,7 @@ D=json.load(open('items.json'));PK=json.load(open('peaks_proto.json'))
 NE='/home/claude/mundo/ne/'
 C=[(f['properties'].get('ADM0_A3'),shape(f['geometry'])) for f in json.load(open(NE+'ne_10m_admin_0_countries.geojson'))['features']]
 LAND=None
-LK=[shape(f['geometry']) for f in json.load(open(NE+'ne_10m_lakes.geojson'))['features'] if (f['properties'].get('scalerank') or 9)<=6]
+LK=[shape(f['geometry']) for f in json.load(open(NE+'ne_10m_lakes.geojson'))['features'] if (9 if f['properties'].get('scalerank') is None else f['properties']['scalerank'])<=6]
 RV=[(f['properties'].get('scalerank') or 9,shape(f['geometry'])) for f in json.load(open(NE+'ne_10m_rivers_lake_centerlines.geojson'))['features']]
 def land():
   global LAND
@@ -81,14 +81,58 @@ def lupa(T,kind,host,fr,pt=None):
   lx,ly=W-R-12,H-R-12
   if px>W/2 and py>H/2:lx=R+12
   cc=COL.get(kind,RED);return f'<circle cx="{px:.1f}" cy="{py:.1f}" r="16" fill="none" stroke="{cc}" stroke-width="3"/><defs><clipPath id="lp"><circle cx="0" cy="0" r="{R}"/></clipPath></defs><g transform="translate({lx},{ly})"><g clip-path="url(#lp)">{inner}</g><circle cx="0" cy="0" r="{R}" fill="none" stroke="{cc}" stroke-width="4"/></g>'
+LAKES=[]  # todas as formas dos lagos (para mostrar os vizinhos na caixa)
 def caixa(T,kind,fr):
+  # caixa com o lago pedido (azul escuro) e os lagos vizinhos (azul claro); sem círculo
   cx,cy,k,s=fr;X0=lambda x:(x-cx)*k/s+W/2;Y0=lambda y:H/2-(y-cy)/s
   c=T.centroid;px,py=X0(c.x),Y0(c.y)
   B=170;m=14;minx,miny,maxx,maxy=T.bounds;kk=math.cos(math.radians(c.y))
-  sc=max((maxx-minx)*kk,(maxy-miny))/(B-30)
+  sc=max((maxx-minx)*kk,(maxy-miny))*2.6/(B-30)
   X=lambda x:(x-c.x)*kk/sc;Y=lambda y:-(y-c.y)/sc
+  half=B/2*sc;win=box(c.x-half/kk,c.y-half,c.x+half/kk,c.y+half)
+  land_=land().intersection(win)
+  nb=''.join(svg_path(g.intersection(win),X,Y) for g in LAKES if g.intersects(win) and not g.equals(T) and g.intersection(win).area<win.area*.9)
   bx,by=(W-B-m,H-B-m) if not(px>W/2 and py>H/2) else (m,H-B-m)
-  return f'<circle cx="{px:.1f}" cy="{py:.1f}" r="14" fill="none" stroke="{COL[kind]}" stroke-width="3"/><g transform="translate({bx},{by})"><rect width="{B}" height="{B}" rx="12" fill="#fbf8ef" stroke="{COL[kind]}" stroke-width="3"/><g transform="translate({B/2},{B/2})"><path d="{svg_path(T,X,Y)}" fill="{COL[kind]}"/></g></g>'
+  # círculo à volta do lago no mapa, maior que o lago para não o tapar
+  g0=T.bounds;rr=max(14,math.hypot((X0(g0[2])-X0(g0[0])),(Y0(g0[1])-Y0(g0[3])))/2+7)
+  ring=f'<circle cx="{(X0(g0[0])+X0(g0[2]))/2:.1f}" cy="{(Y0(g0[1])+Y0(g0[3]))/2:.1f}" r="{rr:.1f}" fill="none" stroke="{COL[kind]}" stroke-width="2.5"/>'
+  return ring+f'<g transform="translate({bx},{by})"><defs><clipPath id="cx1"><rect width="{B}" height="{B}" rx="12"/></clipPath></defs><rect width="{B}" height="{B}" rx="12" fill="#cfe6f2"/><g clip-path="url(#cx1)"><g transform="translate({B/2},{B/2})"><path d="{svg_path(land_,X,Y)}" fill="#fbf8ef" stroke="#8a826e" stroke-width=".8"/><path d="{nb}" fill="#a8d1e8"/><path d="{''.join(svg_path(l.intersection(win),X,Y) for l in LK if l.intersects(win))}" fill="#a8d1e8"/><path d="{svg_path(T,X,Y)}" fill="{COL[kind]}"/></g></g><rect width="{B}" height="{B}" rx="12" fill="none" stroke="{COL[kind]}" stroke-width="3"/></g>'
+LAKE_RING={'Alberto','Georgian Bay','Athabasca','Syvash','Turkana','Zaysan','Canal Norte','Taimir','Albufeira de Smallwood','Sobradinho'}
+LAKE_BOX={'Lago Madre','Represa de Kakhovka'}
+def ring(T,kind,fr):
+  cx,cy,k,s=fr;X0=lambda x:(x-cx)*k/s+W/2;Y0=lambda y:H/2-(y-cy)/s
+  g0=T.bounds;rr=max(14,math.hypot((X0(g0[2])-X0(g0[0])),(Y0(g0[1])-Y0(g0[3])))/2+7)
+  return f'<circle cx="{(X0(g0[0])+X0(g0[2]))/2:.1f}" cy="{(Y0(g0[1])+Y0(g0[3]))/2:.1f}" r="{rr:.1f}" fill="none" stroke="{COL[kind]}" stroke-width="2.5"/>'
+GEOM={}
+def grow_sea(T0):
+  # o mar fica com a água que está mais perto dele do que de outro mar (até 2°), para chegar à costa
+  import numpy as np, shapely
+  bb=T0.bounds;d=max(.15,min(2,.12*max(bb[2]-bb[0],bb[3]-bb[1])))
+  st=max(.03,min(.12,max(bb[2]-bb[0],bb[3]-bb[1])/250))
+  xs=np.arange(bb[0]-d,bb[2]+d,st);ys=np.arange(bb[1]-d,bb[3]+d,st)
+  if len(xs)*len(ys)>400000:return T0
+  gx,gy=np.meshgrid(xs+st/2,ys+st/2);pts=shapely.points(gx.ravel(),gy.ravel())
+  zone=box(bb[0]-d,bb[1]-d,bb[2]+d,bb[3]+d)
+  dT=shapely.distance(T0,pts)
+  ok=dT<d
+  oth=[m for m in MARINE() if m.intersects(zone) and not m.equals(T0) and m.intersection(T0).area<.5*m.area]
+  for m in oth:ok&=dT<=shapely.distance(m,pts)
+  Lz=land().intersection(zone.buffer(.1))
+  ok&=~shapely.contains_xy(Lz,gx.ravel(),gy.ravel()) if not Lz.is_empty else True
+  idx=np.nonzero(ok)[0]
+  if not len(idx):return T0
+  cells=shapely.box(gx.ravel()[idx]-st/2-1e-4,gy.ravel()[idx]-st/2-1e-4,gx.ravel()[idx]+st/2+1e-4,gy.ravel()[idx]+st/2+1e-4)
+  return T0.union(shapely.union_all(cells)).simplify(st*.6).buffer(0)
+_MAR=None
+def MARINE():
+  global _MAR
+  if _MAR is None:
+    _MAR=[]
+    for f in json.load(open(NE+'ne_10m_geography_marine_polys.geojson'))['features']:
+      try:_MAR.append(shape(f['geometry']).buffer(0))
+      except Exception:pass
+  return _MAR
+LAST={}
 def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
   if kind=='peak':
     iso=it['iso'];hg=unary_union([g for a,g in C if a==iso]);
@@ -105,12 +149,33 @@ def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
       if p is not t:s+=tri(X(p['lon']),Y(p['lat']),11,'#555')
     s+=tri(X(t['lon']),Y(t['lat']),14,RED)
     return s
-  T=parse(it['p'],line=(kind=='line'))
+  T=GEOM.get(it.get('id')) or parse(it['p'],line=(kind=='line'))
   host=set(host or it.get('cs') or [])
+  if kind=='line':
+    # ligar os pedaços do rio (havia buracos e via-se o rio claro do fundo, como tracejado)
+    from shapely.geometry import LineString as LS_
+    from shapely.ops import linemerge,nearest_points
+    ps=list(T.geoms) if hasattr(T,'geoms') else [T]
+    if len(ps)>1:
+      add=[]
+      for i_,p in enumerate(ps):
+        rest=unary_union([q for j_,q in enumerate(ps) if j_!=i_])
+        for e in (Point(p.coords[0]),Point(p.coords[-1])):
+          if rest.distance(e)<1.5 and rest.distance(e)>1e-6:
+            a_,b_=nearest_points(e,rest);add.append(LS_([a_,b_]))
+      T=linemerge(unary_union(ps+add))
+  if kind=='line' and host:
+    # rios com o mesmo nome noutro continente: fica só a parte nos países do rio
+    hu=unary_union([g for a_,g in C if a_ in host]).buffer(1)
+    ps=[p for p in (T.geoms if hasattr(T,'geoms') else [T]) if p.intersects(hu)]
+    if ps:T=unary_union(ps)
   X,Y,win,tol,fr=frame(fb,1,0) if fb else frame(T.bounds,pad,minspan)
   s=layers(win,X,Y,host,tol/2)
   TT=T
-  if kind in('sea','strait'):TT=T.buffer(0).difference(land());host=set()
+  if kind in('sea','strait'):
+    # a forma do Natural Earth nem sempre chega à costa: cresce só junto a terra e depois corta a terra
+    T0=grow_sea(T.buffer(0))
+    TT=T0.difference(land());host=set()
   if kind in('sea','strait'):s=layers(win,X,Y,host,tol/2)
   if kind in('desert','range'):TT=T.intersection(land())
   if kind=='isl':TT=land().intersection(T.buffer(.15))
@@ -119,7 +184,10 @@ def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
   bx=TT.bounds if not TT.is_empty else T.bounds
   # círculo/lente só nos alvos pequenos (menos de ~24 px no mapa)
   small=max((bx[2]-bx[0])/tol,(bx[3]-bx[1])/tol)<24
-  if kind=='lake' and small:s+=caixa(T,kind,fr)
+  global LAST;LAST={'small':small,'TT':TT,'win':win,'fr':fr}
+  nm_=it['n']['pt']
+  if kind=='lake' and (small or nm_ in LAKE_BOX):s+=caixa(T,kind,fr)
+  elif kind=='lake' and nm_ in LAKE_RING:s+=ring(T,kind,fr)
   elif small:s+=lupa(TT,kind,host,fr)
   return s
 def page(body):return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{body}</svg>'

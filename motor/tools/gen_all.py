@@ -56,6 +56,175 @@ def polar(it):
   x,y=P(it['lon'],it['lat']);s+=R.tri(x,y,13,R.RED)
   return s
 W2,H2=640,440
+def polar_feat(kind,it,T):
+  # itens da Antártida (ilhas, mares, cordilheiras…): a mesma vista de cima usada nos picos
+  from shapely.ops import transform
+  from shapely.geometry import box as bx_
+  def P(lon,lat):r=(90+lat)*7.2;t=math.radians(lon);return W2/2+r*math.sin(t),H2/2-r*math.cos(t)
+  def Pv(x,y,z=None):
+    import numpy as np
+    r=(90+np.asarray(y))*7.2;t=np.radians(np.asarray(x));return W2/2+r*np.sin(t),H2/2-r*np.cos(t)
+  ID=lambda x:x;cut=bx_(-180,-90,180,-38)
+  s=f'<rect width="{W2}" height="{H2}" fill="#cfe6f2"/>'
+  dn='';dh=''
+  for a_,g_ in R.C:
+    if not g_.intersects(cut):continue
+    gg=transform(Pv,g_.intersection(cut).simplify(.1))
+    p=R.svg_path(gg,ID,ID)
+    if a_=='ATA':dh+=p
+    else:dn+=p
+  # costa da Antártida sem a linha da costura em 180°
+  ata=unary_union([g_ for a_,g_ in R.C if a_=='ATA']).simplify(.1)
+  coast=''
+  for p in (ata.geoms if ata.geom_type=='MultiPolygon' else [ata]):
+    pts=list(p.exterior.coords);seg=[]
+    for (x1,y1),(x2,y2) in zip(pts,pts[1:]):
+      if (abs(x1)>179.9 and abs(x2)>179.9) or y1<-89.5 or y2<-89.5:
+        if len(seg)>1:coast+='M'+'L'.join('%.1f,%.1f'%P(x,y) for x,y in seg)
+        seg=[];continue
+      if not seg:seg=[(x1,y1)]
+      seg.append((x2,y2))
+    if len(seg)>1:coast+='M'+'L'.join('%.1f,%.1f'%P(x,y) for x,y in seg)
+  s+=f'<path d="{dn}" fill="#ece6d6" stroke="#b9b09c" stroke-width="1"/><path d="{dh}" fill="#fbf8ef"/><path d="{coast}" fill="none" stroke="#6b6250" stroke-width="1.4"/>'
+  TT=T
+  if kind in('sea','strait'):TT=T.buffer(0).difference(R.land())
+  if kind=='range':TT=T.intersection(R.land())
+  if kind=='isl':TT=R.land().intersection(T.buffer(.15))
+  if TT.is_empty:TT=T
+  if T.bounds[2]-T.bounds[0]>300:
+    # oceano à volta do continente: anel até aos 60° S
+    from shapely.geometry import Point as Pt_
+    PT=Pt_(W2/2,H2/2).buffer((90-60)*7.2,128).difference(transform(Pv,R.land().intersection(cut).buffer(0)))
+  else:PT=transform(Pv,TT)
+  s+=R.target_svg(kind,PT,ID,ID,.3)
+  b=PT.bounds
+  if max(b[2]-b[0],b[3]-b[1])<22:
+    cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2;rr=max(14,math.hypot(b[2]-b[0],b[3]-b[1])/2+8)
+    s+=f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rr:.1f}" fill="none" stroke="{R.COL.get(kind,R.RED)}" stroke-width="3"/>'
+  return s
+# mapas fixos por região: os itens pequenos de uma zona com muitos usam sempre o mesmo enquadramento
+REGT={
+ 'lago':{'Grandes Lagos':(-93,40,-74,50),'Canadá Norte':(-127,49,-89,68),'Lagos africanos':(26,-17,39,4),'Finlândia e Rússia':(20,56.5,41,66),'Alpes':(5,44.3,14.5,48.6),'Ásia Central':(55,36,82,50),'Andes':(-73,-21,-64,-13),'Escandinávia':(8,57,22,66)},
+ 'ilha':{'Açores':(-32,36.4,-24.4,40.3),'Canárias':(-18.8,27.3,-12.9,29.7),'Cabo Verde':(-25.8,14.4,-22.2,17.5),'Baleares':(0.8,38.4,4.8,40.4),'Caraíbas':(-86,10,-59,24.5),'Egeu':(19,34.4,29.5,41.5),'Filipinas':(115,4,128,21.5),'Indonésia':(94,-11.5,141.5,6.5),'Japão':(127,24,147,46),'Havai':(-161,18.5,-154,22.6),'Galápagos':(-92.2,-1.6,-88.8,0.8),'Ilhas Britânicas':(-11,49.4,2.5,61),'Mediterrâneo ocidental':(7,35.4,16.5,43.6),'Dinamarca':(7.5,54.4,15.8,57.9),'Nova Zelândia':(165,-48,179.5,-33.5),'Ártico canadiano':(-126,60,-58,83.5),'Noruega e Svalbard':(4,58,34,81)},
+ 'rios':{'Europa':(-10,36,42,61),'Amazónia':(-80,-20,-44,6),'China':(84,18,126,46),'EUA':(-125,25,-66,50),'Índia':(66,7,98,36),'Sibéria':(60,44,142,76),'África Ocidental':(-18,3,16,20),'Austrália':(112,-44,154,-10)},
+ 'cord':{'Europa':(-10,35,32,56),'Oeste da América do Norte':(-140,28,-100,66),'Ásia Central':(58,24,106,52),'Norte de África':(-12,26,16,38),'Leste da América do Norte':(-90,30,-60,50)},
+ 'mare':{'Mediterrâneo':(-6,29.5,37,47.5),'Sudeste Asiático':(94,-13,136,23),'Norte da Europa':(-12,50,32,67)},
+}
+def _lakes():
+  out=[]
+  for it in D['lago']:
+    try:out.append(R.parse(it['p']).buffer(0))
+    except Exception:pass
+  return out
+R.LAKES[:]=_lakes()
+# países com muitos itens: mapa fixo com o país inteiro centrado
+CFR={'USA':(-126,23.5,-65,50.5),'AUS':(111,-44.5,155,-9.5),'JPN':(127,24,147,46),'CHN':(72,17,136,54.5),'RUS':(25,40,182,78)}
+def country_frame(cs,T):
+  cs=set(cs or [])
+  if len(cs)!=1:return None
+  fb=CFR.get(next(iter(cs)))
+  if not fb:return None
+  c=T.centroid;b=T.bounds
+  if not(fb[0]<=c.x<=fb[2] and fb[1]<=c.y<=fb[3]):return None
+  if (b[2]-b[0])>.85*(fb[2]-fb[0]) or (b[3]-b[1])>.85*(fb[3]-fb[1]):return None
+  return fb
+# 41 mapas de base (zonas fixas); cada item vai para a zona mais pequena onde cabe inteiro
+ZONES=[('Península Ibérica e Marrocos',(-12,33,6,45)),('Ilhas Britânicas',(-12,49,4,61)),('França, Benelux e Alpes',(-6,42,17,54)),('Europa Central',(5,45,28,56)),
+ ('Itália e Balcãs',(6,36,30,48)),('Escandinávia e Báltico',(4,53,33,71)),('Europa de Leste',(22,43,50,60)),('Turquia, Cáucaso e Levante',(25,29,52,45)),
+ ('Islândia e Atlântico Norte',(-32,58,4,72)),('Magrebe e Sara ocidental',(-18,18,15,38)),('Líbia, Egito e Sudão',(8,8,40,34)),('África Ocidental',(-18,3,16,20)),
+ ('África Central',(8,-12,34,10)),('Corno de África e África Oriental',(28,-12,54,18)),('África Austral e Madagáscar',(10,-36,52,-10)),('Península Arábica',(34,11,62,33)),
+ ('Irão e Afeganistão',(44,24,72,42)),('Ásia Central',(46,35,90,55)),('Índia e Himalaias',(66,6,96,36)),('Tibete e Xinjiang',(72,26,105,50)),
+ ('China oriental e Coreia',(100,18,130,46)),('Japão',(127,24,147,46)),('Mongólia',(85,38,125,55)),('Indochina',(92,0,112,28)),
+ ('Malásia e Indonésia ocidental',(94,-11,120,8)),('Filipinas e Indonésia oriental',(115,-11,142,22)),('Rússia europeia e Urais',(30,50,80,72)),('Sibéria',(75,48,145,78)),
+ ('Extremo Oriente Russo',(125,42,182,72)),('Austrália',(111,-44.5,155,-9.5)),('Nova Zelândia',(160,-48,180,-32)),('Alasca e Yukon',(-170,52,-120,72)),
+ ('Canadá',(-140,42,-52,72)),('Ártico canadiano e Gronelândia',(-125,62,-10,84)),('Oeste dos EUA',(-126,30,-100,50)),('Leste dos EUA',(-102,24,-66,50)),
+ ('México e América Central',(-118,6,-76,33)),('Caraíbas',(-86,9,-59,27)),('Andes do norte e Venezuela',(-82,-18,-58,13)),('Brasil e Amazónia',(-75,-34,-34,6)),
+ ('Cone Sul',(-76,-56,-52,-24))]
+ZW=[]
+for nm_,fb_ in ZONES:
+  _X,_Y,w_,_t,_f=R.frame(fb_,1,0);ZW.append((nm_,fb_,w_))
+ZFORCE={'Lago Teshekpuk':'Alasca e Yukon'}
+def zone_for(T,loose=True):
+  # 1.º com margem; 2.º sem margem; 3.º a zona que tem quase todo o item (≥90% da caixa)
+  # (lagos e desertos já aprovados: só o 1.º passo, como foram feitos)
+  if T.is_empty:return None
+  b=T.bounds;bb=box(*b) if b[2]>b[0] and b[3]>b[1] else box(b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01)
+  for m_ in ((.08,.025) if loose else (.08,)):
+    best=None
+    for nm_,fb_,w_ in ZW:
+      a0,b0,c0,d0=w_.bounds;mx=(c0-a0)*m_;my=(d0-b0)*m_
+      if b[0]>=a0+mx and b[2]<=c0-mx and b[1]>=b0+my and b[3]<=d0-my:
+        ar=(c0-a0)*(d0-b0)
+        if best is None or ar<best[0]:best=(ar,fb_,nm_)
+    if best:return best[1],best[2]
+  return None
+  best=None
+  for nm_,fb_,w_ in ZW:
+    f=bb.intersection(w_).area/bb.area
+    if f>=.9:
+      ar=w_.area
+      if best is None or ar<best[0]:best=(ar,fb_,nm_)
+  return best and (best[1],best[2])
+_LU=None
+def locator(win,avoid=None,top_only=False):
+  # mapa-mundo pequeno com o retângulo da zona visível, no canto com menos terra e longe do alvo
+  global _LU
+  LW,LH=190,99;LX=lambda x:6+(x+180)/360*LW;LY=lambda y:6+(84-y)/144*LH
+  if _LU is None:
+    U=unary_union([g.buffer(.05) for g in CG if g.area>.3]).intersection(box(-180,-60,180,84)).simplify(.3)
+    U=[g for g in (U.geoms if U.geom_type=='MultiPolygon' else [U]) if g.area>1]
+    _LU=''.join(R.svg_path(g,LX,LY) for g in U)
+  W_,H_=640,440;bw,bh=LW+12,LH+12;a0,b0,c0,d0=win.bounds
+  fx=lambda px:a0+(px/W_)*(c0-a0);fy=lambda py:d0-(py/H_)*(d0-b0)
+  L=R.land();best=None;cs=[(0,0),(W_-bw,0)]+([] if top_only else [(0,H_-bh),(W_-bw,H_-bh)])
+  for k,(x0,y0) in enumerate(cs):
+    gg=box(fx(x0),fy(y0+bh),fx(x0+bw),fy(y0))
+    sc=L.intersection(gg).area/gg.area+(10 if avoid is not None and not avoid.is_empty and avoid.intersects(gg) else 0)+k*.02
+    if best is None or sc<best[0]:best=(sc,x0,y0)
+  ox,oy=best[1],best[2]
+  a,b_,c,d=max(a0,-180),max(b0,-60),min(c0,180),min(d0,84)
+  return (f'<g transform="translate({ox},{oy})"><rect x="2" y="2" width="{LW+8}" height="{LH+8}" rx="7" fill="#e3f1f8" stroke="#222" stroke-width="1.5"/>'
+   f'<path d="{_LU}" fill="#e9e2cc" stroke="#222" stroke-width=".6" stroke-linejoin="round"/>'
+   f'<rect x="{LX(a):.1f}" y="{LY(d):.1f}" width="{max(LX(c)-LX(a),3):.1f}" height="{max(LY(b_)-LY(d),3):.1f}" fill="#e23b3b" fill-opacity=".25" stroke="#e23b3b" stroke-width="2"/></g>')
+# mares e estreitos: forma original do Natural Earth 10m (a dos dados está simplificada e não chega à costa)
+def _marine():
+  from shapely.geometry import shape as shp
+  F=json.load(open(R.NE+'ne_10m_geography_marine_polys.geojson'))['features']
+  by={}
+  for f in F:
+    p=f['properties']
+    for k in ('name_en','name'):
+      v=(p.get(k) or '').lower()
+      if v and v not in by:by[v]=f
+  out={}
+  for t in ('mare','estr'):
+    for it in D[t]:
+      f=by.get(it['n']['en'].lower())
+      if f:
+        try:out[it['id']]=shp(f['geometry']).buffer(0)
+        except Exception:pass
+  # mares que o Natural Earth divide em partes: juntar as partes
+  MERGE={'Mediterranean Sea':['Adriatic Sea','Aegean Sea','Alboran Sea','Balearic Sea','Ionian Sea','Ligurian Sea','Tyrrhenian Sea','Sea of Crete'],
+         'Baltic Sea':['Gulf of Bothnia','Gulf of Finland','Gulf of Riga'],'Gulf of Mexico':['Bahía de Campeche'],
+         'Caribbean Sea':['Gulf of Honduras'],'Hudson Bay':['James Bay']}
+  for t in ('mare',):
+    for it in D[t]:
+      en=it['n']['en']
+      if en in MERGE and it['id'] in out:
+        parts=[shp(by[n.lower()]['geometry']).buffer(0) for n in MERGE[en] if n.lower() in by]
+        out[it['id']]=unary_union([out[it['id']]]+[p.buffer(.05) for p in parts]).buffer(0)
+  return out
+R.GEOM.update(_marine())
+def region_for(theme,T):
+  R_=REGT.get(theme);
+  if not R_:return None
+  c=T.centroid;b=T.bounds;best=None
+  for nm,fb in R_.items():
+    if not(fb[0]<=c.x<=fb[2] and fb[1]<=c.y<=fb[3]):continue
+    if (b[2]-b[0])>.6*(fb[2]-fb[0]) or (b[3]-b[1])>.6*(fb[3]-fb[1]):continue
+    a=(fb[2]-fb[0])*(fb[3]-fb[1])
+    if best is None or a<best[0]:best=(a,fb)
+  return best and best[1]
 # desertos: zoom out pedido na revisão (Z=fator) ou mapa fixo da região (sempre igual)
 REG={'aus':(112,-44,154,-10),'sah':(-18,14,26,38),'irn':(40.5,22.5,66.5,42),'afg':(56.5,27,78.5,41),'chn':(73,18,125,50)}
 Z1,Z2=1.7,2.5
@@ -94,8 +263,10 @@ def pico_svg(it):
   # zoom out conforme o tamanho; centrado no país (na parte onde fica o pico)
   pbx=part.bounds;c0=((pbx[0]+pbx[2])/2,(pbx[1]+pbx[3])/2)
   span=34 if size<.6 else 24 if size<2.2 else 16 if size<6 else None
+  cf=country_frame([ALIAS.get(c,c) for c in host] if len(host)==1 else [],pt)
   f=ZO.get(it['n']['pt'],1);small=small or it['n']['pt'] in LENS
-  if span:X,Y,win,tol,fr=R.frame((c0[0]-.01,c0[1]-.01,c0[0]+.01,c0[1]+.01),1,span*f)
+  if cf:X,Y,win,tol,fr=R.frame(cf,1,0);small=False
+  elif span:X,Y,win,tol,fr=R.frame((c0[0]-.01,c0[1]-.01,c0[0]+.01,c0[1]+.01),1,span*f)
   else:X,Y,win,tol,fr=R.frame(b,1.6*f,8*f)
   s=layers(win,X,Y,host,tol/2,rivers=False)
   others=[p for p in D['pico'] if p is not it and (set(ALIAS.get(c,c) for c in (p.get('cs') or []))&host) and win.contains(Point(p['lon'],p['lat'])) and math.hypot(p['lon']-it['lon'],p['lat']-it['lat'])>.05]
@@ -138,15 +309,20 @@ def one(job):
       s=pico_svg(it)
     else:
       kind,pad,ms=CFG[theme];nm=it['n']['pt'];pad=SPECIAL.get(nm,pad)
-      T=R.parse(it['p'],line=(kind=='line'))
+      T=R.GEOM.get(it['id']) or R.parse(it['p'],line=(kind=='line'))
+      if T.bounds[3]<-55 or (not T.is_empty and T.centroid.y<-62):
+        s=polar_feat(kind,it,T);svg=R.page(s)
+        png=cairosvg.svg2png(bytestring=svg.encode(),output_width=OUTW,output_height=OUTH)
+        os.makedirs(os.path.dirname(out),exist_ok=True);Image.open(io.BytesIO(png)).convert('RGB').save(out,'WEBP',quality=72);return
       w=T.bounds[2]-T.bounds[0]
       if w>150:pad,ms=1.05,60  # oceanos e coisas enormes: vista larga
-      fb=None
-      if theme=='dese' and nm in DZ:
-        z=DZ[nm]
-        if isinstance(z,str):fb=REG[z]
-        else:pad,ms=pad*z,ms*z
+      zf=zone_for(T,theme not in ('lago','dese')) if w<=150 else None
+      if nm in ZFORCE:zf=next(((fb_,n_) for n_,fb_ in ZONES if n_==ZFORCE[nm]),None)
+      fb=zf[0] if zf else None
+      if not fb and theme=='dese' and nm in DZ and not isinstance(DZ[nm],str):pad,ms=pad*DZ[nm],ms*DZ[nm]
       s=R.render(kind,it,pad,ms,fb=fb)
+      L_=R.LAST
+      if w<=150:s+=locator(L_['win'],L_['TT'].buffer(.3) if not L_['TT'].is_empty else None,top_only=L_['small'])
     svg=R.page(s)
     png=cairosvg.svg2png(bytestring=svg.encode(),output_width=OUTW,output_height=OUTH)
     os.makedirs(os.path.dirname(out),exist_ok=True)
