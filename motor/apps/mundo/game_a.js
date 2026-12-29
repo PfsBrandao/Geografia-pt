@@ -173,10 +173,9 @@ const T=[
    return mk(L,TT(`${caps[0]}: país?`,`${caps[0]}: country?`),null,nm(c),ctryC(c,L,g),{U:CN(),k:'capr'+c.id,info:L2(c.con)})}},
  {id:'mapa',t:()=>TT('Países no mapa','Countries on the map'),size:20,items:()=>RANK,gen:(c,L,g)=>mk(L,TT('País?','Country?'),{t:'cmap',id:c.id},nm(c),ctryC(c,L,g),{U:CN(),k:'map'+c.id})},
  {id:'cont',t:()=>TT('Contornos','Outlines'),size:20,items:()=>RANK.filter(c=>!c.tiny),gen:(c,L,g)=>mk(L,TT('País?','Country?'),{t:'shape',id:c.id},nm(c),ctryC(c,L,g),{U:CN(),k:'shp'+c.id})},
- {id:'cnti',t:()=>TT('Continentes e regiões','Continents and regions'),size:25,items:()=>RANK,gen(c,L,g){
-   if(L===1||Math.random()<.35)return mk(L,TT(`${nm(c)}: continente?`,`${nm(c)}: continent?`),null,L2(c.con),shuf(CONT),{U:CONT,k:'con'+c.id});
-   const same=uniq(C.filter(x=>L2(x.con)===L2(c.con)).map(x=>L2(x.sub)));
-   return mk(L,TT(`${nm(c)}: região?`,`${nm(c)}: region?`),null,L2(c.sub),fill(shuf(same),SUBR),{U:SUBR,k:'sub'+c.id})}},
+ {id:'cnti',t:()=>TT('Continentes','Continents'),size:25,items:()=>RANK,gen(c,L,g){
+   // só continentes (as regiões ficam de fora por agora)
+   return mk(L,TT(`${nm(c)} fica em que continente?`,`Which continent is ${nm(c)} in?`),null,L2(c.con),shuf(CONT),{U:CONT,k:'con'+c.id})}},
  {id:'vizi',t:()=>TT('Vizinhos','Neighbours'),size:20,items:()=>RANK.filter(c=>c.nb.length),gen(c,L,g){
    const nb=c.nb.filter(x=>byC[x]);const a=byC[rnd(nb)];const non=C.filter(x=>x!==c&&!nb.includes(x.id));
    const near=shuf(non.filter(x=>L2(x.con)===L2(c.con)));

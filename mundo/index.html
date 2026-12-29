@@ -1025,10 +1025,9 @@ const T=[
    return mk(L,TT(`${caps[0]}: país?`,`${caps[0]}: country?`),null,nm(c),ctryC(c,L,g),{U:CN(),k:'capr'+c.id,info:L2(c.con)})}},
  {id:'mapa',t:()=>TT('Países no mapa','Countries on the map'),size:20,items:()=>RANK,gen:(c,L,g)=>mk(L,TT('País?','Country?'),{t:'cmap',id:c.id},nm(c),ctryC(c,L,g),{U:CN(),k:'map'+c.id})},
  {id:'cont',t:()=>TT('Contornos','Outlines'),size:20,items:()=>RANK.filter(c=>!c.tiny),gen:(c,L,g)=>mk(L,TT('País?','Country?'),{t:'shape',id:c.id},nm(c),ctryC(c,L,g),{U:CN(),k:'shp'+c.id})},
- {id:'cnti',t:()=>TT('Continentes e regiões','Continents and regions'),size:25,items:()=>RANK,gen(c,L,g){
-   if(L===1||Math.random()<.35)return mk(L,TT(`${nm(c)}: continente?`,`${nm(c)}: continent?`),null,L2(c.con),shuf(CONT),{U:CONT,k:'con'+c.id});
-   const same=uniq(C.filter(x=>L2(x.con)===L2(c.con)).map(x=>L2(x.sub)));
-   return mk(L,TT(`${nm(c)}: região?`,`${nm(c)}: region?`),null,L2(c.sub),fill(shuf(same),SUBR),{U:SUBR,k:'sub'+c.id})}},
+ {id:'cnti',t:()=>TT('Continentes','Continents'),size:25,items:()=>RANK,gen(c,L,g){
+   // só continentes (as regiões ficam de fora por agora)
+   return mk(L,TT(`${nm(c)} fica em que continente?`,`Which continent is ${nm(c)} in?`),null,L2(c.con),shuf(CONT),{U:CONT,k:'con'+c.id})}},
  {id:'vizi',t:()=>TT('Vizinhos','Neighbours'),size:20,items:()=>RANK.filter(c=>c.nb.length),gen(c,L,g){
    const nb=c.nb.filter(x=>byC[x]);const a=byC[rnd(nb)];const non=C.filter(x=>x!==c&&!nb.includes(x.id));
    const near=shuf(non.filter(x=>L2(x.con)===L2(c.con)));
@@ -2134,7 +2133,7 @@ $('#eList').onclick=async e=>{
   const b=e.target.closest('.it');if(!b)return;const[t,id]=b.dataset.e.split(/:(.*)/s);let title='',h='';
   if(t==='pai'){const c=byC[id];title=nm(c);
     h=`<div class="pics"><figure class="tile">${cleanTag(c.id,'f')}<figcaption>${TT('Bandeira','Flag')}</figcaption></figure>${c.coa?`<figure class="tile">${cleanTag(c.id,'c')}<figcaption>${TT('Brasão','Coat of arms')}</figcaption></figure>`:''}</div>`+vbox(drawCMap(c.id,2))+
-    dl([[TT('Pertence a','Belongs to'),c.sov?esc(cn(c.sov)):null],[TT('Capital','Capital'),esc(((c.cap&&(c.cap[LANG]||c.cap.pt))||[]).join(' / '))],[TT('Continente','Continent'),c.con?esc(L2(c.con)):null],[TT('Região','Region'),c.sub?esc(L2(c.sub)):null],[TT('População','Population'),c.pop?fmt(c.pop):null],[TT('Área','Area'),c.area?fmt(c.area)+' km²':null],[TT('Moeda','Currency'),c.cur?esc(((c.cur[LANG]||c.cur.pt)||[]).join(', ')):null],[TT('Línguas','Languages'),c.lan?esc(((c.lan[LANG]||c.lan.pt)||[]).join(', ')):null],[TT('Vizinhos','Neighbours'),c.nb&&c.nb.length?esc(c.nb.map(cn).join(', ')):null],[TT('Ponto mais alto','Highest point'),c.hp?esc(nm(c.hp))+' · '+fmt(c.hp.alt)+' m':null]])+wiki(nm(c))}
+    dl([[TT('Pertence a','Belongs to'),c.sov?esc(cn(c.sov)):null],[TT('Capital','Capital'),esc(((c.cap&&(c.cap[LANG]||c.cap.pt))||[]).join(' / '))],[TT('Continente','Continent'),c.con?esc(L2(c.con)):null],[TT('População','Population'),c.pop?fmt(c.pop):null],[TT('Área','Area'),c.area?fmt(c.area)+' km²':null],[TT('Moeda','Currency'),c.cur?esc(((c.cur[LANG]||c.cur.pt)||[]).join(', ')):null],[TT('Línguas','Languages'),c.lan?esc(((c.lan[LANG]||c.lan.pt)||[]).join(', ')):null],[TT('Vizinhos','Neighbours'),c.nb&&c.nb.length?esc(c.nb.map(cn).join(', ')):null],[TT('Ponto mais alto','Highest point'),c.hp?esc(nm(c.hp))+' · '+fmt(c.hp.alt)+' m':null]])+wiki(nm(c))}
   if(t==='reg'){const r=REG.find(x=>x.id===id);title=nm(r);await loadRG([r.c]);
     h=(r.fl?`<div class="pics"><figure class="tile"><img src="${rflagUrl(r.id)}" alt=""><figcaption>${TT('Bandeira','Flag')}</figcaption></figure></div>`:'')+vbox(drawRMap(r.id,r.c))+dl([[TT('País','Country'),esc(cn(r.c))],[TT('Capital','Capital'),r.cap?esc(L2(r.cap)):null],[TT('Tipo','Type'),r.ty?esc(L2(r.ty)):null]])+wiki(nm(r))}
   if(t==='cid'){const x=CIT.find(y=>y.id===id);title=nm(x);
