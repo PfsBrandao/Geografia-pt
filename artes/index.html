@@ -1052,7 +1052,9 @@ function regroupSets(){if(!S.sets||S.gv>=2){S.gv=2;return}
     put(t+'|'+ng,S.sets[k])}
   S.sets=ns;S.unl=(S.unl||0)+refund;S.gv=2}
 const TP={};T.forEach(t=>{TP[t.id]=t;Object.defineProperty(t,'tt',{get(){return t.t()}})});
-const groups=t=>t.G||(t.G=chunk(t.items(),t.size));
+// conjuntos: perguntas acrescentadas mais tarde vão sempre para conjuntos extra no fim (NBRK = onde começa cada lote novo)
+const groups=t=>{if(t.G)return t.G;const it=t.items(),br=(typeof NBRK!=='undefined'&&NBRK[t.id]||[]).filter(n=>n>0&&n<it.length);
+  if(!br.length)return t.G=chunk(it,t.size);let G=[],a=0;for(const b of br.concat([it.length])){G=G.concat(chunk(it.slice(a,b),t.size));a=b}return t.G=G};
 const gk=(t,g,L)=>t+'|'+g+'|'+L;
 const sk=(t,g)=>t+'|'+g;
 const START=[['qpin',0],['musobr',0]];

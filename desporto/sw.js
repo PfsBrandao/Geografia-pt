@@ -1,5 +1,5 @@
 // Desporto: guarda a app para funcionar sem internet (caches próprias, gs-*)
-const V='gs-v12',IMG='gs-img2',GEO='gs-geo';
+const V='gs-v13',IMG='gs-img2',GEO='gs-geo';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{

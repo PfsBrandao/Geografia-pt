@@ -41,3 +41,5 @@ Todos os quizzes do site são gerados a partir daqui. **As correções fazem-se 
 
 ## Regra
 Qualquer alteração a perguntas, imagens ou mapas de uma app tem de ser feita também na enciclopédia dessa app (ex.: no Mundo, `game_d.js`, ramo `nat`, tabela `IMF`). Sempre.
+
+Perguntas novas vão SEMPRE para conjuntos extra no fim do tema: os itens que já existiam ficam na mesma ordem (os conjuntos antigos não mudam) e os novos juntam-se no fim. Em cada tema acrescentado, registar em `NBRK` (`{tema:[n.º de itens antes do lote, …]}`) onde começa cada lote novo — o motor (`core/_tail.js`, `groups`) parte os conjuntos aí.
