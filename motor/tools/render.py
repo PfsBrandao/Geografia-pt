@@ -1,0 +1,144 @@
+# Protótipos dos mapas novos do Mundo: contexto, cor por tipo, alvo a vermelho, lupa nos alvos pequenos
+import json,math,re
+from shapely.geometry import shape,Polygon,MultiPolygon,LineString,MultiLineString,Point,box
+from shapely.ops import unary_union
+D=json.load(open('items.json'));PK=json.load(open('peaks_proto.json'))
+NE='/home/claude/mundo/ne/'
+C=[(f['properties'].get('ADM0_A3'),shape(f['geometry'])) for f in json.load(open(NE+'ne_10m_admin_0_countries.geojson'))['features']]
+LAND=None
+LK=[shape(f['geometry']) for f in json.load(open(NE+'ne_10m_lakes.geojson'))['features'] if (f['properties'].get('scalerank') or 9)<=6]
+RV=[(f['properties'].get('scalerank') or 9,shape(f['geometry'])) for f in json.load(open(NE+'ne_10m_rivers_lake_centerlines.geojson'))['features']]
+def land():
+  global LAND
+  if LAND is None:LAND=unary_union([g.buffer(0) for _,g in C])
+  return LAND
+def parse(p,line=False):
+  subs=[s for s in re.split(r'(?=M)',p) if s.strip()]
+  parts=[]
+  for s in subs:
+    nums=[float(x) for x in re.findall(r'-?\d+(?:\.\d+)?',s)]
+    pts=[(nums[i],-nums[i+1]) for i in range(0,len(nums)-1,2)]
+    if line:
+      if len(pts)>=2:parts.append(LineString(pts))
+    elif len(pts)>=3:parts.append(Polygon(pts).buffer(0))
+  if line:return MultiLineString(parts)
+  return unary_union(parts)
+RED='#e23b3b'
+COL={'sea':'#1f6fb2','lake':'#1f6fb2','strait':'#1f6fb2','line':'#1f6fb2','desert':'#e0952b','range':'#8b5a2b','isl':'#e23b3b','point':'#e23b3b'}
+def svg_path(g,X,Y):
+  out=''
+  if g.is_empty:return ''
+  gs=[g] if g.geom_type in('Polygon','LineString') else list(getattr(g,'geoms',[]))
+  for x in gs:
+    if x.geom_type=='Polygon':
+      for ring in [x.exterior]+list(x.interiors):
+        pts=list(ring.coords)
+        if len(pts)>=3:out+='M'+'L'.join(f'{X(a):.1f},{Y(b):.1f}' for a,b in pts)+'Z'
+    elif x.geom_type=='LineString':
+      pts=list(x.coords);out+='M'+'L'.join(f'{X(a):.1f},{Y(b):.1f}' for a,b in pts)
+    elif x.geom_type in('MultiPolygon','MultiLineString','GeometryCollection'):out+=svg_path(x,X,Y)
+  return out
+W,H=640,440
+def layers(win,X,Y,host,tol,rivers=True):
+  s=f'<rect x="-2000" y="-2000" width="5000" height="5000" fill="#cfe6f2"/>'
+  dn='';dh=''
+  for a,g in C:
+    if not g.intersects(win):continue
+    gg=g.intersection(win).simplify(tol)
+    if a in host:dh+=svg_path(gg,X,Y)
+    else:dn+=svg_path(gg,X,Y)
+  s+=f'<path d="{dn}" fill="#ece6d6" stroke="#b9b09c" stroke-width="1"/><path d="{dh}" fill="#fbf8ef" stroke="#6b6250" stroke-width="1.6"/>'
+  dl=''.join(svg_path(l.intersection(win).simplify(tol),X,Y) for l in LK if l.intersects(win))
+  s+=f'<path d="{dl}" fill="#a8d1e8" stroke="#86b6d3" stroke-width=".6"/>'
+  if rivers:
+    dr=''.join(svg_path(r.intersection(win).simplify(tol),X,Y) for sr,r in RV if sr<=5 and r.intersects(win))
+    s+=f'<path d="{dr}" fill="none" stroke="#86b6d3" stroke-width="1.2"/>'
+  return s
+def tri(x,y,r,fill,stroke='#fff'):return f'<path d="M{x:.1f},{y-r:.1f}L{x+r*.95:.1f},{y+r*.7:.1f}L{x-r*.95:.1f},{y+r*.7:.1f}Z" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
+def frame(bounds,pad=1.6,minspan=6):
+  minx,miny,maxx,maxy=bounds;cx,cy=(minx+maxx)/2,(miny+maxy)/2
+  k=math.cos(math.radians(max(-70,min(70,cy))))
+  w=max((maxx-minx)*pad,minspan);h=max((maxy-miny)*pad,minspan*.7)
+  s=max(w*k/W,h/H)
+  X=lambda x:(x-cx)*k/s+W/2;Y=lambda y:H/2-(y-cy)/s
+  win=box(cx-W*s/k/2,cy-H*s/2,cx+W*s/k/2,cy+H*s/2)
+  return X,Y,win,s/k,(cx,cy,k,s)
+def target_svg(kind,T,X,Y,tol):
+  c=COL.get(kind,RED)
+  if kind=='line':return f'<path d="{svg_path(T.simplify(tol),X,Y)}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><path d="{svg_path(T.simplify(tol),X,Y)}" fill="none" stroke="{c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
+  op={'sea':.75,'strait':.85,'lake':1,'desert':.7,'range':.7}.get(kind,.9)
+  return f'<path d="{svg_path(T.simplify(tol),X,Y)}" fill="{c}" fill-opacity="{op}" stroke="{c}" stroke-width="1.4"/>'
+def lupa(T,kind,host,fr,pt=None):
+  # círculo pequeno no alvo + lente ampliada no canto
+  cx,cy,k,s=fr;X0=lambda x:(x-cx)*k/s+W/2;Y0=lambda y:H/2-(y-cy)/s
+  c=pt if pt is not None else T.centroid
+  px,py=X0(c.x),Y0(c.y);R=110;Z=7
+  s2=s/Z;X=lambda x:(x-c.x)*k/s2;Y=lambda y:-(y-c.y)/s2
+  win=box(c.x-R*s2/k*1.2,c.y-R*s2*1.2,c.x+R*s2/k*1.2,c.y+R*s2*1.2)
+  inner=layers(win,X,Y,host,s2/k/2,rivers=True)
+  if T is not None and kind!='point':inner+=target_svg(kind,T.intersection(win),X,Y,s2/k/2)
+  if kind=='point':inner+=f'<circle cx="0" cy="0" r="8" fill="{RED}" stroke="#fff" stroke-width="2"/>'
+  lx,ly=W-R-12,H-R-12
+  if px>W/2 and py>H/2:lx=R+12
+  cc=COL.get(kind,RED);return f'<circle cx="{px:.1f}" cy="{py:.1f}" r="16" fill="none" stroke="{cc}" stroke-width="3"/><defs><clipPath id="lp"><circle cx="0" cy="0" r="{R}"/></clipPath></defs><g transform="translate({lx},{ly})"><g clip-path="url(#lp)">{inner}</g><circle cx="0" cy="0" r="{R}" fill="none" stroke="{cc}" stroke-width="4"/></g>'
+def caixa(T,kind,fr):
+  cx,cy,k,s=fr;X0=lambda x:(x-cx)*k/s+W/2;Y0=lambda y:H/2-(y-cy)/s
+  c=T.centroid;px,py=X0(c.x),Y0(c.y)
+  B=170;m=14;minx,miny,maxx,maxy=T.bounds;kk=math.cos(math.radians(c.y))
+  sc=max((maxx-minx)*kk,(maxy-miny))/(B-30)
+  X=lambda x:(x-c.x)*kk/sc;Y=lambda y:-(y-c.y)/sc
+  bx,by=(W-B-m,H-B-m) if not(px>W/2 and py>H/2) else (m,H-B-m)
+  return f'<circle cx="{px:.1f}" cy="{py:.1f}" r="14" fill="none" stroke="{COL[kind]}" stroke-width="3"/><g transform="translate({bx},{by})"><rect width="{B}" height="{B}" rx="12" fill="#fbf8ef" stroke="{COL[kind]}" stroke-width="3"/><g transform="translate({B/2},{B/2})"><path d="{svg_path(T,X,Y)}" fill="{COL[kind]}"/></g></g>'
+def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
+  if kind=='peak':
+    iso=it['iso'];hg=unary_union([g for a,g in C if a==iso]);
+    parts=[p for p in (hg.geoms if hg.geom_type=='MultiPolygon' else [hg])];main=max(parts,key=lambda p:p.area)
+    near=unary_union([p for p in parts if p.distance(main)<4])
+    X,Y,win,tol,fr=frame(near.bounds,1.15,4)
+    s=layers(win,X,Y,{iso},tol/2,rivers=False)
+    t0=next(p for p in PK[iso] if p['n']==it['t']);pk=[t0]
+    for p in PK[iso]:
+      if p['n'].startswith('Q') or any(w in p['n'] for w in ('Pillar','Bosse','Gipfel','Pointe','Punta','rocher')):continue
+      if all(math.hypot(p['lon']-q['lon'],p['lat']-q['lat'])>.8 for q in pk):pk.append(p)
+    pk=pk[:9];t=t0
+    for p in pk:
+      if p is not t:s+=tri(X(p['lon']),Y(p['lat']),11,'#555')
+    s+=tri(X(t['lon']),Y(t['lat']),14,RED)
+    return s
+  T=parse(it['p'],line=(kind=='line'))
+  host=set(host or it.get('cs') or [])
+  X,Y,win,tol,fr=frame(fb,1,0) if fb else frame(T.bounds,pad,minspan)
+  s=layers(win,X,Y,host,tol/2)
+  TT=T
+  if kind in('sea','strait'):TT=T.buffer(0).difference(land());host=set()
+  if kind in('sea','strait'):s=layers(win,X,Y,host,tol/2)
+  if kind in('desert','range'):TT=T.intersection(land())
+  if kind=='isl':TT=land().intersection(T.buffer(.15))
+  s+=target_svg(kind,TT.intersection(win),X,Y,tol/2)
+  # alvo pequeno no ecrã → lupa
+  bx=TT.bounds if not TT.is_empty else T.bounds
+  # círculo/lente só nos alvos pequenos (menos de ~24 px no mapa)
+  small=max((bx[2]-bx[0])/tol,(bx[3]-bx[1])/tol)<24
+  if kind=='lake' and small:s+=caixa(T,kind,fr)
+  elif small:s+=lupa(TT,kind,host,fr)
+  return s
+def page(body):return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{body}</svg>'
+def get(k,name):return next(x for x in D[k] if x['n']['pt']==name)
+jobs=[
+ ('desertos',[('desert',get('dese',n),4.2,22) for n in ['Deserto de Atacama','Deserto do Namibe','Deserto de Gobi','Deserto do Thar']]),
+ ('mares',[('sea',get('mare',n),1.7,8) for n in ['Mar das Laquedivas','Mar Adriático','Mar Báltico','Mar de Mármara']]),
+ ('lagos',[('lake',get('lago',n),7,14) for n in ['Vitória','Titicaca','Baikal','Tahoe']]),
+ ('ilhas',[('isl',get('ilha','Sicília'),4,8),('isl',get('ilha','Açores'),1.15,3),('isl',get('ilha','Canárias'),1.6,4),('isl',get('ilha','Cabo Verde'),1.4,4)]),
+ ('estreitos',[('strait',get('estr',n),2.5,7) for n in ['Estreito de Gibraltar','Bósforo','Estreito de Magalhães','Canal da Mancha']]),
+ ('rios',[('line',get('rios','Danúbio'),1.3,6),('line',get('rios','Mississípi'),1.3,6),('line',get('rios','Nilo Azul'),2.6,12),('line',get('rios','Reno'),1.7,7)]),
+ ('cordilheiras',[('range',get('cord','Alpes'),1.8,8),('range',get('cord','Alto Atlas'),3.6,14),('range',get('cord','Andes'),1.8,8),('range',get('cord','Montes Urais'),1.8,8)]),
+ ('picos',[('peak',{'iso':iso,'t':t},0,0) for iso,t in [('ESP','Mulhacén'),('ITA','Monte Branco'),('JPN','Monte Fuji'),('PRT','Torre')]]),
+]
+import os
+os.makedirs('out',exist_ok=True)
+for name,L in (jobs if __name__=='__main__' else []):
+  for i,(kind,it,pad,ms) in enumerate(L):
+    try:body=render(kind,it,pad,ms)
+    except StopIteration:print('falta',name,it);continue
+    open(f'out/{name}_{i}.svg','w').write(page(body))
+  print(name,'ok')

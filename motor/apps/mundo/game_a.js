@@ -218,7 +218,7 @@ const T=[
  {id:'cidb',t:()=>TT('Bandeiras de cidades','City flags'),size:20,items:()=>CIT.filter(x=>x.fl).sort((a,b)=>(b.sl||0)-(a.sl||0)),gen(ct,L,g){
    const names=fill(shuf(g.filter(x=>x!==ct)).map(nm).concat(shuf(CIT.filter(x=>x.fl&&x.c===ct.c&&x!==ct)).map(nm)),CIT.filter(x=>x.fl).map(nm));
    return mk(L,TT('Cidade?','City?'),{t:'img',u:cflagUrl(ct.id)},nm(ct),names,{U:CIT.filter(x=>x.fl).map(nm),k:'cfl'+ct.id,info:cn(ct.c)})}},
- {id:'pico',t:()=>TT('Montanhas e picos','Mountains and peaks'),size:15,items:()=>{const hp=[],hpBy={};RANK.filter(c=>c.hp).forEach(c=>{const k=norm(nm(c.hp));if(hpBy[k]){hpBy[k].cs.push(c.id);return}hpBy[k]={id:'hp'+c.id,n:c.hp.n,alt:c.hp.alt,lon:c.hp.lon,lat:c.hp.lat,cs:[c.id],hpOf:c.id};hp.push(hpBy[k])});NA('pk').forEach(p=>{const h=hpBy[norm(nm(p))];if(h)h.cs=uniq(h.cs.concat(p.cs||[]))});const seen=new Set(hp.map(x=>norm(nm(x))));return NA('pk').filter(p=>!seen.has(norm(nm(p)))).concat(hp).sort((a,b)=>b.alt-a.alt)},gen(p,L,g){
+ {id:'pico',t:()=>TT('Montanhas e picos','Mountains and peaks'),size:15,items:()=>{const hp=[],hpBy={};RANK.filter(c=>c.hp).forEach(c=>{const k=norm(nm(c.hp));if(hpBy[k]){hpBy[k].cs.push(c.id);return}hpBy[k]={id:'hp'+c.id,n:c.hp.n,alt:c.hp.alt,lon:c.hp.lon,lat:c.hp.lat,cs:[c.id],hpOf:c.id};hp.push(hpBy[k])});const dup=new Set();NA('pk').forEach(p=>{let h=hpBy[norm(nm(p))];if(!h){h=hp.find(x=>Math.abs(x.lat-p.lat)<.06&&Math.abs(x.lon-p.lon)<.06&&Math.abs((x.alt||0)-(p.alt||0))<80);if(h)h.n=p.n}if(h){h.cs=uniq(h.cs.concat(p.cs||[]));dup.add(p)}});return NA('pk').filter(p=>!dup.has(p)).concat(hp).sort((a,b)=>b.alt-a.alt)},gen(p,L,g){
    const r=Math.random();const names=fill(shuf(g.filter(x=>x!==p)).map(nm),NA('pk').map(nm));
    if(p.hpOf&&r<.35)return mk(L,TT(`Ponto mais alto ${dcn(p.hpOf)}?`,`Highest point of ${cn(p.hpOf)}?`),null,nm(p),names,{U:NA('pk').map(nm).concat(RANK.filter(c=>c.hp).map(c=>nm(c.hp))),k:'hp'+p.id,info:fmt(p.alt)+' m'});
    if(r<.6)return mk(L,TT('Montanha?','Mountain?'),{t:'pt',lon:p.lon,lat:p.lat,z:L},nm(p),names,{U:names,k:'pkm'+p.id,info:fmt(p.alt)+' m · '+csTxt(p.cs)});
@@ -253,8 +253,8 @@ const T=[
    if(Math.random()<.6||!(p.cs||[]).length)return mk(L,qq,{t:'poly',k:kk,id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p&&x.id.slice(0,3)===kk)).map(nm),all),{U:all,k:'is'+p.id,info:csTxt(p.cs)});
    return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:kk,id:p.id}})}},
  {id:'dese',t:()=>TT('Desertos','Deserts'),size:12,items:()=>NA('des'),gen(p,L,g){
-   if(Math.random()<.6)return mk(L,TT('Deserto?','Desert?'),{t:'poly',k:'des',id:p.id},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('des').map(nm)),{U:NA('des').map(nm),k:'ds'+p.id,info:csTxt(p.cs)});
-   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'poly',k:'des',id:p.id}})}},
+   if(Math.random()<.6)return mk(L,TT('Deserto?','Desert?'),{t:'img',u:`img/map/dese/${p.id}.webp`},nm(p),fill(shuf(g.filter(x=>x!==p)).map(nm),NA('des').map(nm)),{U:NA('des').map(nm),k:'ds'+p.id,info:csTxt(p.cs)});
+   return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`),{v:{t:'img',u:`img/map/dese/${p.id}.webp`}})}},
  {id:'cata',t:()=>TT('Cataratas e glaciares','Waterfalls and glaciers'),size:15,items:()=>(PHS.cata||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,p.k==='glac'?TT('Glaciar?','Glacier?'):TT('Catarata?','Waterfall?'),x=>x.k===p.k)},
  {id:'monu',t:()=>TT('Monumentos','Landmarks'),size:20,items:()=>(PHS.monu||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,TT('Monumento?','Landmark?'))},
  {id:'unes',t:()=>TT('Património UNESCO','UNESCO World Heritage'),size:20,items:()=>(PHS.unes||[]).filter(p=>p.ph),gen:(p,L,g)=>photoQ(p,L,g,TT('Património Mundial?','World Heritage Site?'))},
