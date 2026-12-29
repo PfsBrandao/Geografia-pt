@@ -1,6 +1,6 @@
 // ================= DESENHO (mapas do mundo) =================
 // coordenadas guardadas em graus: x = longitude, y = -latitude; a escala horizontal usa o cosseno da latitude do centro
-const STY=`<style>.l{fill:var(--land);stroke:var(--bg);stroke-width:.6px;vector-effect:non-scaling-stroke}.h{fill:var(--hi);stroke:#fff;stroke-width:.8px;vector-effect:non-scaling-stroke}.ht{stroke:var(--hi);stroke-width:5px;stroke-linejoin:round}.lo{fill:var(--land);fill-opacity:.35;stroke:var(--bg);stroke-width:.6px;vector-effect:non-scaling-stroke}.rc{fill:var(--land);stroke:var(--ink);stroke-width:.5px;stroke-opacity:.5;vector-effect:non-scaling-stroke}.co{fill:none;stroke:var(--ink);stroke-width:1.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round}.hs{fill:var(--hi);fill-opacity:.55;stroke:var(--hi);stroke-width:1.5px;vector-effect:non-scaling-stroke}.s{fill:var(--pri)}.sea{fill:var(--sea)}.lb{fill:var(--bg);stroke:var(--line)}.dot{fill:var(--bad);stroke:#fff}.ring{fill:none;stroke:var(--bad)}.rv{fill:none;stroke:var(--river);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.rg{fill:var(--land);stroke:var(--ink);stroke-width:.6px;vector-effect:non-scaling-stroke;stroke-opacity:.45}.lk{fill:var(--sea);stroke:none}.lkh{fill:var(--river);fill-opacity:.9;stroke:var(--hi);stroke-width:2.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round}</style>`;
+const STY=`<style>.nm{--land:#ece6d6;--sea:#cfe6f2;--hi:#e23b3b;--bg:#b9b09c;--ink:#6b6250;--river:#86b6d3;--bad:#e23b3b;--mute:#222;--pri:#e23b3b;--line:#222}.nm .lb{fill:#e3f1f8;stroke:#222;stroke-width:1.3px;vector-effect:non-scaling-stroke}.nm .rc{fill:#fbf8ef}.nm .lo{fill-opacity:1}.nm .h{stroke:#fff}.l{fill:var(--land);stroke:var(--bg);stroke-width:.6px;vector-effect:non-scaling-stroke}.h{fill:var(--hi);stroke:#fff;stroke-width:.8px;vector-effect:non-scaling-stroke}.ht{stroke:var(--hi);stroke-width:5px;stroke-linejoin:round}.lo{fill:var(--land);fill-opacity:.35;stroke:var(--bg);stroke-width:.6px;vector-effect:non-scaling-stroke}.rc{fill:var(--land);stroke:var(--ink);stroke-width:.5px;stroke-opacity:.5;vector-effect:non-scaling-stroke}.co{fill:none;stroke:var(--ink);stroke-width:1.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round}.hs{fill:var(--hi);fill-opacity:.55;stroke:var(--hi);stroke-width:1.5px;vector-effect:non-scaling-stroke}.s{fill:var(--pri)}.sea{fill:var(--sea)}.lb{fill:var(--bg);stroke:var(--line)}.dot{fill:var(--bad);stroke:#fff}.ring{fill:none;stroke:var(--bad)}.rv{fill:none;stroke:var(--river);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.rg{fill:var(--land);stroke:var(--ink);stroke-width:.6px;vector-effect:non-scaling-stroke;stroke-opacity:.45}.lk{fill:var(--sea);stroke:none}.lkh{fill:var(--river);fill-opacity:.9;stroke:var(--hi);stroke-width:2.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round}</style>`;
 const kOf=lat=>Math.max(.25,Math.cos(Math.max(-75,Math.min(75,lat))*Math.PI/180));
 function viewFor(b,minSpan,pad,aspect){
   // b=[x,y,w,h] em graus; devolve a janela em graus (antes da escala horizontal)
@@ -31,7 +31,7 @@ function locator(V,lon,lat,boxW){
 function svgWrap(V,inner,over,cxy){
   const dz=dzLayer(V);
   const vb=[V.x*V.k,V.y,V.w*V.k,V.h];
-  return `<svg viewBox="${vb.join(' ')}" data-c="${cxy?cxy.join(' '):(V.cx*V.k)+' '+V.cy}" role="img" aria-label="${TT('Mapa','Map')}">${STY}<rect x="${vb[0]-vb[2]}" y="${vb[1]-vb[3]}" width="${vb[2]*3}" height="${vb[3]*3}" class="sea"/><g transform="scale(${V.k} 1)">${inner}${dz}</g>${over||''}${dz?dzLegend(V):''}</svg>`;
+  return `<svg class="nm" viewBox="${vb.join(' ')}" data-c="${cxy?cxy.join(' '):(V.cx*V.k)+' '+V.cy}" role="img" aria-label="${TT('Mapa','Map')}">${STY}<rect x="${vb[0]-vb[2]}" y="${vb[1]-vb[3]}" width="${vb[2]*3}" height="${vb[3]*3}" class="sea"/><g transform="scale(${V.k} 1)">${inner}${dz}</g>${over||''}${dz?dzLegend(V):''}</svg>`;
 }
 let DZN=0;const DZL=()=>DISP.concat(DISPC.filter(i=>GEO[i]).map(i=>({b:GEO[i].b,p:GEO[i].p})));
 function dzLayer(V){
@@ -65,9 +65,10 @@ function drawCMap(id,L){
   const B0=g.m||g.b,B=B0[2]>300?mainBox(id):B0;
   // países enormes: pouca folga, para o país ficar grande e centrado
   const big=B[2]*kOf(-(B[1]+B[3]/2))>45;
-  const V=viewFor(B,span,c&&c.tiny?1:big?1.12:[2.6,2,1.6,1.5][(L||1)-1],1.15);const small=Math.max(B[2]*V.k,B[3])<V.w*V.k*.05;
-  const cx=B[0]+B[2]/2,cy=B[1]+B[3]/2;
-  const over=(small?ringAt(V,cx,-cy,V.w*V.k*.06)+zoomBox(V,id,B):'')+locator(V,cx,-cy);
+  const V=viewFor(B,span,c&&c.tiny?1:big?1.12:[2.6,2,1.6,1.5][(L||1)-1],1.15);const bp=bigPoly(g.p)||B;const small=Math.max(B[2]*V.k,B[3])<V.w*V.k*.06||Math.max(bp[2]*V.k,bp[3])<V.w*V.k*.012;
+  const spread=Math.max(B[2],B[3])>5*Math.max(bp[2],bp[3],.02),R=spread?bp:B;
+  const cx=B[0]+B[2]/2,cy=B[1]+B[3]/2,rx=R[0]+R[2]/2,ry=R[1]+R[3]/2;
+  const over=(small?ringAt(V,rx,-ry,Math.min(V.w*V.k*.3,Math.max(V.w*V.k*.06,Math.hypot(R[2]*V.k,R[3])/2*1.3)))+zoomBox(V,id,B):'')+locator(V,cx,-cy);
   return svgWrap(V,basemap(V,id)+`<path d="${g.p}" class="h"/>`+lakes(V),over,[cx*V.k,cy]);
 }
 function drawShape(id){
@@ -127,7 +128,7 @@ function drawRMap(rid,cid){
     const box=(id,b,x,y,w,h)=>{const k=kOf(-(b[1]+b[3]/2));const on=id===rid;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${W*.008}" class="lb"/><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${b[0]*k} ${b[1]} ${b[2]*k} ${b[3]}"><rect x="${b[0]*k-90}" y="${b[1]-90}" width="${b[2]*k+180}" height="${b[3]+180}" class="sea"/><g transform="scale(${k} 1)"><path d="${rg[id].p}" class="${on?'h':'rc'}"/></g></svg>`};
     const x0=V.x*V.k+W*.015,yb=V.y+H-H*.015;
     ins=box('Q797',[188,-72,43,21],x0,yb-H*.3,W*.27,H*.3)+box('Q782',[-160.6,-22.6,6.3,4],x0+W*.285,yb-H*.17,W*.17,H*.17)}
-  return svgWrap(V,basemap(V,cid,'lo')+regs+`<path d="${US?usMain(g.p):g.p}" class="co"/>`+(inBox?'':`<path d="${t.p}" class="h"/>`)+lakes(V),ins+(small?ringAt(V,cx,-cy,V.w*V.k*.055):'')+locator(V,cx>180?cx-360:cx,-cy),[cx*V.k,cy]);
+  return svgWrap(V,basemap(V,cid,'lo')+regs+`<path d="${US?usMain(g.p):g.p}" class="co"/>`+(inBox?'':`<path d="${t.p}" class="h"/>`)+lakes(V),ins+(small?ringAt(V,cx,-cy,Math.min(V.w*V.k*.3,Math.max(V.w*V.k*.055,Math.hypot(t.b[2]*V.k,t.b[3])/2*1.3))):'')+locator(V,cx>180?cx-360:cx,-cy),[cx*V.k,cy]);
 }
 const imgV=u=>`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>${TT('Imagem indisponível','Image unavailable')}</div>'">`;
 function drawVis(v,L){

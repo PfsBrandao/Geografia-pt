@@ -51,7 +51,7 @@ def polar(it):
       if len(pts)>2:out+='M'+'L'.join('%.1f,%.1f'%P(x,y) for x,y in pts)+'Z'
     return out
   s=f'<rect width="{W2}" height="{H2}" fill="#cfe6f2"/><path d="{path(ata)}" fill="#fbf8ef" stroke="#6b6250" stroke-width="1.4"/>'
-  for p in D['pico']:
+  for p in D[theme]:
     if p is not it and p['lat']<-60:x,y=P(p['lon'],p['lat']);s+=R.tri(x,y,9,'#555')
   x,y=P(it['lon'],it['lat']);s+=R.tri(x,y,13,R.RED)
   return s
@@ -477,12 +477,12 @@ def mini_world(pt,win,shape_):
   return (f'<g transform="translate({ox},{oy})"><rect x="2" y="2" width="{LW+8}" height="{LH+8}" rx="7" fill="#e3f1f8" stroke="#222" stroke-width="1.5"/>'
    f'<path d="{_LU2}" fill="#e9e2cc" stroke="#222" stroke-width=".6" stroke-linejoin="round"/>'
    f'<circle cx="{X(pt.x):.1f}" cy="{Y(py):.1f}" r="5.5" fill="{R.RED}" stroke="#fff" stroke-width="2"/></g>')
-def pico_svg2(it):
+def pico_svg2(it,theme='pico'):
   # picos (estilo novo): só o contorno do país do pico (ou dos países, se o pico está na fronteira),
   # o pico a vermelho e os outros picos desse país a preto
   from shapely.geometry import Point
   pt=Point(it['lon'],it['lat'])
-  if it['lat']<-60:return polar2(it)
+  if it['lat']<-60:return polar2(it,theme)
   h=set()
   for c in (it.get('cs') or [])+([it['hpOf']] if it.get('hpOf') else []):
     c=ALIAS.get(c,c);h.add(c);h.update(MERGE.get(c,[]))
@@ -506,7 +506,7 @@ def pico_svg2(it):
       if CUR_RING[0] and not _p.is_empty and max(abs(X(_b[2])-X(_b[0])),abs(Y(_b[1])-Y(_b[3])))<5:
         _c=_p.centroid;s+=f'<circle cx="{X(_c.x):.1f}" cy="{Y(_c.y):.1f}" r="5" fill="none" stroke="#1d1d1d" stroke-width="1.6"/>'
   hs={ALIAS.get(c,c) for c in h}
-  others=[p for p in D['pico'] if p is not it and ({ALIAS.get(c,c) for c in (p.get('cs') or [])+([p['hpOf']] if p.get('hpOf') else [])}&hs) and win.contains(Point(p['lon'],p['lat'])) and math.hypot(p['lon']-it['lon'],p['lat']-it['lat'])>.03]
+  others=[p for p in D[theme] if p is not it and ({ALIAS.get(c,c) for c in (p.get('cs') or [])+([p['hpOf']] if p.get('hpOf') else [])}&hs) and win.contains(Point(p['lon'],p['lat'])) and math.hypot(p['lon']-it['lon'],p['lat']-it['lat'])>.03]
   for p in others[:30]:s+=R.tri(X(p['lon']),Y(p['lat']),10,'#1d1d1d')
   s+=R.tri(X(it['lon']),Y(it['lat']),15,R.RED)
   if b[2]-b[0]<14 and b[3]-b[1]<10:s+=mini_world(pt,win,hg)
@@ -541,7 +541,7 @@ def cidade_svg(it):
   s+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{R.RED}" stroke="#fff" stroke-width="2.5"/>'
   if b[2]-b[0]<14 and b[3]-b[1]<10:s+=mini_world(pt,win,hg)
   return s
-def polar2(it):
+def polar2(it,theme='pico'):
   # Antártida: só o contorno, vista de cima
   def P(lon,lat):r=(90+lat)*7.2;t=math.radians(lon);return W2/2+r*math.sin(t),H2/2-r*math.cos(t)
   ata=unary_union([g_ for a,g_ in R.C if a=='ATA']).simplify(.1)
@@ -581,6 +581,8 @@ def one(job):
       s=pico_svg2(it)
     elif theme=='cid':
       s=cidade_svg(it)
+    elif theme=='vulc':
+      s=pico_svg2(it,'vulc')
     else:
       kind,pad,ms=CFG[theme];nm=it['n']['pt'];pad=SPECIAL.get(nm,pad)
       if theme=='estr' and it['id'] in CANAL:kind='canal'
