@@ -71,7 +71,7 @@ def polar_feat(kind,it,T):
   dn='';dh=''
   for a_,g_ in R.C:
     if not g_.intersects(cut):continue
-    gg=transform(Pv,g_.intersection(cut).simplify(.1))
+    gg=transform(Pv,g_.intersection(cut).simplify(.01 if kind=='isl' else .1))
     p=R.svg_path(gg,ID,ID)
     if a_=='ATA':dh+=p
     else:dn+=p
@@ -93,7 +93,7 @@ def polar_feat(kind,it,T):
   if kind=='range':TT=T.intersection(R.land())
   if kind=='isl':TT=R.land().intersection(T.buffer(.15))
   if TT.is_empty:TT=T
-  if T.bounds[2]-T.bounds[0]>300:
+  if T.bounds[2]-T.bounds[0]>300 and it['n']['pt'].startswith('Oceano'):
     # oceano à volta do continente: anel até aos 60° S
     from shapely.geometry import Point as Pt_
     PT=Pt_(W2/2,H2/2).buffer((90-60)*7.2,128).difference(transform(Pv,R.land().intersection(cut).buffer(0)))
@@ -121,7 +121,7 @@ def arctic_feat(kind,it,T):
       for ring in [p.exterior]+list(p.interiors):yield list(ring.coords)
   for a_,g_ in R.C:
     if not g_.intersects(cut):continue
-    gc=g_.intersection(cut).simplify(.08)
+    gc=g_.intersection(cut).simplify(.01 if kind=='isl' else .08)
     if gc.is_empty:continue
     p=R.svg_path(transform(Pv,gc),ID,ID)
     if a_ in host:dh+=p
@@ -318,6 +318,9 @@ for _q,_ls in json.load(open('/home/claude/mapas2/canais/canais.json')).items():
   if _ls:R.GEOM[_q]=_lm(_MLS(_ls));CANAL.add(_q)
 # o Natural Earth só tem um pedaço minúsculo do Mar de Scotia: forma aproximada à mão
 from shapely.geometry import Polygon as _Pg
+from shapely.geometry import box as _bx
+# Mar de Ross: o polígono do Natural Earth estende-se até aos 102° W; o Mar de Ross vai de 160° E a 150° W
+R.GEOM['sea7']=R.parse(next(x for x in D['mare'] if x['id']=='sea7')['p']).intersection(_bx(155,-86,210.5,-60))
 R.GEOM['sea46']=_Pg([(-66,-55),(-60,-54),(-50,-52),(-38,-50.5),(-35,-52),(-50,-60.5),(-57,-61.3),(-63,-61.3),(-64,-57)])
 # outros com forma errada no Natural Earth (degenerada): desenhados à mão, aproximados
 R.GEOM['str2']=_Pg([(-68.5,-56.0),(-63.5,-54.9),(-56.5,-56),(-55,-61),(-58,-62.3),(-63,-63.2),(-68.5,-62.5),(-70.5,-58.5)])
@@ -604,6 +607,10 @@ def one(job):
       if not zf and theme=='rios' and w<=150:zf=zone_pair(T)
       if nm in ZFORCE:zf=next(((fb_,n_) for n_,fb_ in ZONES if n_==ZFORCE[nm]),None)
       fb=zf[0] if zf else None
+      if fb and theme=='cord':
+        # cordilheira encostada à borda do mapa da zona: usa um mapa próprio centrado nela
+        c_=T.centroid;fx_=(c_.x-fb[0])/(fb[2]-fb[0]);fy_=(c_.y-fb[1])/(fb[3]-fb[1])
+        if not(.2<fx_<.8 and .2<fy_<.8):fb=None
       if nm in FBX:fb=FBX[nm]
       if nm=='Paraná':
         # foz no Rio da Prata: Brasil + Cone Sul juntos

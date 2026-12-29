@@ -331,7 +331,7 @@ function showQ(){
   $('#qHintN').textContent=training()?'∞':S.hints;$('#qHint').disabled=!training()&&!S.hints;
   $('#qText').textContent=q.q;
 @@SLOT game_c.js#12@@
-  if(q.v&&!['img','shape','photo'].includes(q.v.t))setupZoom(vis);
+  if(q.v&&(!['img','shape','photo'].includes(q.v.t)||(q.v.t==='img'&&/img\/map\//.test(q.v.u||''))))setupZoom(vis);
   $('#qFb').className='sheetfb';
   const A=$('#qAns');A.classList.toggle('grow',!!q.oi);A.classList.toggle('kbd',!!q.typ);$('#quiz').classList.toggle('novis',!h&&!q.oi);
   G.typed='';
