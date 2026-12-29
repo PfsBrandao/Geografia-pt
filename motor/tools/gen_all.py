@@ -98,10 +98,58 @@ def polar_feat(kind,it,T):
   else:PT=transform(Pv,TT)
   s+=R.target_svg(kind,PT,ID,ID,.3)
   b=PT.bounds
-  if max(b[2]-b[0],b[3]-b[1])<22:
-    cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2;rr=max(14,math.hypot(b[2]-b[0],b[3]-b[1])/2+8)
-    s+=f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rr:.1f}" fill="none" stroke="{R.COL.get(kind,R.RED)}" stroke-width="3"/>'
+  if max(b[2]-b[0],b[3]-b[1])<80:s+=R.lens_copy(s,b,kind,W2,H2)
   return s
+def arctic_feat(kind,it,T):
+  # itens muito a norte (mares siberianos, Svalbard, Gronelândia…): vista de cima do Ártico, como na Antártida
+  from shapely.ops import transform
+  from shapely.geometry import box as bx_
+  import numpy as np
+  K=7.0
+  def P(lon,lat):r=(90-lat)*K;t=math.radians(lon);return W2/2+r*math.sin(t),H2/2+r*math.cos(t)
+  def Pv(x,y,z=None):
+    r=(90-np.asarray(y))*K;t=np.radians(np.asarray(x));return W2/2+r*np.sin(t),H2/2+r*np.cos(t)
+  ID=lambda x:x;cut=bx_(-180,38,180,90)
+  host=set(it.get('cs') or []) if kind not in('sea','strait') else set()
+  s=f'<rect width="{W2}" height="{H2}" fill="#cfe6f2"/>'
+  dn='';dh='';ln=''
+  def rings(g):
+    for p in (g.geoms if hasattr(g,'geoms') else [g]):
+      if p.geom_type!='Polygon':continue
+      for ring in [p.exterior]+list(p.interiors):yield list(ring.coords)
+  for a_,g_ in R.C:
+    if not g_.intersects(cut):continue
+    gc=g_.intersection(cut).simplify(.08)
+    if gc.is_empty:continue
+    p=R.svg_path(transform(Pv,gc),ID,ID)
+    if a_ in host:dh+=p
+    else:dn+=p
+    # fronteiras e costa sem as linhas artificiais (180° e corte a 38°N)
+    for pts in rings(gc):
+      seg=[]
+      for (x1,y1),(x2,y2) in zip(pts,pts[1:]):
+        if (abs(x1)>179.9 and abs(x2)>179.9) or (y1<38.05 and y2<38.05):
+          if len(seg)>1:ln+='M'+'L'.join('%.1f,%.1f'%P(x,y) for x,y in seg)
+          seg=[];continue
+        if not seg:seg=[(x1,y1)]
+        seg.append((x2,y2))
+      if len(seg)>1:ln+='M'+'L'.join('%.1f,%.1f'%P(x,y) for x,y in seg)
+  s+=f'<path d="{dn}" fill="#ece6d6"/><path d="{dh}" fill="#fbf8ef"/><path d="{ln}" fill="none" stroke="#a89f8a" stroke-width=".9" stroke-linejoin="round"/>'
+  TT=T
+  if kind in('sea','strait'):
+    try:TT=R.grow_sea(T.buffer(0))
+    except Exception:TT=T.buffer(0)
+    TT=TT.difference(R.land())
+  if kind=='range':TT=T.intersection(R.land())
+  if kind=='isl':TT=R.land().intersection(T.buffer(.15))
+  if TT.is_empty:TT=T
+  PT=transform(Pv,TT.intersection(cut))
+  s+=R.target_svg(kind,PT,ID,ID,.3)
+  b=PT.bounds
+  if max(b[2]-b[0],b[3]-b[1])<80:s+=R.lens_copy(s,b,kind,W2,H2)
+  return s
+def is_arctic(theme,T):
+  return theme not in('lago','dese') and not T.is_empty and (T.bounds[1]>64 or T.centroid.y>71)
 # mapas fixos por região: os itens pequenos de uma zona com muitos usam sempre o mesmo enquadramento
 REGT={
  'lago':{'Grandes Lagos':(-93,40,-74,50),'Canadá Norte':(-127,49,-89,68),'Lagos africanos':(26,-17,39,4),'Finlândia e Rússia':(20,56.5,41,66),'Alpes':(5,44.3,14.5,48.6),'Ásia Central':(55,36,82,50),'Andes':(-73,-21,-64,-13),'Escandinávia':(8,57,22,66)},
@@ -143,7 +191,33 @@ ZONES=[('Península Ibérica e Marrocos',(-12,33,6,45)),('Ilhas Britânicas',(-1
 ZW=[]
 for nm_,fb_ in ZONES:
   _X,_Y,w_,_t,_f=R.frame(fb_,1,0);ZW.append((nm_,fb_,w_))
+ZX={'Mar de Creta':1.9}
+FBX={'Mar de Azov':(14,33,62,62),'Estreito de Torres':(118,-30,168,6),'Estreito de Luzon':(104,8,136,30),'Canal Dniepre-Bug':(12,43,40,61)}
 ZFORCE={'Lago Teshekpuk':'Alasca e Yukon'}
+def zone_cover(E,need=.95):
+  # 3.º passo: a zona mais pequena que mostra quase todo o item (≥90% da área ou do comprimento)
+  if E is None or E.is_empty:return None
+  m=(lambda g:g.length) if E.geom_type in('LineString','MultiLineString') else (lambda g:g.area)
+  tot=m(E)
+  if tot<=0:return None
+  best=None
+  for nm_,fb_,w_ in ZW:
+    if not w_.intersects(E):continue
+    a0,b0,c0,d0=w_.bounds;c=E.envelope.centroid
+    if not(a0+(c0-a0)*.2<=c.x<=c0-(c0-a0)*.2 and b0+(d0-b0)*.2<=c.y<=d0-(d0-b0)*.2):continue
+    f=m(E.intersection(w_))/tot
+    if f>=need:
+      ar=w_.area
+      if best is None or ar<best[0]:best=(ar,fb_,nm_)
+  return best and (best[1],best[2])
+def eff_geom(theme,T):
+  L=R.land()
+  try:
+    if theme in('mare','estr'):return T.buffer(0).difference(L)
+    if theme=='ilha':return L.intersection(T.buffer(.15))
+    if theme=='cord':return T.intersection(L)
+  except Exception:pass
+  return T
 def zone_for(T,loose=True):
   # 1.º com margem; 2.º sem margem; 3.º a zona que tem quase todo o item (≥90% da caixa)
   # (lagos e desertos já aprovados: só o 1.º passo, como foram feitos)
@@ -166,7 +240,8 @@ def zone_for(T,loose=True):
       if best is None or ar<best[0]:best=(ar,fb_,nm_)
   return best and (best[1],best[2])
 _LU=None
-def locator(win,avoid=None,top_only=False):
+LOC_LEFT={'Canal Rideau'}
+def locator(win,avoid=None,top_only=False,left=False):
   # mapa-mundo pequeno com o retângulo da zona visível, no canto com menos terra e longe do alvo
   global _LU
   LW,LH=190,99;LX=lambda x:6+(x+180)/360*LW;LY=lambda y:6+(84-y)/144*LH
@@ -177,6 +252,7 @@ def locator(win,avoid=None,top_only=False):
   W_,H_=640,440;bw,bh=LW+12,LH+12;a0,b0,c0,d0=win.bounds
   fx=lambda px:a0+(px/W_)*(c0-a0);fy=lambda py:d0-(py/H_)*(d0-b0)
   L=R.land();best=None;cs=[(0,0),(W_-bw,0)]+([] if top_only else [(0,H_-bh),(W_-bw,H_-bh)])
+  if left:cs=[c for c in cs if c[0]==0]
   for k,(x0,y0) in enumerate(cs):
     gg=box(fx(x0),fy(y0+bh),fx(x0+bw),fy(y0))
     sc=L.intersection(gg).area/gg.area+(10 if avoid is not None and not avoid.is_empty and avoid.intersects(gg) else 0)+k*.02
@@ -190,18 +266,21 @@ def locator(win,avoid=None,top_only=False):
 def _marine():
   from shapely.geometry import shape as shp
   F=json.load(open(R.NE+'ne_10m_geography_marine_polys.geojson'))['features']
-  by={}
+  by={};allg={}
   for f in F:
     p=f['properties']
     for k in ('name_en','name'):
       v=(p.get(k) or '').lower()
-      if v and v not in by:by[v]=f
+      if v:
+        allg.setdefault(v,[]).append(f)
+        if v not in by:by[v]=f
   out={}
   for t in ('mare','estr'):
     for it in D[t]:
-      f=by.get(it['n']['en'].lower())
-      if f:
-        try:out[it['id']]=shp(f['geometry']).buffer(0)
+      fs=allg.get(it['n']['en'].lower())
+      if fs:
+        # juntar todas as partes com o mesmo nome (ex.: Mar de Scotia vinha só num pedaço)
+        try:out[it['id']]=unary_union([shp(f['geometry']).buffer(0) for f in fs]).buffer(0)
         except Exception:pass
   # mares que o Natural Earth divide em partes: juntar as partes
   MERGE={'Mediterranean Sea':['Adriatic Sea','Aegean Sea','Alboran Sea','Balearic Sea','Ionian Sea','Ligurian Sea','Tyrrhenian Sea','Sea of Crete'],
@@ -215,6 +294,20 @@ def _marine():
         out[it['id']]=unary_union([out[it['id']]]+[p.buffer(.05) for p in parts]).buffer(0)
   return out
 R.GEOM.update(_marine())
+# canais: trajeto (OSM no Panamá e no Grande Canal de Veneza; os outros desenhados à mão, aproximados)
+from shapely.geometry import MultiLineString as _MLS
+from shapely.ops import linemerge as _lm
+CANAL=set()
+for _q,_ls in json.load(open('/home/claude/mapas2/canais/canais.json')).items():
+  _ls=[l for l in _ls if len(l)>1]
+  if _ls:R.GEOM[_q]=_lm(_MLS(_ls));CANAL.add(_q)
+# o Natural Earth só tem um pedaço minúsculo do Mar de Scotia: forma aproximada à mão
+from shapely.geometry import Polygon as _Pg
+R.GEOM['sea46']=_Pg([(-66,-55),(-60,-54),(-50,-52),(-38,-50.5),(-35,-52),(-50,-60.5),(-57,-61.3),(-63,-61.3),(-64,-57)])
+# outros com forma errada no Natural Earth (degenerada): desenhados à mão, aproximados
+R.GEOM['str2']=_Pg([(-68.5,-56.0),(-63.5,-54.9),(-56.5,-56),(-55,-61),(-58,-62.3),(-63,-63.2),(-68.5,-62.5),(-70.5,-58.5)])
+R.GEOM['str3']=_Pg([(119.8,21.9),(121.0,21.95),(122.3,21.3),(122.4,19.0),(121.5,18.4),(120.4,18.6),(119.8,20.0)])
+R.GEOM['str29']=_Pg([(-87.0,21.6),(-86.7,20.9),(-85.0,21.6),(-84.6,22.3),(-85.3,22.4),(-86.6,22.0)])
 def region_for(theme,T):
   R_=REGT.get(theme);
   if not R_:return None
@@ -309,20 +402,29 @@ def one(job):
       s=pico_svg(it)
     else:
       kind,pad,ms=CFG[theme];nm=it['n']['pt'];pad=SPECIAL.get(nm,pad)
+      if theme=='estr' and it['id'] in CANAL:kind='canal'
       T=R.GEOM.get(it['id']) or R.parse(it['p'],line=(kind=='line'))
-      if T.bounds[3]<-55 or (not T.is_empty and T.centroid.y<-62):
-        s=polar_feat(kind,it,T);svg=R.page(s)
+      if T.bounds[3]<-55 or (not T.is_empty and T.centroid.y<-62) or is_arctic(theme,T):
+        s=(arctic_feat(kind,it,T) if is_arctic(theme,T) else polar_feat(kind,it,T));svg=R.page(s)
         png=cairosvg.svg2png(bytestring=svg.encode(),output_width=OUTW,output_height=OUTH)
         os.makedirs(os.path.dirname(out),exist_ok=True);Image.open(io.BytesIO(png)).convert('RGB').save(out,'WEBP',quality=72);return
       w=T.bounds[2]-T.bounds[0]
       if w>150:pad,ms=1.05,60  # oceanos e coisas enormes: vista larga
       zf=zone_for(T,theme not in ('lago','dese')) if w<=150 else None
+      if not zf and theme not in('lago','dese'):
+        E_=eff_geom(theme,T);zf=zone_for(E_) or zone_cover(E_)
+        # ilhas minúsculas espalhadas ou que cruzam os 180°: ficam com o mapa próprio (com lente)
+        if zf and theme=='ilha':
+          wz=[w_ for n_,f_,w_ in ZW if n_==zf[1]][0]
+          if E_.area<wz.area*.0008 or E_.bounds[2]-E_.bounds[0]>150:zf=None
       if nm in ZFORCE:zf=next(((fb_,n_) for n_,fb_ in ZONES if n_==ZFORCE[nm]),None)
       fb=zf[0] if zf else None
+      if nm in FBX:fb=FBX[nm]
       if not fb and theme=='dese' and nm in DZ and not isinstance(DZ[nm],str):pad,ms=pad*DZ[nm],ms*DZ[nm]
+      if not fb and nm in ZX:pad,ms=pad*ZX[nm],ms*ZX[nm]
       s=R.render(kind,it,pad,ms,fb=fb)
       L_=R.LAST
-      if w<=150:s+=locator(L_['win'],L_['TT'].buffer(.3) if not L_['TT'].is_empty else None,top_only=L_['small'])
+      if w<=150:s+=locator(L_['win'],L_['TT'].buffer(.3) if not L_['TT'].is_empty else None,top_only=L_['small'],left=nm in LOC_LEFT)
     svg=R.page(s)
     png=cairosvg.svg2png(bytestring=svg.encode(),output_width=OUTW,output_height=OUTH)
     os.makedirs(os.path.dirname(out),exist_ok=True)

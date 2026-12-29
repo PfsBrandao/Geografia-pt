@@ -24,7 +24,7 @@ def parse(p,line=False):
   if line:return MultiLineString(parts)
   return unary_union(parts)
 RED='#e23b3b'
-COL={'sea':'#1f6fb2','lake':'#1f6fb2','strait':'#1f6fb2','line':'#1f6fb2','desert':'#e0952b','range':'#8b5a2b','isl':'#e23b3b','point':'#e23b3b'}
+COL={'sea':'#1f6fb2','lake':'#1f6fb2','strait':'#0d9488','canal':'#0d9488','line':'#1f6fb2','desert':'#e0952b','range':'#8b5a2b','isl':'#e23b3b','point':'#e23b3b'}
 def svg_path(g,X,Y):
   out=''
   if g.is_empty:return ''
@@ -65,22 +65,51 @@ def frame(bounds,pad=1.6,minspan=6):
   return X,Y,win,s/k,(cx,cy,k,s)
 def target_svg(kind,T,X,Y,tol):
   c=COL.get(kind,RED)
+  if kind=='canal':
+    # canal: linha grossa com o início e o fim marcados
+    d=svg_path(T.simplify(tol),X,Y)
+    ends=[]
+    for g in (T.geoms if hasattr(T,'geoms') else [T]):
+      if g.geom_type=='LineString' and len(g.coords)>1:ends+= [g.coords[0],g.coords[-1]]
+    if len(ends)>2:
+      import itertools
+      ends=list(max(itertools.combinations(ends,2),key=lambda p:(p[0][0]-p[1][0])**2+(p[0][1]-p[1][1])**2))
+    dots=''.join(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="6" fill="#123" stroke="#fff" stroke-width="2.2"/>' for x,y in ends[:2])
+    return f'<path d="{d}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="{d}" fill="none" stroke="{c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+dots
   if kind=='line':return f'<path d="{svg_path(T.simplify(tol),X,Y)}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><path d="{svg_path(T.simplify(tol),X,Y)}" fill="none" stroke="{c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
   op={'sea':.75,'strait':.85,'lake':1,'desert':.7,'range':.7}.get(kind,.9)
   return f'<path d="{svg_path(T.simplify(tol),X,Y)}" fill="{c}" fill-opacity="{op}" stroke="{c}" stroke-width="1.4"/>'
 def lupa(T,kind,host,fr,pt=None):
-  # círculo pequeno no alvo + lente ampliada no canto
+  # círculo à volta do alvo (maior do que ele, para não o tapar) + lente ampliada no canto
   cx,cy,k,s=fr;X0=lambda x:(x-cx)*k/s+W/2;Y0=lambda y:H/2-(y-cy)/s
-  c=pt if pt is not None else T.centroid
-  px,py=X0(c.x),Y0(c.y);R=110;Z=7
+  if T is not None and kind!='point' and not T.is_empty:
+    b=T.bounds;c=box(*b).centroid if b[2]>b[0] or b[3]>b[1] else T.centroid
+    spx=max(abs(X0(b[2])-X0(b[0])),abs(Y0(b[1])-Y0(b[3])),1)
+    rr=max(16,math.hypot(X0(b[2])-X0(b[0]),Y0(b[1])-Y0(b[3]))/2+9)
+  else:
+    c=pt if pt is not None else T.centroid;spx=4;rr=16
+  px,py=X0(c.x),Y0(c.y);R=110
+  Z=max(2.2,min(45 if kind=='canal' else 9,(R*1.35)/spx))
   s2=s/Z;X=lambda x:(x-c.x)*k/s2;Y=lambda y:-(y-c.y)/s2
   win=box(c.x-R*s2/k*1.2,c.y-R*s2*1.2,c.x+R*s2/k*1.2,c.y+R*s2*1.2)
   inner=layers(win,X,Y,host,s2/k/2,rivers=True)
   if T is not None and kind!='point':inner+=target_svg(kind,T.intersection(win),X,Y,s2/k/2)
   if kind=='point':inner+=f'<circle cx="0" cy="0" r="8" fill="{RED}" stroke="#fff" stroke-width="2"/>'
   lx,ly=W-R-12,H-R-12
-  if px>W/2 and py>H/2:lx=R+12
-  cc=COL.get(kind,RED);return f'<circle cx="{px:.1f}" cy="{py:.1f}" r="16" fill="none" stroke="{cc}" stroke-width="3"/><defs><clipPath id="lp"><circle cx="0" cy="0" r="{R}"/></clipPath></defs><g transform="translate({lx},{ly})"><g clip-path="url(#lp)">{inner}</g><circle cx="0" cy="0" r="{R}" fill="none" stroke="{cc}" stroke-width="4"/></g>'
+  if (px>W/2 and py>H/2) or CUR.get('nm') in LENS_LEFT:lx=R+12
+  cc=COL.get(kind,RED);return f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{rr:.1f}" fill="none" stroke="{cc}" stroke-width="3"/><defs><clipPath id="lp"><circle cx="0" cy="0" r="{R}"/></clipPath></defs><g transform="translate({lx},{ly})"><g clip-path="url(#lp)"><rect x="-{R}" y="-{R}" width="{2*R}" height="{2*R}" fill="#cfe6f2"/>{inner}</g><circle cx="0" cy="0" r="{R}" fill="none" stroke="{cc}" stroke-width="4"/></g>'
+def lens_copy(content,b,kind,W_,H_):
+  # círculo + lente para as vistas polares: cópia ampliada do próprio mapa
+  R=100;cc=COL.get(kind,RED)
+  cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2;spx=max(b[2]-b[0],b[3]-b[1],1)
+  rr=max(16,math.hypot(b[2]-b[0],b[3]-b[1])/2+9);Z=max(2.2,min(8,(R*1.35)/spx))
+  import re as _re
+  content=_re.sub(r'stroke-width="([\d.]+)"',lambda m:'stroke-width="%.2f"'%(float(m.group(1))/Z),content)
+  lx,ly=W_-R-12,H_-R-12
+  if cx>W_/2 and cy>H_/2:lx=R+12
+  return (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rr:.1f}" fill="none" stroke="{cc}" stroke-width="3"/>'
+   f'<defs><clipPath id="lpp"><circle cx="0" cy="0" r="{R}"/></clipPath></defs><g transform="translate({lx},{ly})"><g clip-path="url(#lpp)"><rect x="-{R}" y="-{R}" width="{2*R}" height="{2*R}" fill="#cfe6f2"/>'
+   f'<g transform="scale({Z:.2f}) translate({-cx:.1f},{-cy:.1f})">{content}</g></g><circle cx="0" cy="0" r="{R}" fill="none" stroke="{cc}" stroke-width="4"/></g>')
 LAKES=[]  # todas as formas dos lagos (para mostrar os vizinhos na caixa)
 def caixa(T,kind,fr):
   # caixa com o lago pedido (azul escuro) e os lagos vizinhos (azul claro); sem círculo
@@ -104,6 +133,8 @@ def ring(T,kind,fr):
   g0=T.bounds;rr=max(14,math.hypot((X0(g0[2])-X0(g0[0])),(Y0(g0[1])-Y0(g0[3])))/2+7)
   return f'<circle cx="{(X0(g0[0])+X0(g0[2]))/2:.1f}" cy="{(Y0(g0[1])+Y0(g0[3]))/2:.1f}" r="{rr:.1f}" fill="none" stroke="{COL[kind]}" stroke-width="2.5"/>'
 GEOM={}
+CUR={}
+LENS_LEFT={'Estreito da Flórida'}
 def grow_sea(T0):
   # o mar fica com a água que está mais perto dele do que de outro mar (até 2°), para chegar à costa
   import numpy as np, shapely
@@ -134,6 +165,7 @@ def MARINE():
   return _MAR
 LAST={}
 def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
+  CUR['nm']=it['n']['pt']
   if kind=='peak':
     iso=it['iso'];hg=unary_union([g for a,g in C if a==iso]);
     parts=[p for p in (hg.geoms if hg.geom_type=='MultiPolygon' else [hg])];main=max(parts,key=lambda p:p.area)
@@ -183,9 +215,13 @@ def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
   # alvo pequeno no ecrã → lupa
   bx=TT.bounds if not TT.is_empty else T.bounds
   # círculo/lente só nos alvos pequenos (menos de ~24 px no mapa)
-  small=max((bx[2]-bx[0])/tol,(bx[3]-bx[1])/tol)<24
+  small=max((bx[2]-bx[0])/tol,(bx[3]-bx[1])/tol)<80
   global LAST;LAST={'small':small,'TT':TT,'win':win,'fr':fr}
   nm_=it['n']['pt']
+  if kind=='isl' and not small and not TT.is_empty and TT.area<win.area*.002:
+    # arquipélago de ilhas minúsculas: moldura à volta para se ver onde está
+    b_=TT.bounds;x0,x1=sorted((X(b_[0]),X(b_[2])));y0,y1=sorted((Y(b_[1]),Y(b_[3])))
+    s+=f'<rect x="{x0-10:.1f}" y="{y0-10:.1f}" width="{x1-x0+20:.1f}" height="{y1-y0+20:.1f}" rx="10" fill="none" stroke="{COL[kind]}" stroke-width="2.5"/>'
   if kind=='lake' and (small or nm_ in LAKE_BOX):s+=caixa(T,kind,fr)
   elif kind=='lake' and nm_ in LAKE_RING:s+=ring(T,kind,fr)
   elif small:s+=lupa(TT,kind,host,fr)
