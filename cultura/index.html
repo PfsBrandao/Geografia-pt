@@ -1280,7 +1280,9 @@ function renderTopics(){
 }
 $('#tList').addEventListener('click',e=>{if(e.target.closest('#tBack2'))$('#tBack').click()});
 // a lista de temas não desliza: se não couber, mostra menos temas por página
-const _rT=renderTopics;renderTopics=function(){TPP=7;_rT();const L=$('#tList');let k=0;while(L.offsetParent&&L.scrollHeight>L.clientHeight+2&&TPP>3&&k++<5){TPP--;_rT()}};
+// nº de temas por página: fica fixo em cada lista (só desce se uma página não couber) e a página é recalculada
+// a partir do primeiro tema visível, para nunca saltar conjuntos
+const _rT=renderTopics,_TPPs={};renderTopics=function(){const key=(tView||'')+'|'+innerHeight;TPP=_TPPs[key]||7;const first=Math.max(0,tPage)*TPP;tPage=Math.floor(first/TPP);_rT();const L=$('#tList');let k=0;while(L.offsetParent&&L.scrollHeight>L.clientHeight+2&&TPP>3&&k++<5){TPP--;tPage=Math.floor(first/TPP);_rT()}_TPPs[key]=TPP};
 $('#tGt').onclick=e=>{if(e.target.closest('#tUnl'))askUnlock()};
 $('#tBack').onclick=()=>{if(tView){tView=null;tPage=tPrev||0;renderTopics()}else{renderNg();go('ng')}};
 $('#tList').onclick=e=>{
