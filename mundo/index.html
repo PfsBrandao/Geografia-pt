@@ -433,6 +433,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .box.open b{font-size:12px;color:var(--ok);line-height:1}
 .box.open small{font-size:9px;line-height:1.05;color:var(--mute);text-align:center;overflow:hidden;max-height:2.2em}
 .box.dim{opacity:.45}
+.box.open .bx2{gap:2px}.box.open .bx2 svg{width:58%;height:auto;flex:none}.box.open .bx2 b{font-size:13px;white-space:nowrap;letter-spacing:-.2px;color:var(--ink)}.box.open.pk .bx2 b{color:var(--ok)}
 .box.pop{animation:pop .35s}@keyframes pop{0%{transform:rotateY(90deg)}100%{transform:none}}
 .bhead{padding:12px 14px 0;text-align:center;flex:none}
 .bhead h2{font-size:22px}
@@ -1366,13 +1367,18 @@ function openChest(){
   save();checkAch();return out;
 }
 const QDEF={
- xp:{t:'Experiência',d:q=>`Ganha ${fmt(24000+12000*q.t)} XP.`,need:q=>24000+12000*q.t,rw:'Bónus ×3',m:3},
- ch:{t:'Tesouro',d:q=>`Ganha ${2+q.t} baús.`,need:q=>2+q.t,rw:'Bónus ×2',m:2},
- tr:{t:'Treinador',d:q=>`Completa ${1+q.t} ${q.t?'treinos':'treino'}.`,need:q=>1+q.t,rw:'Bónus ×2',m:2}
+ xp:{t:'Experiência',d:q=>`Ganha ${fmt(Math.min(24000+12000*q.t,300000))} XP.`,need:q=>Math.min(24000+12000*q.t,300000),rw:'Bónus ×3',m:3},
+ ch:{t:'Tesouro',d:q=>`Ganha ${Math.min(2+q.t,8)} baús.`,need:q=>Math.min(2+q.t,8),rw:'Bónus ×2',m:2},
+ tr:{t:'Treinador',d:q=>`Completa ${Math.min(1+q.t,3)} ${q.t?'treinos':'treino'}.`,need:q=>Math.min(1+q.t,3),rw:'Bónus ×2',m:2}
 };
 function ensureQuests(){
   if(!S.q)S.q={xp:{t:0,got:0},ch:{t:0,got:0},tr:{t:0,got:0},d:null};
-  const d=today();if(!S.q.d||S.q.d.day!==d){const tp=shuf(T.map(t=>t.id)).slice(0,3);S.q.d={day:d,tp,need:20,got:0,done:0}}
+  const d=today();
+  // missão diária: 3 temas entre os que o jogador tem abertos e escolhidos (senão seria impossível de fazer)
+  let mine=[];try{mine=[...new Set(onKeys().map(k=>k.split('|')[0]))].filter(t=>TP[t])}catch(e){}
+  const pick=()=>shuf(mine.length?mine:T.map(t=>t.id)).slice(0,3);
+  if(!S.q.d||S.q.d.day!==d)S.q.d={day:d,tp:pick(),need:20,got:0,done:0};
+  else if(!S.q.d.done&&!S.q.d.got&&mine.length&&!S.q.d.tp.some(t=>mine.includes(t)))S.q.d.tp=pick();
 }
 function claimable(){ensureQuests();let n=0;for(const k in QDEF){const q=S.q[k];if(q.got>=QDEF[k].need(q))n++}if(!S.q.d.done&&S.q.d.got>=S.q.d.need)n++;return n}
 function renderQuests(){
@@ -1804,9 +1810,9 @@ const lu=(a,b)=>a*Math.pow(b/a,Math.random()); // uniforme em escala log
 function rollReward(m){m=m||1;const r=Math.random(),q=Math.random();
   // prémio enorme e raro (até 100 pistas ou 100 baús): mais provável quanto maior o multiplicador
   const jack=Math.min(.6,.012+.014*m);
-  if(r<.62){const v=q<.75?lu(700,5000):q<.95?lu(5000,12000):lu(15000,40000);return{t:'xp',n:sig2(v*m)}}
-  if(r<.80){if(q<jack)return{t:'h',n:Math.round(lu(20,100))};let n=Math.max(1,Math.round(lu(.8,1.6)*m));if(q<.08+jack)n*=ri(2,3);return{t:'h',n:Math.min(n,100)}}
-  if(r<.94){if(q<jack)return{t:'c',n:Math.round(lu(20,100))};let n=Math.max(1,Math.round(lu(.4,1.2)*m));if(q<.06+jack)n*=4;return{t:'c',n:Math.min(n,100)}}
+  if(r<.54){const v=q<.75?lu(700,5000):q<.95?lu(5000,12000):lu(15000,40000);return{t:'xp',n:sig2(v*m)}}
+  if(r<.70){if(q<jack)return{t:'h',n:Math.round(lu(20,100))};let n=Math.max(1,Math.round(lu(.8,1.6)*m));if(q<.08+jack)n*=ri(2,3);return{t:'h',n:Math.min(n,100)}}
+  if(r<.95){if(q<jack)return{t:'c',n:Math.round(lu(20,100))};let n=Math.max(1,Math.round(lu(.4,1.2)*m));if(q<.06+jack)n*=4;return{t:'c',n:Math.min(n,100)}}
   // peças: normalmente 1; 2 ou 3 é raro (mais provável com mais perguntas)
   const p2=Math.min(.6,.08+.035*m);return{t:'p',n:q<p2*.35?3:q<p2?2:1}}
 const rwTxt=r=>r.t==='xp'?`+${fmt(r.n)} XP`:r.t==='h'?`+${r.n} ${r.n>1?'pistas':'pista'}`:r.t==='c'?`+${r.n} ${r.n>1?'baús':'baú'}`:`+${r.n} ${r.n>1?'peças':'peça'}`;
@@ -1822,6 +1828,10 @@ function startBonus(picks,extra,title){
   $('#bGrid').innerHTML=B.boxes.map((b,i)=>`<button class="box" data-b="${i}" aria-label="Caixa ${i+1}"><span class="bow"></span>${cleanTag(b.m.id,'f')}</button>`).join('');
   $('#bPick').innerHTML='';$('#bDone').disabled=true;$('#bDone').textContent=TT('Terminar','Finish');updBonus();S.st.bonus++;go('bonus');
 }
+// caixa aberta: só o prémio (ícone + quantidade), sem bandeira nem nome
+const ICO_XP='<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#e9eef7" stroke="#8a97ad" stroke-width="2.4"/><text x="16" y="20.5" text-anchor="middle" font-size="11" font-weight="800" fill="#56637a" font-family="sans-serif">XP</text></svg>';
+boxHtml=function(b){const r=b.r,ic=r.t==='xp'?ICO_XP:r.t==='h'?ICO.hint:r.t==='c'?ICO.chest:ICO.piece;
+  return `<div class="in bx2">${ic}<b>${r.t==='xp'?fmt(r.n):'+'+r.n}</b></div>`};
 function updBonus(){$('#bMsg').textContent=B.left>0?TT('Escolhe um','Pick one'):''}
 function boxHtml(b){const r={...b.r,n:b.r.n*B.mult};return `<div class="in">${cleanTag(b.m.id,'f')}<b>${rwTxt(r)}</b><small>${esc(nm(b.m))}</small></div>`}
 $('#bGrid').onclick=e=>{const el=e.target.closest('[data-b]');if(!el||!B||B.left<=0)return;const b=B.boxes[+el.dataset.b];if(b.open)return;
