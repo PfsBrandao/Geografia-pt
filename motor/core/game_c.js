@@ -30,7 +30,7 @@ function addXP(n){
 function ppFix(){const d=today(),y=d.slice(0,4),m=d.slice(0,7);if(!S.pp)S.pp={};const p=S.pp;if(p.y!==y){p.y=y;p.yx=0}if(p.m!==m){p.m=m;p.mx=0}if(p.d!==d){p.d=d;p.dx=0}return p}
 function ppAdd(n){const p=ppFix();p.yx+=n;p.mx+=n;p.dx+=n}
 function addHints(n){S.hints+=n}
-function gainChest(n){S.chests+=n;S.st.chE=(S.st.chE||0)+n}
+function gainChest(n){S.chests+=n;S.st.chE=(S.st.chE||0)+n;ensureQuests();S.q.ch.got+=n}
 const PZN=50;
 // puzzle novo: foto ao acaso que ainda não foi feita; peças reveladas por ordem aleatória
 @@SLOT game_c.js#1@@
@@ -55,7 +55,7 @@ function openChest(){
 }
 const QDEF={
  xp:{t:'Experiência',d:q=>`Ganha ${fmt(24000+12000*q.t)} XP.`,need:q=>24000+12000*q.t,rw:'Bónus ×3',m:3},
- ch:{t:'Tesouro',d:q=>`Abre ${2+q.t} baús.`,need:q=>2+q.t,rw:'Bónus ×2',m:2},
+ ch:{t:'Tesouro',d:q=>`Ganha ${2+q.t} baús.`,need:q=>2+q.t,rw:'Bónus ×2',m:2},
  tr:{t:'Treinador',d:q=>`Completa ${1+q.t} ${q.t?'treinos':'treino'}.`,need:q=>1+q.t,rw:'Bónus ×2',m:2}
 };
 function ensureQuests(){
@@ -113,8 +113,7 @@ $('#aGrid').onclick=e=>{const b=e.target.closest('[data-ach]');if(!b)return;cons
 const SHOP=[
  {id:'h2c',t:'25 baús',c:'100 pistas',ok:()=>S.hints>=100,buy(){S.hints-=100;gainChest(25)}},
  {id:'c2h',t:'25 pistas',c:'100 baús',ok:()=>S.chests>=100,buy(){S.chests-=100;addHints(25)}},
- {id:'memo',t:'Jogo de memória',c:'100 baús',ok:()=>S.chests>=100,buy(){startMemo()}},
- {id:'open',t:'Abrir baú',c:'1 baú',ok:()=>S.chests>=1,buy(){const r=openChest();if(r)toast('Baú: '+r.join(' · '))}}
+ {id:'memo',t:'Jogo de memória',c:'100 baús',ok:()=>S.chests>=100,buy(){startMemo()}}
 ];
 function pzGrid(big){const got=new Set(S.pz.ord.slice(0,S.pz.n));return `<div class="pz${big?' big':''}"><img src="${photoUrl(S.pz.id)}" alt=""><div class="g">${Array.from({length:PZN},(_,i)=>`<i class="${got.has(i)?'got':''}"></i>`).join('')}</div></div>`}
 @@SLOT game_c.js#5@@
@@ -180,7 +179,7 @@ document.addEventListener('click',e=>{
   else if(act==='settings'){renderSettings();go('settings')}
   else if(act==='help')go('help');
   else if(act==='hmenu')hubMenu();
-  else if(act==='chest'){if(!S.chests){toast('Não tens baús. Ganha-os no bónus e nas missões.');return}const r=openChest();modal(`<h2>Baú aberto!</h2><p style="font-size:40px">🧰</p><p><b>${r.join('<br>')}</b></p><button class="btn" data-m="ok">Continuar</button>`,()=>{closeModal();renderHub()})}
+  else if(act==='chest'){modal(`<h2>Baús</h2><p style="font-size:40px">🧰</p><p>${TT('Tens','You have')} <b>${S.chests}</b> ${S.chests===1?TT('baú','chest'):TT('baús','chests')}.</p><p class="muted">Os baús não se abrem: juntam-se para jogar o jogo de memória (100 baús) ou trocar por pistas na loja. Ganham-se no bónus e nas missões.</p><button class="btn" data-m="ok">Continuar</button>`,()=>closeModal())}
   else if(act==='trainSaved'){if(!S.err.length){toast('Não tens erros guardados. Muito bem!');return}startTrain(shuf(S.err).slice(0,10),'saved')}
 });
 $('#mPlay').onclick=()=>go('hub');
@@ -554,7 +553,7 @@ async function loadTop(k,page,pl){
   const L=$('#rkList');L.innerHTML='<p class="muted pad">'+TT('A carregar…','Loading…')+'</p>';
   try{const rows=await rpc('q_board',{p_tbl:SCT,p_kind:k,p_key:x.key,p_off:RT.page*RTP,p_lim:RTP,p_place:RT.pl});
     RT.n=rows.length?rows[0].total:0;const pages=Math.max(1,Math.ceil(RT.n/RTP));
-    L.innerHTML=rows.length?rows.map((r,i)=>`<button class="rr2${S.nick&&r.nick.toLowerCase()===S.nick.toLowerCase()?' me':''}" data-nick="${esc(r.nick)}"><b class="p">${RT.page*RTP+i+1}</b>${avTag(r.avatar,'av')}<span class="n">${esc(r.nick)}</span><span class="x">${fmt(r.val)}</span></button>`).join(''):`<p class="muted pad">${TT('Ainda ninguém. Sê o primeiro!','Nobody yet. Be the first!')}</p>`;
+    L.innerHTML=rows.length?rows.map((r,i)=>`<button class="rr2${S.nick&&r.nick.toLowerCase()===S.nick.toLowerCase()?' me':''}" data-nick="${esc(r.nick)}"><b class="p">${RT.page*RTP+i+1}</b>${avTag(r.avatar,'av')}<span class="n">${esc(r.nick)}${r.lvl?`<small class="lv">${TT('Nível','Level')} ${r.lvl}</small>`:''}</span><span class="x">${fmt(r.val)}</span></button>`).join(''):`<p class="muted pad">${TT('Ainda ninguém. Sê o primeiro!','Nobody yet. Be the first!')}</p>`;
     $('#rkPg').innerHTML=`<button data-rp="0"${RT.page?'':' disabled'}>«</button><button data-rp="${RT.page-1}"${RT.page?'':' disabled'}>‹</button><span>${RT.page+1} | ${pages}</span><button data-rp="${RT.page+1}"${RT.page<pages-1?'':' disabled'}>›</button><button data-rp="${pages-1}"${RT.page<pages-1?'':' disabled'}>»</button>`;
   }catch(e){L.innerHTML='<p class="muted pad">'+TT('Sem ligação à internet. Os rankings precisam de rede; o jogo funciona sem ela.','No internet connection.')+'</p>';$('#rkPg').innerHTML=''}
 }
@@ -592,7 +591,7 @@ function renderProf(){
    [TT('Estatísticas','Statistics'),`<div class="panel2"><table class="stt">${[
      [TT('Perguntas respondidas','Questions answered'),fmt(a)],[TT('Certas','Right'),fmt(c)],[TT('Sucesso','Success'),a?Math.round(c/a*1000)/10+'%':'–'],
      [TT('Jogos','Games'),fmt(st.games||0)],[TT('Jogos perfeitos','Perfect games'),fmt(st.perfect||0)],[TT('Pistas usadas','Hints used'),fmt(st.hints||0)],
-     [TT('Treinos','Practice rounds'),fmt(st.trains||0)],[TT('Bónus abertos','Bonuses opened'),fmt(st.bonus||0)],[TT('Baús abertos','Chests opened'),fmt(st.chests||0)],
+     [TT('Treinos','Practice rounds'),fmt(st.trains||0)],[TT('Bónus abertos','Bonuses opened'),fmt(st.bonus||0)],[TT('Baús ganhos','Chests earned'),fmt(st.chE||0)],
      [TT('Missões cumpridas','Quests done'),fmt(st.quests||0)],[TT('Puzzles completos','Puzzles done'),fmt(st.puzzles||0)],[TT('Estrelas','Stars'),fmt(totalStars())]
     ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`],
    [TT('Texto','Text'),`<div class="panel2" style="padding:12px"><p style="font-weight:800;margin-bottom:8px">${TT('Tamanho do texto das perguntas','Question text size')}</p><div class="txs">${TXS.map(t=>`<button class="b2 sm${t[0]===txGet()?' pri':''}" data-tx="${t[0]}">${t[1]}</button>`).join('')}</div>
