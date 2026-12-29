@@ -11,8 +11,9 @@ const ICO={
  memo:'<svg viewBox="0 0 32 32"><rect x="3" y="6" width="12" height="17" rx="2" fill="#3aa0ff" stroke="#0b4f9c" stroke-width="1.6" transform="rotate(-8 9 14)"/><rect x="16" y="8" width="12" height="17" rx="2" fill="#ffc83d" stroke="#b07a00" stroke-width="1.6" transform="rotate(8 22 16)"/><path d="M19 15l3 3 4-5" fill="none" stroke="#5a3a00" stroke-width="2.4" stroke-linecap="round"/></svg>'
 };
 const SHIELD=(n,col)=>`<svg viewBox="0 0 46 52"><path d="M23 2l20 7v15c0 14-9 22-20 26C12 46 3 38 3 24V9z" fill="${col||'var(--hint)'}" stroke="rgba(0,0,0,.18)" stroke-width="2"/></svg><b>${n}</b>`;
-let cur='menu',prevScr='menu';
+let cur='hub',prevScr='hub';
 @@SLOT game_c.js#0@@
+  if(id==='menu')id='hub'; // já não há página inicial
   if(id!==cur&&['rank','settings','help'].includes(id))prevScr=cur;
   cur=id;$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
   setTimeout(()=>{if(typeof apAll==='function')apAll()},20);
@@ -166,7 +167,8 @@ $('#sPuz').onclick=()=>{pzPg=0;renderPuz();go('puz')};
 $('#sItems').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.buy);if(!s.ok())return;s.buy();save();checkAch();renderShop();if(s.id!=='open'&&s.id!=='memo')toast('Feito: '+s.t)};
 
 // ================= MENU E HUB =================
-function renderMenu(){const li=lvlInfo(S.xp);$('#mSub').textContent='Nível '+li.L+(S.nick?' · '+S.nick:'');if(cur==='menu')setTimeout(()=>{if(cur==='menu')go('hub')},0)}
+// a página inicial foi retirada; renderMenu (chamado no arranque) desenha o ecrã principal
+function renderMenu(){if(!window.__hub0){window.__hub0=1;renderHub()}}
 function renderHub(){
   const li=lvlInfo(S.xp);
   $('#hLvl').innerHTML=SHIELD(li.L);$('#hName').textContent=S.nick||TT('Jogador','Player');
@@ -216,7 +218,6 @@ document.addEventListener('click',e=>{
   else if(act==='chest'){modal(`<h2>Baús</h2><p style="font-size:40px">🧰</p><p>${TT('Tens','You have')} <b>${S.chests}</b> ${S.chests===1?TT('baú','chest'):TT('baús','chests')}.</p><p class="muted">Os baús não se abrem: juntam-se para jogar o jogo de memória (100 baús) ou trocar por pistas na loja. Ganham-se no bónus e nas missões.</p><button class="btn" data-m="ok">Continuar</button>`,()=>closeModal())}
   else if(act==='trainSaved'){if(!S.err.length){toast('Não tens erros guardados. Muito bem!');return}startTrain(shuf(S.err).slice(0,10),'saved')}
 });
-$('#mPlay').onclick=()=>go('hub');
 
 // ================= ECRÃ DE CONJUNTOS =================
 function askUnlock(){

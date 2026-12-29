@@ -39,17 +39,7 @@
 .mbtn.sm{min-height:48px;font-size:17px;background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
 .mrow{display:flex;gap:12px}.mrow .mbtn{flex:1}
 </style>
-<section class="scr on" id="menu">
- <svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg>
-@@SLOT body.part#1@@
- <div class="install" id="inst"><span id="instT"></span><button id="instB">Instalar</button></div>
- <div class="mbtns">
-  <button class="mbtn" id="mPlay">Jogar</button>
-  <button class="mbtn sm" data-act="rank">Rankings</button>
-@@SLOT body.part#2@@
-  <div class="mrow"><button class="mbtn sm" data-act="settings">Definições</button><button class="mbtn sm" data-act="help">Ajuda</button></div>
- </div>
-</section>
+<!-- a página inicial foi retirada: a app abre diretamente no ecrã principal (hub) -->
 
 <style>
 /* ===== redesenho: perfil e tamanho do texto ===== */
@@ -144,7 +134,8 @@
 .hb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--fh);font-weight:600;font-size:14.5px;text-align:center;padding:6px}
 .hb svg{width:30px;height:30px;color:var(--ticon)}
 </style>
-<section class="scr" id="hub">
+<section class="scr on" id="hub">
+ <div class="install" id="inst"><span id="instT"></span><button id="instB">Instalar</button></div>
  <div class="hub2">
   <div class="pcard">
    <div class="pchead" data-act="prof"><b id="hName"></b><span class="shield" id="hLvl"></span><span id="hAv"></span></div>
