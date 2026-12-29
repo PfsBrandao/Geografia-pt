@@ -133,8 +133,76 @@ def ring(T,kind,fr):
   g0=T.bounds;rr=max(14,math.hypot((X0(g0[2])-X0(g0[0])),(Y0(g0[1])-Y0(g0[3])))/2+7)
   return f'<circle cx="{(X0(g0[0])+X0(g0[2]))/2:.1f}" cy="{(Y0(g0[1])+Y0(g0[3]))/2:.1f}" r="{rr:.1f}" fill="none" stroke="{COL[kind]}" stroke-width="2.5"/>'
 GEOM={}
+try:FOZ=json.load(open('/home/claude/mapas2/foz.json'))
+except Exception:FOZ={}
+def extend_mouth(T,maxd=3.2,rid=None):
+  # foz conhecida (Wikidata, ou à mão): ligar a ponta solta mais perto até à foz
+  from shapely.geometry import Point as Pt_,LineString as LS_
+  from shapely.ops import linemerge
+  f=FOZ.get(rid or CUR.get('id'))
+  if f:
+    P=Pt_(f);ends=[]
+    for g in (T.geoms if hasattr(T,'geoms') else [T]):
+      if g.geom_type=='LineString' and len(g.coords)>1:ends+=[g.coords[0],g.coords[-1]]
+    if ends:
+      e=min(ends,key=lambda e:P.distance(Pt_(e)))
+      d=P.distance(Pt_(e))
+      if 1e-4<d<5:
+        try:return linemerge(unary_union([T,LS_([e,f])]))
+        except Exception:return unary_union([T,LS_([e,f])])
+      if d<=1e-4:return T
+  return extend_coast(T,maxd)
+def extend_coast(T,maxd=3.2):
+  # os dados param antes da foz (delta, estuário, confluência): prolongar a ponta mais perto do mar até à costa
+  from shapely.geometry import Point as Pt_,LineString as LS_
+  from shapely.ops import nearest_points,linemerge
+  import itertools
+  ends=[]
+  for g in (T.geoms if hasattr(T,'geoms') else [T]):
+    if g.geom_type=='LineString' and len(g.coords)>1:ends+=[g.coords[0],g.coords[-1]]
+  if len(ends)<2:return T
+  # pontas soltas (que não tocam noutro troço)
+  from collections import Counter
+  cnt=Counter((round(x,4),round(y,4)) for x,y in ends)
+  free=[e for e in ends if cnt[(round(e[0],4),round(e[1],4))]==1] or ends
+  best=None
+  for e in free:
+    P=Pt_(e);zone=P.buffer(maxd+1)
+    L=land().intersection(zone)
+    if L.is_empty:continue
+    sea=zone.difference(L)
+    if sea.is_empty:continue
+    d=sea.distance(P)
+    if best is None or d<best[0]:best=(d,P,sea)
+  if not best or best[0]>maxd or best[0]<1e-6:return T
+  d,P,sea=best;q=nearest_points(P,sea)[1]
+  try:return linemerge(unary_union([T,LS_([P,q])]))
+  except Exception:return unary_union([T,LS_([P,q])])
+def join_river(T,maxgap=12.0):
+  # ligar todos os troços do rio (lagos e albufeiras pelo meio deixavam buracos):
+  # junta sempre os dois grupos mais próximos; troços isolados a mais de 4° ficam de fora
+  from shapely.geometry import LineString as LS_
+  from shapely.ops import linemerge,nearest_points
+  ps=[p for p in (T.geoms if hasattr(T,'geoms') else [T]) if not p.is_empty]
+  if len(ps)<2:return T
+  groups=[[p] for p in ps];U=[unary_union(g) for g in groups]
+  while len(groups)>1:
+    best=None
+    for a in range(len(U)):
+      for b in range(a+1,len(U)):
+        d=U[a].distance(U[b])
+        if best is None or d<best[0]:best=(d,a,b)
+    d,a,b=best
+    if d>maxgap:break
+    if d>1e-9:
+      pa,pb=nearest_points(U[a],U[b]);groups[a].append(LS_([pa,pb]))
+    groups[a]+=groups[b];U[a]=unary_union(groups[a]);del groups[b];del U[b]
+  g=max(U,key=lambda u:u.length)
+  try:return linemerge(g)
+  except Exception:return g
 CUR={}
 LENS_LEFT={'Estreito da Flórida'}
+RIVER_LENS={'Panj','Lualaba','Hailar'}
 def grow_sea(T0):
   # o mar fica com a água que está mais perto dele do que de outro mar (até 2°), para chegar à costa
   import numpy as np, shapely
@@ -165,7 +233,7 @@ def MARINE():
   return _MAR
 LAST={}
 def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
-  CUR['nm']=it['n']['pt']
+  CUR['nm']=it['n']['pt'];CUR['id']=it.get('id')
   if kind=='peak':
     iso=it['iso'];hg=unary_union([g for a,g in C if a==iso]);
     parts=[p for p in (hg.geoms if hg.geom_type=='MultiPolygon' else [hg])];main=max(parts,key=lambda p:p.area)
@@ -182,25 +250,17 @@ def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
     s+=tri(X(t['lon']),Y(t['lat']),14,RED)
     return s
   T=GEOM.get(it.get('id')) or parse(it['p'],line=(kind=='line'))
-  host=set(host or it.get('cs') or [])
-  if kind=='line':
-    # ligar os pedaços do rio (havia buracos e via-se o rio claro do fundo, como tracejado)
-    from shapely.geometry import LineString as LS_
-    from shapely.ops import linemerge,nearest_points
-    ps=list(T.geoms) if hasattr(T,'geoms') else [T]
-    if len(ps)>1:
-      add=[]
-      for i_,p in enumerate(ps):
-        rest=unary_union([q for j_,q in enumerate(ps) if j_!=i_])
-        for e in (Point(p.coords[0]),Point(p.coords[-1])):
-          if rest.distance(e)<1.5 and rest.distance(e)>1e-6:
-            a_,b_=nearest_points(e,rest);add.append(LS_([a_,b_]))
-      T=linemerge(unary_union(ps+add))
+  host={ {'SSD':'SDS','PSE':'PSX','XKS':'KOS'}.get(c,c) for c in (host or it.get('cs') or [])}
   if kind=='line' and host:
     # rios com o mesmo nome noutro continente: fica só a parte nos países do rio
     hu=unary_union([g for a_,g in C if a_ in host]).buffer(1)
     ps=[p for p in (T.geoms if hasattr(T,'geoms') else [T]) if p.intersects(hu)]
     if ps:T=unary_union(ps)
+  if kind=='line':T=extend_mouth(join_river(T))
+  if kind=='line':
+    # destacar só os países por onde o rio passa mesmo
+    hh={a_ for a_,g in C if a_ in host and g.intersects(T.buffer(.05))}
+    if hh:host=hh
   X,Y,win,tol,fr=frame(fb,1,0) if fb else frame(T.bounds,pad,minspan)
   s=layers(win,X,Y,host,tol/2)
   TT=T
@@ -215,7 +275,7 @@ def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
   # alvo pequeno no ecrã → lupa
   bx=TT.bounds if not TT.is_empty else T.bounds
   # círculo/lente só nos alvos pequenos (menos de ~24 px no mapa)
-  small=max((bx[2]-bx[0])/tol,(bx[3]-bx[1])/tol)<80
+  small=max((bx[2]-bx[0])/tol,(bx[3]-bx[1])/tol)<(25 if kind=='line' else 80) or CUR.get('nm') in RIVER_LENS
   global LAST;LAST={'small':small,'TT':TT,'win':win,'fr':fr}
   nm_=it['n']['pt']
   if kind=='isl' and not small and not TT.is_empty and TT.area<win.area*.002:

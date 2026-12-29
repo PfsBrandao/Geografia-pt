@@ -56,6 +56,8 @@ def polar(it):
   x,y=P(it['lon'],it['lat']);s+=R.tri(x,y,13,R.RED)
   return s
 W2,H2=640,440
+try:D['cid']=json.load(open('/home/claude/mapas2/cidades.json'))
+except Exception:pass
 def polar_feat(kind,it,T):
   # itens da Antártida (ilhas, mares, cordilheiras…): a mesma vista de cima usada nos picos
   from shapely.ops import transform
@@ -193,7 +195,7 @@ for nm_,fb_ in ZONES:
   _X,_Y,w_,_t,_f=R.frame(fb_,1,0);ZW.append((nm_,fb_,w_))
 ZX={'Mar de Creta':1.9}
 FBX={'Mar de Azov':(14,33,62,62),'Estreito de Torres':(118,-30,168,6),'Estreito de Luzon':(104,8,136,30),'Canal Dniepre-Bug':(12,43,40,61)}
-ZFORCE={'Lago Teshekpuk':'Alasca e Yukon'}
+ZFORCE={'Lago Teshekpuk':'Alasca e Yukon','Madeira':'Brasil e Amazónia','Japurá':'Brasil e Amazónia','Xingu':'Brasil e Amazónia','Tapajós':'Brasil e Amazónia','Juruena':'Brasil e Amazónia','Culuene':'Brasil e Amazónia','Negro':'Brasil e Amazónia','Tobol':'Rússia europeia e Urais','Panj':'Ásia Central','Hailar':'Mongólia'}
 def zone_cover(E,need=.95):
   # 3.º passo: a zona mais pequena que mostra quase todo o item (≥90% da área ou do comprimento)
   if E is None or E.is_empty:return None
@@ -209,6 +211,19 @@ def zone_cover(E,need=.95):
     if f>=need:
       ar=w_.area
       if best is None or ar<best[0]:best=(ar,fb_,nm_)
+  return best and (best[1],best[2])
+def zone_pair(E,m_=.03):
+  # rios que não cabem numa só zona: junta duas zonas vizinhas (o enquadramento continua a ser dos 41 mapas)
+  b=E.bounds;best=None
+  for i in range(len(ZW)):
+    for j in range(i+1,len(ZW)):
+      wa,wb=ZW[i][2].bounds,ZW[j][2].bounds
+      if not box(*wa).intersects(box(*wb)):continue
+      u=(min(wa[0],wb[0]),min(wa[1],wb[1]),max(wa[2],wb[2]),max(wa[3],wb[3]))
+      mx=(u[2]-u[0])*m_;my=(u[3]-u[1])*m_
+      if b[0]>=u[0]+mx and b[2]<=u[2]-mx and b[1]>=u[1]+my and b[3]<=u[3]-my:
+        ar=(u[2]-u[0])*(u[3]-u[1])
+        if best is None or ar<best[0]:best=(ar,u,ZW[i][0]+' + '+ZW[j][0])
   return best and (best[1],best[2])
 def eff_geom(theme,T):
   L=R.land()
@@ -382,6 +397,79 @@ def pico_svg(it):
     lx,ly=(W2-Rr-12,H2-Rr-12) if not(px>W2/2 and py>H2/2) else (Rr+12,H2-Rr-12)
     s+=f'<circle cx="{px:.1f}" cy="{py:.1f}" r="16" fill="none" stroke="{R.RED}" stroke-width="3"/><defs><clipPath id="lp2"><circle cx="0" cy="0" r="{Rr}"/></clipPath></defs><g transform="translate({lx},{ly})"><g clip-path="url(#lp2)">{inner}</g><circle cx="0" cy="0" r="{Rr}" fill="none" stroke="{R.RED}" stroke-width="4"/></g>'
   return s
+def pico_svg2(it):
+  # picos (estilo novo): só o contorno do país do pico (ou dos países, se o pico está na fronteira),
+  # o pico a vermelho e os outros picos desse país a preto
+  from shapely.geometry import Point
+  pt=Point(it['lon'],it['lat'])
+  if it['lat']<-60:return polar2(it)
+  h=set()
+  for c in (it.get('cs') or [])+([it['hpOf']] if it.get('hpOf') else []):
+    c=ALIAS.get(c,c);h.add(c);h.update(MERGE.get(c,[]))
+  if not any(CG[i].distance(pt)<.6 for i in range(len(CA)) if CA[i] in h):
+    h={CA[i] for i in TREE.query(pt) if CG[i].contains(pt)} or h
+  geoms=[(a,g_) for a,g_ in R.C if a in h]
+  # países demasiado longe do pico (ex.: território noutro continente) ficam de fora
+  geoms=[(a,g_) for a,g_ in geoms if g_.distance(pt)<1.5] or geoms
+  hg=unary_union([g_ for a,g_ in geoms])
+  parts=list(hg.geoms) if hg.geom_type=='MultiPolygon' else [hg]
+  part=min(parts,key=lambda p:p.distance(pt))
+  near=unary_union([p for p in parts if p.distance(part)<3.5])
+  b=near.bounds;b=(min(b[0],pt.x),min(b[1],pt.y),max(b[2],pt.x),max(b[3],pt.y))
+  X,Y,win,tol,fr=R.frame(b,1.14,.25)
+  s=f'<rect width="{W2}" height="{H2}" fill="#f3efe4"/>'
+  for a,g_ in geoms:
+    gg=g_.intersection(win.buffer(1)).simplify(tol/2)
+    if not gg.is_empty:s+=f'<path d="{R.svg_path(gg,X,Y)}" fill="#fffdf7" stroke="#1d1d1d" stroke-width="2" stroke-linejoin="round"/>'
+  hs={ALIAS.get(c,c) for c in h}
+  others=[p for p in D['pico'] if p is not it and ({ALIAS.get(c,c) for c in (p.get('cs') or [])+([p['hpOf']] if p.get('hpOf') else [])}&hs) and win.contains(Point(p['lon'],p['lat'])) and math.hypot(p['lon']-it['lon'],p['lat']-it['lat'])>.03]
+  for p in others[:30]:s+=R.tri(X(p['lon']),Y(p['lat']),10,'#1d1d1d')
+  s+=R.tri(X(it['lon']),Y(it['lat']),15,R.RED)
+  return s
+def cidade_svg(it):
+  # cidades (estilo dos picos): só o contorno do país, todas as cidades desse país a preto e a pedida a vermelho
+  from shapely.geometry import Point
+  pt=Point(it['lon'],it['lat']);c=ALIAS.get(it['c'],it['c']);h={c}|set(MERGE.get(c,[]))
+  geoms=[(a,g_) for a,g_ in R.C if a in h]
+  if not geoms or not any(g_.distance(pt)<.6 for a,g_ in geoms):
+    geoms=[(a,g_) for a,g_ in R.C if g_.distance(pt)<.05] or geoms
+  hg=unary_union([g_ for a,g_ in geoms])
+  parts=list(hg.geoms) if hg.geom_type=='MultiPolygon' else [hg]
+  part=min(parts,key=lambda p:p.distance(pt))
+  near=unary_union([p for p in parts if p.distance(part)<3.5])
+  b=near.bounds;b=(min(b[0],pt.x),min(b[1],pt.y),max(b[2],pt.x),max(b[3],pt.y))
+  X,Y,win,tol,fr=R.frame(b,1.12,.2)
+  s=f'<rect width="{W2}" height="{H2}" fill="#f3efe4"/>'
+  for a,g_ in geoms:
+    gg=g_.intersection(win.buffer(1)).simplify(tol/2)
+    if not gg.is_empty:s+=f'<path d="{R.svg_path(gg,X,Y)}" fill="#fffdf7" stroke="#1d1d1d" stroke-width="2" stroke-linejoin="round"/>'
+  for p in D['cid']:
+    if p is it or ALIAS.get(p['c'],p['c']) not in h or not win.contains(Point(p['lon'],p['lat'])):continue
+    x,y=X(p['lon']),Y(p['lat'])
+    s+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#1d1d1d" stroke="#fff" stroke-width="1.5"/>'
+  x,y=X(it['lon']),Y(it['lat'])
+  s+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{R.RED}" stroke="#fff" stroke-width="2.5"/>'
+  return s
+def polar2(it):
+  # Antártida: só o contorno, vista de cima
+  def P(lon,lat):r=(90+lat)*7.2;t=math.radians(lon);return W2/2+r*math.sin(t),H2/2-r*math.cos(t)
+  ata=unary_union([g_ for a,g_ in R.C if a=='ATA']).simplify(.1)
+  coast=''
+  for p in (ata.geoms if ata.geom_type=='MultiPolygon' else [ata]):
+    pts=list(p.exterior.coords);seg=[]
+    for (x1,y1),(x2,y2) in zip(pts,pts[1:]):
+      if (abs(x1)>179.9 and abs(x2)>179.9) or y1<-89.5 or y2<-89.5:
+        if len(seg)>1:coast+='M'+'L'.join('%.1f,%.1f'%P(x,y) for x,y in seg)
+        seg=[];continue
+      if not seg:seg=[(x1,y1)]
+      seg.append((x2,y2))
+    if len(seg)>1:coast+='M'+'L'.join('%.1f,%.1f'%P(x,y) for x,y in seg)
+  fill=''.join('M'+'L'.join('%.1f,%.1f'%P(x,y) for x,y in p.exterior.coords)+'Z' for p in (ata.geoms if ata.geom_type=='MultiPolygon' else [ata]))
+  s=f'<rect width="{W2}" height="{H2}" fill="#f3efe4"/><path d="{fill}" fill="#fffdf7"/><path d="{coast}" fill="none" stroke="#1d1d1d" stroke-width="2"/>'
+  for p in D['pico']:
+    if p is not it and p['lat']<-60:s+=R.tri(*P(p['lon'],p['lat']),10,'#1d1d1d')
+  s+=R.tri(*P(it['lon'],it['lat']),15,R.RED)
+  return s
 def point_map(theme,it,out):
   # itens só com coordenadas (canais, picos sem país conhecido) ou com forma estragada: mapa à volta do ponto
   from shapely.geometry import Point
@@ -399,11 +487,14 @@ def one(job):
   if os.path.exists(out):return
   try:
     if theme=='pico':
-      s=pico_svg(it)
+      s=pico_svg2(it)
+    elif theme=='cid':
+      s=cidade_svg(it)
     else:
       kind,pad,ms=CFG[theme];nm=it['n']['pt'];pad=SPECIAL.get(nm,pad)
       if theme=='estr' and it['id'] in CANAL:kind='canal'
       T=R.GEOM.get(it['id']) or R.parse(it['p'],line=(kind=='line'))
+      if kind=='line':T=R.extend_mouth(R.join_river(T),rid=it['id'])
       if T.bounds[3]<-55 or (not T.is_empty and T.centroid.y<-62) or is_arctic(theme,T):
         s=(arctic_feat(kind,it,T) if is_arctic(theme,T) else polar_feat(kind,it,T));svg=R.page(s)
         png=cairosvg.svg2png(bytestring=svg.encode(),output_width=OUTW,output_height=OUTH)
@@ -417,9 +508,14 @@ def one(job):
         if zf and theme=='ilha':
           wz=[w_ for n_,f_,w_ in ZW if n_==zf[1]][0]
           if E_.area<wz.area*.0008 or E_.bounds[2]-E_.bounds[0]>150:zf=None
+      if not zf and theme=='rios' and w<=150:zf=zone_pair(T)
       if nm in ZFORCE:zf=next(((fb_,n_) for n_,fb_ in ZONES if n_==ZFORCE[nm]),None)
       fb=zf[0] if zf else None
       if nm in FBX:fb=FBX[nm]
+      if nm=='Paraná':
+        # foz no Rio da Prata: Brasil + Cone Sul juntos
+        wa=[w_ for n_,f_,w_ in ZW if n_=='Brasil e Amazónia'][0].bounds;wb=[w_ for n_,f_,w_ in ZW if n_=='Cone Sul'][0].bounds
+        fb=(min(wa[0],wb[0]),min(wa[1],wb[1]),max(wa[2],wb[2]),max(wa[3],wb[3]))
       if not fb and theme=='dese' and nm in DZ and not isinstance(DZ[nm],str):pad,ms=pad*DZ[nm],ms*DZ[nm]
       if not fb and nm in ZX:pad,ms=pad*ZX[nm],ms*ZX[nm]
       s=R.render(kind,it,pad,ms,fb=fb)

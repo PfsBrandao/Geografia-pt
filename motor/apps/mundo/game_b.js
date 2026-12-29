@@ -61,8 +61,11 @@ const ringAt=(V,lon,lat,r)=>`<circle cx="${lon*V.k}" cy="${-lat}" r="${r}" class
 function drawCMap(id,L){
   const g=GEO[id];if(!g)return'';const c=byC[id];
   const span=[48,32,22,18][(L||1)-1]||30;
-  const V=viewFor(g.m||g.b,span,c&&c.tiny?1:[2.6,2,1.6,1.5][(L||1)-1],1.15);
-  const B=g.m||g.b;const small=Math.max(B[2]*V.k,B[3])<V.w*V.k*.05;
+  // países que atravessam os 180° (Rússia, Fiji…): usar a parte principal, senão o mapa mostra o mundo inteiro
+  const B0=g.m||g.b,B=B0[2]>300?mainBox(id):B0;
+  // países enormes: pouca folga, para o país ficar grande e centrado
+  const big=B[2]*kOf(-(B[1]+B[3]/2))>45;
+  const V=viewFor(B,span,c&&c.tiny?1:big?1.12:[2.6,2,1.6,1.5][(L||1)-1],1.15);const small=Math.max(B[2]*V.k,B[3])<V.w*V.k*.05;
   const cx=B[0]+B[2]/2,cy=B[1]+B[3]/2;
   const over=(small?ringAt(V,cx,-cy,V.w*V.k*.06)+zoomBox(V,id,B):'')+locator(V,cx,-cy);
   return svgWrap(V,basemap(V,id)+`<path d="${g.p}" class="h"/>`+lakes(V),over,[cx*V.k,cy]);
@@ -102,6 +105,8 @@ const MBX={};function mainBox(cid){const g=GEO[cid];if(MBX[cid])return MBX[cid];
   let B=[b[0],b[1],b[0]+b[2],b[1]+b[3]],grew=true;const gap=.3;
   while(grew){grew=false;for(const q of ps){if(q[0]>=B[0]&&q[2]<=B[2]&&q[1]>=B[1]&&q[3]<=B[3])continue;if(q[0]>B[2]+gap||q[2]<B[0]-gap||q[1]>B[3]+gap||q[3]<B[1]-gap)continue;B=[Math.min(B[0],q[0]),Math.min(B[1],q[1]),Math.max(B[2],q[2]),Math.max(B[3],q[3])];grew=true}}
   return MBX[cid]=[B[0],B[1],B[2]-B[0],B[3]-B[1]]}
+// contorno dos EUA sem o Alasca e o Havai (esses ficam nas caixas)
+const usMain=p=>(p||'').split('M').slice(1).filter(sp=>{const n=(sp.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);let x0=1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){x0=Math.min(x0,n[i]);y1=Math.max(y1,n[i+1])}return x0>-127&&y1<-24}).map(sp=>'M'+sp).join('');
 function drawRMap(rid,cid){
   const rg=RG[cid];const g=GEO[cid];if(!rg||!rg[rid]||!g)return drawCMap(cid,2);
   const t=rg[rid];const mb=mainBox(cid);let cx=t.b[0]+t.b[2]/2,cy=t.b[1]+t.b[3]/2;
@@ -109,19 +114,20 @@ function drawRMap(rid,cid){
   const US=cid==='USA'&&rg.Q797&&rg.Q782,inBox=US&&(rid==='Q797'||rid==='Q782');
   // mostrar o país inteiro; se a região estiver longe (ultramar), mostrar a região com folga
   const inside=cx>=mb[0]-1&&cx<=mb[0]+mb[2]+1&&cy>=mb[1]-1&&cy<=mb[1]+mb[3]+1;
-  let V=US||inside?viewFor(mb,4,1.12,1.15):null;
+  // EUA: só os 48 estados (sem o pedaço do Alasca no canto), mais perto
+  let V=US?viewFor([-125,-49.5,58.6,25.2],4,1.05,1.15):inside?viewFor(mb,4,1.12,1.15):null;
   // país enorme (Rússia…) e região pequena: aproximar da região
   if(!US&&V&&Math.max(t.b[2]*V.k,t.b[3])<V.w*V.k*.004)V=viewFor(t.b,Math.max(t.b[2]*kOf(-cy),t.b[3],2)*7,1.5,1.15);
   // países muito compridos (Chile, Noruega…) ou ultramar: centrar na região com folga
   if(!US&&(!V||(mb[2]*mb[3])/(V.w*V.h)<.22)){const tb=(!inside&&bigPoly(t.p))||t.b;if(tb!==t.b){cx=tb[0]+tb[2]/2;cy=tb[1]+tb[3]/2}V=viewFor(tb,Math.max(tb[2]*kOf(-cy),tb[3],2)*5,1.5,1.15)}
   const small=!inBox&&Math.max(t.b[2]*V.k,t.b[3])<V.w*V.k*.12;
-  const regs=Object.entries(rg).filter(([i])=>i!==rid).map(([i,x])=>`<path d="${x.p}" class="rc"/>`).join('');
+  const regs=Object.entries(rg).filter(([i])=>i!==rid&&!(US&&(i==='Q797'||i==='Q782'))).map(([i,x])=>`<path d="${x.p}" class="rc"/>`).join('');
   let ins='';
   if(US){const W=V.w*V.k,H=V.h;
     const box=(id,b,x,y,w,h)=>{const k=kOf(-(b[1]+b[3]/2));const on=id===rid;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${W*.008}" class="lb"/><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${b[0]*k} ${b[1]} ${b[2]*k} ${b[3]}"><rect x="${b[0]*k-90}" y="${b[1]-90}" width="${b[2]*k+180}" height="${b[3]+180}" class="sea"/><g transform="scale(${k} 1)"><path d="${rg[id].p}" class="${on?'h':'rc'}"/></g></svg>`};
     const x0=V.x*V.k+W*.015,yb=V.y+H-H*.015;
     ins=box('Q797',[188,-72,43,21],x0,yb-H*.3,W*.27,H*.3)+box('Q782',[-160.6,-22.6,6.3,4],x0+W*.285,yb-H*.17,W*.17,H*.17)}
-  return svgWrap(V,basemap(V,cid,'lo')+regs+`<path d="${g.p}" class="co"/>`+(inBox?'':`<path d="${t.p}" class="h"/>`)+lakes(V),ins+(small?ringAt(V,cx,-cy,V.w*V.k*.055):'')+locator(V,cx>180?cx-360:cx,-cy),[cx*V.k,cy]);
+  return svgWrap(V,basemap(V,cid,'lo')+regs+`<path d="${US?usMain(g.p):g.p}" class="co"/>`+(inBox?'':`<path d="${t.p}" class="h"/>`)+lakes(V),ins+(small?ringAt(V,cx,-cy,V.w*V.k*.055):'')+locator(V,cx>180?cx-360:cx,-cy),[cx*V.k,cy]);
 }
 const imgV=u=>`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>${TT('Imagem indisponível','Image unavailable')}</div>'">`;
 function drawVis(v,L){
