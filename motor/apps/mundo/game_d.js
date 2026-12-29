@@ -39,8 +39,9 @@ $('#eList').onclick=async e=>{
   if(t==='nat'){let k=null,p=null;for(const kk of ['isl','arc','pen','sea','gul','str','pk','rng','riv','lak','des']){p=NA(kk).find(x=>x.id===id);if(p){k=kk;break}}if(!p){p=(PHS.can||[]).find(x=>x.id===id);k='can'}if(!p)return;title=nm(p);
     // mapas novos (imagens) onde já existem; os outros temas continuam com o desenho antigo
     const IMF={riv:'rios',lak:'lago',des:'dese',sea:'mare',gul:'mare',str:'estr',can:'estr'};
-    const v=IMF[k]&&p.k!=='ocean'?`<img src="img/map/${IMF[k]}/${id}.webp" alt="" style="width:100%;height:auto;aspect-ratio:960/660;object-fit:contain;align-self:center;display:block;border-radius:8px">`:k==='riv'?drawLine('riv',id):k==='pk'||k==='can'||!p.p?drawPoint(p.lon,p.lat,2):drawPoly(k,id);
-    h=(IMF[k]&&p.k!=='ocean'?`<div class="tile" style="padding:6px;flex:none">${v}</div>`:vbox(v))+dl([[TT('Países','Countries'),esc(csTxt(p.cs))||null],[TT('Altitude','Elevation'),p.alt?fmt(p.alt)+' m':null],[TT('Desagua','Flows into'),p.m?esc(L2(p.m)):null]])+wiki(nm(p))}
+    if(k==='pk'){try{TP.pico.items()}catch(e){}}
+    const v=k==='pk'?`<img src="${pkImg(id)}" alt="" style="width:100%;height:auto;aspect-ratio:960/660;object-fit:contain;display:block;border-radius:8px">`:IMF[k]&&p.k!=='ocean'?`<img src="img/map/${IMF[k]}/${id}.webp" alt="" style="width:100%;height:auto;aspect-ratio:960/660;object-fit:contain;align-self:center;display:block;border-radius:8px">`:k==='riv'?drawLine('riv',id):k==='pk'||k==='can'||!p.p?drawPoint(p.lon,p.lat,2):drawPoly(k,id);
+    h=((IMF[k]&&p.k!=='ocean')||k==='pk'?`<div class="tile" style="padding:6px;flex:none">${v}</div>`:vbox(v))+dl([[TT('Países','Countries'),esc(csTxt(p.cs))||null],[TT('Altitude','Elevation'),p.alt?fmt(p.alt)+' m':null],[TT('Desagua','Flows into'),p.m?esc(L2(p.m)):null]])+wiki(nm(p))}
   $('#sTitle').textContent=title;$('#sBody').innerHTML=h;go('sheet');
 };
 

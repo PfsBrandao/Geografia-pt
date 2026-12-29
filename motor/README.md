@@ -37,3 +37,7 @@ Todos os quizzes do site são gerados a partir daqui. **As correções fazem-se 
   - rankings com cartões e lista Top
   - missões que abrem o bónus
   - perfil em páginas, com o tamanho do texto
+
+
+## Regra
+Qualquer alteração a perguntas, imagens ou mapas de uma app tem de ser feita também na enciclopédia dessa app (ex.: no Mundo, `game_d.js`, ramo `nat`, tabela `IMF`). Sempre.

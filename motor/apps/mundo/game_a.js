@@ -46,6 +46,9 @@ for(const k of ['monu','unes','parq','cata','vulc'])(PHS[k]||[]).forEach(p=>{con
 PHOTOS.forEach(p=>{p.au='';p.li=''});
 // nomes "n" do código comum (bónus, memória) => nome na língua atual
 C.forEach(c=>Object.defineProperty(c,'nmn',{get(){return nm(c)}}));
+// picos: mapa só com o país; os picos de fronteira têm um mapa por país (escolhe-se um ao acaso)
+const PKSPLIT={"hpCHN":["CHN","NPL"],"hpPAK":["PAK","CHN"],"hpCHL":["CHL","ARG"],"pk79":["ARG","CHL"],"pk80":["ARG","CHL"],"hpCOD":["COD","UGA"],"hpFRA":["FRA","ITA"],"pk93":["USA","CAN"],"pk17":["RUS","KAZ"],"pk96":["CHE","ITA"],"pk49":["UGA","KEN"],"pk121":["ARG","CHL"],"pk129":["ARG","CHL"],"hpBRA":["BRA","VEN"],"hpGUY":["GUY","VEN","BRA"],"hpALB":["ALB","MKD"],"hpCIV":["CIV","GIN"]},PKMAP={};
+const pkImg=id=>{id=PKMAP[id]||id;const c=PKSPLIT[id];return `img/map/pico/${c?id+'_'+c[Math.floor(Math.random()*c.length)]:id}.webp`};
 const RG={};// geometria das regiões, por país (carregada quando precisa)
 async function loadRG(cids){
   const need=uniq(cids).filter(c=>!RG[c]);
@@ -218,10 +221,10 @@ const T=[
  {id:'cidb',t:()=>TT('Bandeiras de cidades','City flags'),size:20,items:()=>CIT.filter(x=>x.fl).sort((a,b)=>(b.sl||0)-(a.sl||0)),gen(ct,L,g){
    const names=fill(shuf(g.filter(x=>x!==ct)).map(nm).concat(shuf(CIT.filter(x=>x.fl&&x.c===ct.c&&x!==ct)).map(nm)),CIT.filter(x=>x.fl).map(nm));
    return mk(L,TT('Cidade?','City?'),{t:'img',u:cflagUrl(ct.id)},nm(ct),names,{U:CIT.filter(x=>x.fl).map(nm),k:'cfl'+ct.id,info:cn(ct.c)})}},
- {id:'pico',t:()=>TT('Montanhas e picos','Mountains and peaks'),size:15,items:()=>{const hp=[],hpBy={};RANK.filter(c=>c.hp).forEach(c=>{const k=norm(nm(c.hp));if(hpBy[k]){hpBy[k].cs.push(c.id);return}hpBy[k]={id:'hp'+c.id,n:c.hp.n,alt:c.hp.alt,lon:c.hp.lon,lat:c.hp.lat,cs:[c.id],hpOf:c.id};hp.push(hpBy[k])});const dup=new Set();NA('pk').forEach(p=>{let h=hpBy[norm(nm(p))];if(!h){h=hp.find(x=>Math.abs(x.lat-p.lat)<.06&&Math.abs(x.lon-p.lon)<.06&&Math.abs((x.alt||0)-(p.alt||0))<80);if(h)h.n=p.n}if(h){h.cs=uniq(h.cs.concat(p.cs||[]));dup.add(p)}});return NA('pk').filter(p=>!dup.has(p)).concat(hp).sort((a,b)=>b.alt-a.alt)},gen(p,L,g){
+ {id:'pico',t:()=>TT('Montanhas e picos','Mountains and peaks'),size:15,items:()=>{const hp=[],hpBy={};RANK.filter(c=>c.hp).forEach(c=>{const k=norm(nm(c.hp));if(hpBy[k]){hpBy[k].cs.push(c.id);return}hpBy[k]={id:'hp'+c.id,n:c.hp.n,alt:c.hp.alt,lon:c.hp.lon,lat:c.hp.lat,cs:[c.id],hpOf:c.id};hp.push(hpBy[k])});const dup=new Set();NA('pk').forEach(p=>{let h=hpBy[norm(nm(p))];if(!h){h=hp.find(x=>Math.abs(x.lat-p.lat)<.06&&Math.abs(x.lon-p.lon)<.06&&Math.abs((x.alt||0)-(p.alt||0))<80);if(h)h.n=p.n}if(h){h.cs=uniq(h.cs.concat(p.cs||[]));dup.add(p);PKMAP[p.id]=h.id}});return NA('pk').filter(p=>!dup.has(p)).concat(hp).sort((a,b)=>b.alt-a.alt)},gen(p,L,g){
    const r=Math.random();const names=fill(shuf(g.filter(x=>x!==p)).map(nm),NA('pk').map(nm));
    if(p.hpOf&&r<.35)return mk(L,TT(`Ponto mais alto ${dcn(p.hpOf)}?`,`Highest point of ${cn(p.hpOf)}?`),null,nm(p),names,{U:NA('pk').map(nm).concat(RANK.filter(c=>c.hp).map(c=>nm(c.hp))),k:'hp'+p.id,info:fmt(p.alt)+' m'});
-   if(r<.6)return mk(L,TT('Montanha?','Mountain?'),{t:'pt',lon:p.lon,lat:p.lat,z:L},nm(p),names,{U:names,k:'pkm'+p.id,info:fmt(p.alt)+' m · '+csTxt(p.cs)});
+   if(r<.6)return mk(L,TT('Montanha?','Mountain?'),{t:'img',u:pkImg(p.id)},nm(p),names,{U:names,k:'pkm'+p.id,info:fmt(p.alt)+' m · '+csTxt(p.cs)});
    if(r<.8&&L<4){const q=cmpQ(L,g,p,x=>x.alt,TT('A mais alta?','Highest?'),'m',1,'pka');if(q)return q}
    return countryQ(L,p,TT(`${nm(p)}: país?`,`${nm(p)}: country?`))}},
  {id:'cord',t:()=>TT('Cordilheiras','Mountain ranges'),size:13,items:()=>NA('rng'),gen(p,L,g){

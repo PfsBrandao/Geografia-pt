@@ -397,6 +397,86 @@ def pico_svg(it):
     lx,ly=(W2-Rr-12,H2-Rr-12) if not(px>W2/2 and py>H2/2) else (Rr+12,H2-Rr-12)
     s+=f'<circle cx="{px:.1f}" cy="{py:.1f}" r="16" fill="none" stroke="{R.RED}" stroke-width="3"/><defs><clipPath id="lp2"><circle cx="0" cy="0" r="{Rr}"/></clipPath></defs><g transform="translate({lx},{ly})"><g clip-path="url(#lp2)">{inner}</g><circle cx="0" cy="0" r="{Rr}" fill="none" stroke="{R.RED}" stroke-width="4"/></g>'
   return s
+# contornos detalhados (geoBoundaries) para países e territórios pequenos
+DETAIL={}
+def _load_detail():
+  from shapely.geometry import shape
+  import glob
+  for f in glob.glob('/home/claude/mapas2/gb/*.geojson'):
+    c=os.path.basename(f)[:3]
+    try:
+      fs=json.load(open(f))['features']
+      DETAIL[c]=unary_union([shape(x['geometry']).buffer(0) for x in fs]).simplify(.0004)
+    except Exception as e:print('gb',c,e)
+_load_detail()
+# Niulakita (Tuvalu) não vem no geoBoundaries
+from shapely.geometry import Point as _Pt
+if 'TUV' in DETAIL:DETAIL['TUV']=unary_union([DETAIL['TUV'],_Pt(179.475,-10.78).buffer(.012)])
+WHOLE={'IDN','PHL','MYS','BHS','ATG','TUV','MHL','ECU'};WHOLE_NOW=[False];CLUSTER_WIDE=[False];CUR_RING=[False]
+# círculos nas ilhotas só onde são precisos (Tuvalu e Marshall)
+RING_C={'TUV','MHL'}
+PICO_PAD={'Yu Shan':1.9,'Monte Paget':1.2}
+PICO_WHOLE={'Wolf','Monte Paget'}  # Galápagos com o Equador continental ao lado
+# picos já aprovados não mudam: o agrupamento largo (≥1°) só vale para estes e para as cidades
+WIDE_PICOS={'Niulakita','Likiep','Monte Alvernia','Monte Obama','Mount Scenery','Wolf','Monte Cleveland','Cumbre Vieja','Hallasan','Monte Paget','Haleakalā','Teide','Yu Shan'}
+TERR=['MTQ','GLP','REU','BES','MYT','NCL','ABW','CUW','BLM','PYF','FRO']
+def nohole(g_):
+  from shapely.geometry import Polygon as _P,MultiPolygon as _MP
+  ps=g_.geoms if hasattr(g_,'geoms') else [g_]
+  out=[_P(p.exterior) for p in ps if p.geom_type=='Polygon']
+  return _MP(out) if len(out)>1 else (out[0] if out else g_)
+def outline(codes,pt):
+  # (código, forma) para desenhar: território ultramarino se o ponto estiver lá, detalhe se for pequeno, sem buracos
+  for t in TERR:
+    if t in DETAIL and DETAIL[t].distance(pt)<.05:return [(t,nohole(DETAIL[t]))]
+  out=[]
+  for a,g_ in R.C:
+    if a in codes:
+      out.append((a,nohole(DETAIL.get(a,g_) if a in DETAIL else g_)))
+  for c in codes:
+    if c in DETAIL and not any(a==c for a,_ in out):out.append((c,nohole(DETAIL[c])))
+  return out
+def cluster_bounds(hg,pt):
+  if WHOLE_NOW[0]:
+    # país inteiro, sem as ilhotas minúsculas (menos de 0,5% da maior parte)
+    _ps=list(hg.geoms) if hg.geom_type=='MultiPolygon' else [hg];_mx=max(p.area for p in _ps)
+    b=unary_union([p for p in _ps if p.area>=_mx*.005]).bounds
+    return (min(b[0],pt.x),min(b[1],pt.y),max(b[2],pt.x),max(b[3],pt.y))
+  # ilhas/partes do país à volta do ponto: junta as partes próximas (encadeadas); as muito longe ficam de fora
+  parts=list(hg.geoms) if hg.geom_type=='MultiPolygon' else [hg]
+  part=min(parts,key=lambda p:p.distance(pt))
+  b0=part.bounds;size=max(b0[2]-b0[0],b0[3]-b0[1])
+  thr=min(3.5,max(1.0 if CLUSTER_WIDE[0] else .12,.5*size))
+  grp=[part];rest=[p for p in parts if p is not part];grew=True
+  while grew:
+    grew=False
+    for p in rest[:]:
+      if any(p.distance(q)<thr for q in grp):grp.append(p);rest.remove(p);grew=True
+  ma=part.area
+  grp=[p for p in grp if p is part or p.area>ma*.05 or p.distance(part)<.1]
+  u=unary_union(grp);b=u.bounds
+  return (min(b[0],pt.x),min(b[1],pt.y),max(b[2],pt.x),max(b[3],pt.y))
+def mini_world(pt,win,shape_):
+  # mapa-mundo pequeno com o ponto, no canto onde tapa menos o país
+  LW,LH=170,88;W_,H_=640,440;a0,b0,c0,d0=win.bounds
+  fx=lambda px:a0+(px/W_)*(c0-a0);fy=lambda py:d0-(py/H_)*(d0-b0)
+  best=None
+  for k,(x0,y0) in enumerate([(0,0),(W_-LW-12,0),(0,H_-LH-12),(W_-LW-12,H_-LH-12)]):
+    gg=box(fx(x0),fy(y0+LH+12),fx(x0+LW+12),fy(y0))
+    sc=shape_.intersection(gg).area+k*1e-9
+    if best is None or sc<best[0]:best=(sc,x0,y0)
+  global _LU2
+  try:_LU2
+  except NameError:_LU2=None
+  X=lambda x:6+(x+180)/360*LW;Y=lambda y:6+(84-y)/144*LH
+  if _LU2 is None:
+    U=unary_union([g_.buffer(.05) for g_ in CG if g_.area>.3]).intersection(box(-180,-60,180,84)).simplify(.3)
+    U=[g_ for g_ in (U.geoms if U.geom_type=='MultiPolygon' else [U]) if g_.area>1]
+    _LU2=''.join(R.svg_path(g_,X,Y) for g_ in U)
+  ox,oy=best[1],best[2];py=max(-60,min(84,pt.y))
+  return (f'<g transform="translate({ox},{oy})"><rect x="2" y="2" width="{LW+8}" height="{LH+8}" rx="7" fill="#e3f1f8" stroke="#222" stroke-width="1.5"/>'
+   f'<path d="{_LU2}" fill="#e9e2cc" stroke="#222" stroke-width=".6" stroke-linejoin="round"/>'
+   f'<circle cx="{X(pt.x):.1f}" cy="{Y(py):.1f}" r="5.5" fill="{R.RED}" stroke="#fff" stroke-width="2"/></g>')
 def pico_svg2(it):
   # picos (estilo novo): só o contorno do país do pico (ou dos países, se o pico está na fronteira),
   # o pico a vermelho e os outros picos desse país a preto
@@ -408,47 +488,58 @@ def pico_svg2(it):
     c=ALIAS.get(c,c);h.add(c);h.update(MERGE.get(c,[]))
   if not any(CG[i].distance(pt)<.6 for i in range(len(CA)) if CA[i] in h):
     h={CA[i] for i in TREE.query(pt) if CG[i].contains(pt)} or h
-  geoms=[(a,g_) for a,g_ in R.C if a in h]
-  # países demasiado longe do pico (ex.: território noutro continente) ficam de fora
+  geoms=outline(h,pt)
   geoms=[(a,g_) for a,g_ in geoms if g_.distance(pt)<1.5] or geoms
+  WHOLE_NOW[0]=(len(geoms)==1 and geoms[0][0] in WHOLE) or it['n']['pt'] in PICO_WHOLE
+  CLUSTER_WIDE[0]=it['n']['pt'] in WIDE_PICOS
+  CUR_RING[0]=len(geoms)==1 and geoms[0][0] in RING_C
   hg=unary_union([g_ for a,g_ in geoms])
-  parts=list(hg.geoms) if hg.geom_type=='MultiPolygon' else [hg]
-  part=min(parts,key=lambda p:p.distance(pt))
-  near=unary_union([p for p in parts if p.distance(part)<3.5])
-  b=near.bounds;b=(min(b[0],pt.x),min(b[1],pt.y),max(b[2],pt.x),max(b[3],pt.y))
-  X,Y,win,tol,fr=R.frame(b,1.14,.25)
+  b=cluster_bounds(hg,pt)
+  X,Y,win,tol,fr=R.frame(b,PICO_PAD.get(it['n']['pt'],1.14),.02)
   s=f'<rect width="{W2}" height="{H2}" fill="#f3efe4"/>'
   for a,g_ in geoms:
-    gg=g_.intersection(win.buffer(1)).simplify(tol/2)
+    _m=max(b[2]-b[0],b[3]-b[1])*.04
+    gg=g_.intersection(box(b[0]-_m,b[1]-_m,b[2]+_m,b[3]+_m)).simplify(tol/2)
     if not gg.is_empty:s+=f'<path d="{R.svg_path(gg,X,Y)}" fill="#fffdf7" stroke="#1d1d1d" stroke-width="2" stroke-linejoin="round"/>'
+    for _p in (gg.geoms if hasattr(gg,'geoms') else [gg]):
+      _b=_p.bounds
+      if CUR_RING[0] and not _p.is_empty and max(abs(X(_b[2])-X(_b[0])),abs(Y(_b[1])-Y(_b[3])))<5:
+        _c=_p.centroid;s+=f'<circle cx="{X(_c.x):.1f}" cy="{Y(_c.y):.1f}" r="5" fill="none" stroke="#1d1d1d" stroke-width="1.6"/>'
   hs={ALIAS.get(c,c) for c in h}
   others=[p for p in D['pico'] if p is not it and ({ALIAS.get(c,c) for c in (p.get('cs') or [])+([p['hpOf']] if p.get('hpOf') else [])}&hs) and win.contains(Point(p['lon'],p['lat'])) and math.hypot(p['lon']-it['lon'],p['lat']-it['lat'])>.03]
   for p in others[:30]:s+=R.tri(X(p['lon']),Y(p['lat']),10,'#1d1d1d')
   s+=R.tri(X(it['lon']),Y(it['lat']),15,R.RED)
+  if b[2]-b[0]<14 and b[3]-b[1]<10:s+=mini_world(pt,win,hg)
   return s
 def cidade_svg(it):
   # cidades (estilo dos picos): só o contorno do país, todas as cidades desse país a preto e a pedida a vermelho
   from shapely.geometry import Point
   pt=Point(it['lon'],it['lat']);c=ALIAS.get(it['c'],it['c']);h={c}|set(MERGE.get(c,[]))
-  geoms=[(a,g_) for a,g_ in R.C if a in h]
+  geoms=outline(h,pt)
   if not geoms or not any(g_.distance(pt)<.6 for a,g_ in geoms):
-    geoms=[(a,g_) for a,g_ in R.C if g_.distance(pt)<.05] or geoms
+    geoms=[(a,nohole(g_)) for a,g_ in R.C if g_.distance(pt)<.05] or geoms
+  WHOLE_NOW[0]=len(geoms)==1 and geoms[0][0] in WHOLE
+  CLUSTER_WIDE[0]=True
+  CUR_RING[0]=len(geoms)==1 and geoms[0][0] in RING_C
   hg=unary_union([g_ for a,g_ in geoms])
-  parts=list(hg.geoms) if hg.geom_type=='MultiPolygon' else [hg]
-  part=min(parts,key=lambda p:p.distance(pt))
-  near=unary_union([p for p in parts if p.distance(part)<3.5])
-  b=near.bounds;b=(min(b[0],pt.x),min(b[1],pt.y),max(b[2],pt.x),max(b[3],pt.y))
-  X,Y,win,tol,fr=R.frame(b,1.12,.2)
+  b=cluster_bounds(hg,pt)
+  X,Y,win,tol,fr=R.frame(b,1.12,.02)
   s=f'<rect width="{W2}" height="{H2}" fill="#f3efe4"/>'
   for a,g_ in geoms:
-    gg=g_.intersection(win.buffer(1)).simplify(tol/2)
+    _m=max(b[2]-b[0],b[3]-b[1])*.04
+    gg=g_.intersection(box(b[0]-_m,b[1]-_m,b[2]+_m,b[3]+_m)).simplify(tol/2)
     if not gg.is_empty:s+=f'<path d="{R.svg_path(gg,X,Y)}" fill="#fffdf7" stroke="#1d1d1d" stroke-width="2" stroke-linejoin="round"/>'
+    for _p in (gg.geoms if hasattr(gg,'geoms') else [gg]):
+      _b=_p.bounds
+      if CUR_RING[0] and not _p.is_empty and max(abs(X(_b[2])-X(_b[0])),abs(Y(_b[1])-Y(_b[3])))<5:
+        _c=_p.centroid;s+=f'<circle cx="{X(_c.x):.1f}" cy="{Y(_c.y):.1f}" r="5" fill="none" stroke="#1d1d1d" stroke-width="1.6"/>'
   for p in D['cid']:
     if p is it or ALIAS.get(p['c'],p['c']) not in h or not win.contains(Point(p['lon'],p['lat'])):continue
     x,y=X(p['lon']),Y(p['lat'])
     s+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#1d1d1d" stroke="#fff" stroke-width="1.5"/>'
   x,y=X(it['lon']),Y(it['lat'])
   s+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{R.RED}" stroke="#fff" stroke-width="2.5"/>'
+  if b[2]-b[0]<14 and b[3]-b[1]<10:s+=mini_world(pt,win,hg)
   return s
 def polar2(it):
   # Antártida: só o contorno, vista de cima
