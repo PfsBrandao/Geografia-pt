@@ -37,8 +37,10 @@ $('#eList').onclick=async e=>{
     h=(p.ph?`<div class="tile" style="padding:6px;flex:none"><img src="${photoUrl(p.id)}" alt="" style="width:100%;max-height:260px;object-fit:contain;display:block"></div><p class="tdesc" style="font-size:12px">${TT('Foto','Photo')}: Wikimedia Commons${p.ph?` · <a class="lnk" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.ph)}" target="_blank" rel="noopener">${TT('autor e licença','author and licence')}</a>`:''}</p>`:'')+
     (p.lon!=null?vbox(drawPoint(p.lon,p.lat,2)):'')+dl([[TT('País','Country'),esc(csTxt(p.cs))],[TT('Altitude','Elevation'),p.alt?fmt(p.alt)+' m':null],[TT('Desde','Since'),p.y||null]])+wiki(nm(p))}
   if(t==='nat'){let k=null,p=null;for(const kk of ['isl','arc','pen','sea','gul','str','pk','rng','riv','lak','des']){p=NA(kk).find(x=>x.id===id);if(p){k=kk;break}}if(!p){p=(PHS.can||[]).find(x=>x.id===id);k='can'}if(!p)return;title=nm(p);
-    const v=k==='riv'?drawLine('riv',id):k==='pk'||k==='can'||!p.p?drawPoint(p.lon,p.lat,2):drawPoly(k,id);
-    h=vbox(v)+dl([[TT('Países','Countries'),esc(csTxt(p.cs))||null],[TT('Altitude','Elevation'),p.alt?fmt(p.alt)+' m':null],[TT('Desagua','Flows into'),p.m?esc(L2(p.m)):null]])+wiki(nm(p))}
+    // mapas novos (imagens) onde já existem; os outros temas continuam com o desenho antigo
+    const IMF={riv:'rios',lak:'lago',des:'dese',sea:'mare',gul:'mare',str:'estr',can:'estr'};
+    const v=IMF[k]&&p.k!=='ocean'?`<img src="img/map/${IMF[k]}/${id}.webp" alt="" style="width:100%;height:auto;aspect-ratio:960/660;object-fit:contain;align-self:center;display:block;border-radius:8px">`:k==='riv'?drawLine('riv',id):k==='pk'||k==='can'||!p.p?drawPoint(p.lon,p.lat,2):drawPoly(k,id);
+    h=(IMF[k]&&p.k!=='ocean'?`<div class="tile" style="padding:6px;flex:none">${v}</div>`:vbox(v))+dl([[TT('Países','Countries'),esc(csTxt(p.cs))||null],[TT('Altitude','Elevation'),p.alt?fmt(p.alt)+' m':null],[TT('Desagua','Flows into'),p.m?esc(L2(p.m)):null]])+wiki(nm(p))}
   $('#sTitle').textContent=title;$('#sBody').innerHTML=h;go('sheet');
 };
 
