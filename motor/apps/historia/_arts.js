@@ -24,7 +24,7 @@ const cleanImg=(id,k)=>byId[id]&&k!=='c'?img(TOPD[byId[id].k].f,id):null;
 const imgUrl=cleanImg;
 const cleanTag=(id,k)=>{const u=cleanImg(id,k);return u?`<img src="${u}" alt="" onerror="this.outerHTML='<div class=imgmiss>—</div>'">`:'<div class="imgmiss">—</div>'};
 const imgTag=cleanTag;
-const photoUrl=id=>byId[id]?img(byId[id].k,id):'';
+const photoUrl=id=>byId[id]?img(TOPD[byId[id].k].f,id):'';
 const PHOTOS=RANK.slice(0,400).map(r=>({id:r.id,n:r.n,cat:r.k,get mn(){return TOPD[r.k].t},get d(){return ''},au:'',li:''}));
 const PH={};PHOTOS.forEach(p=>{PH[p.id]=p});
 const RG={};async function loadRG(){}

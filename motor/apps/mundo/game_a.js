@@ -285,7 +285,11 @@ function regroupSets(){if(!S.sets||S.gv>=2){S.gv=2;return}
     put(t+'|'+ng,S.sets[k])}
   S.sets=ns;S.unl=(S.unl||0)+refund;S.gv=2}
 const TP={};T.forEach(t=>{TP[t.id]=t;Object.defineProperty(t,'tt',{get(){return t.t()}})});
-const groups=t=>t.G||(t.G=chunk(t.items(),t.size));
+// conjuntos: sem itens sem nome nem repetidos dentro do mesmo conjunto (os outros itens não mudam de conjunto)
+const cleanG=g=>{const s={};return g.filter(x=>{if(!x||typeof x!=='object')return true;const n=x.n&&typeof x.n==='object'?(x.n.pt||x.n.en):x.n;if('n' in x&&!n)return false;if(x.id!=null){const j=JSON.stringify(x);if(s[x.id]===j)return false;s[x.id]=j}return true})};
+// regiões repetidas com o país errado (o mesmo item aparece com o país certo no mesmo conjunto)
+const RBAD={Q4864476:'XKS',Q188948:'MDA',Q1074496:'CIV'};
+const groups=t=>t.G||(t.G=chunk(t.items(),t.size).map(g=>cleanG(g).filter(x=>!(x&&RBAD[x.id]&&RBAD[x.id]===x.c))));
 const gk=(t,g,L)=>t+'|'+g+'|'+L;
 const sk=(t,g)=>t+'|'+g;
 const START=[['band',0],['mapa',0]];

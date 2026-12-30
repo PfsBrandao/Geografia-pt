@@ -68,6 +68,7 @@ const hasImg=(m,k)=>WD[m.id]&&WD[m.id][k];
 let RANK=MUN.slice().sort((a,b)=>(pop(b.id)||0)-(pop(a.id)||0));
 if(MUN.filter(m=>pop(m.id)).length<250){const k=CONHECIDOS.map(n=>byName[n]).filter(Boolean);RANK=k.concat(MUN.filter(m=>!k.includes(m)).sort((a,b)=>b.a-a.a))}
 const regTxt=d=>d.startsWith('Região')?'a '+d:'o distrito de '+d;
+const regEn=d=>/Açores/.test(d)?'the Azores':/Madeira/.test(d)?'Madeira':d+' district';
 const regDe=d=>d.startsWith('Região')?'da '+d:'do distrito de '+d;
 
 // ================= PROGRESSO (com migração da versão anterior) =================
@@ -186,7 +187,7 @@ const T=[
  {id:'mapa',t:'Municípios no mapa',size:20,items:()=>RANK,gen:(m,L,g)=>mk(L,TT('Município?','Municipality?'),{t:'map',id:m.id},m.n,munC(m,L,g),{U:ALLN,k:'mapa'+m.id})},
  {id:'cont',t:'Contornos',size:20,items:()=>RANK,gen:(m,L,g)=>mk(L,TT('Município?','Municipality?'),{t:'shape',id:m.id},m.n,munC(m,L,g),{U:ALLN,k:'cont'+m.id})},
  {id:'dist',t:'Distritos',size:20,items:()=>DR,gen(d,L,g){
-   if(L>=2&&Math.random()<.3){const c=inDist(d).length;const qq=`Quantos municípios tem ${regTxt(d)}?`;
+   if(L>=2&&Math.random()<.3){const c=inDist(d).length;const qq=TT(`Quantos municípios tem ${regTxt(d)}?`,`How many municipalities are in ${regEn(d)}?`);
     if(L===4)return{q:qq,v:{t:'dist',n:d},a:String(c),typ:1,sug:[],k:'dcnt'+d,num:1};
     const opts=shuf(uniq([-6,-4,-3,-2,-1,1,2,3,4,5,7].map(x=>c+x).filter(x=>x>0))).slice(0,NOPT[L-1]-1).map(String);
     return{q:qq,v:{t:'dist',n:d},a:String(c),o:shuf(opts.concat(String(c))),k:'dcnt'+d}}
@@ -271,7 +272,9 @@ function regroupSets(){if(!S.sets||S.gv>=2){S.gv=2;return}
     put(t+'|'+ng,S.sets[k])}
   S.sets=ns;S.unl=(S.unl||0)+refund;S.gv=2}
 const TP={};T.forEach(t=>{TP[t.id]=t});
-const groups=t=>t.G||(t.G=t.groupsFn?t.groupsFn().map(g=>g.length?g:null).filter(Boolean):chunk(t.items(),t.size));
+// conjuntos: sem itens sem nome nem repetidos dentro do mesmo conjunto (os outros itens não mudam de conjunto)
+const cleanG=g=>{const s={};return g.filter(x=>{if(!x||typeof x!=='object')return true;const n=x.n&&typeof x.n==='object'?(x.n.pt||x.n.en):x.n;if('n' in x&&!n)return false;if(x.id!=null){const j=JSON.stringify(x);if(s[x.id]===j)return false;s[x.id]=j}return true})};
+const groups=t=>t.G||(t.G=(t.groupsFn?t.groupsFn().map(g=>g.length?g:null).filter(Boolean):chunk(t.items(),t.size)).map(cleanG));
 const unwrap=g=>g.map(x=>x.isl||x.mun?x:x);
 const gk=(t,g,L)=>t+'|'+g+'|'+L;
 const sk=(t,g)=>t+'|'+g;

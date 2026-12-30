@@ -1048,8 +1048,10 @@ function regroupSets(){if(!S.sets||S.gv>=2){S.gv=2;return}
   S.sets=ns;S.unl=(S.unl||0)+refund;S.gv=2}
 const TP={};T.forEach(t=>{TP[t.id]=t;Object.defineProperty(t,'tt',{get(){return t.t()}})});
 // conjuntos: perguntas acrescentadas mais tarde vão sempre para conjuntos extra no fim (NBRK = onde começa cada lote novo)
+// conjuntos: sem itens sem nome nem repetidos dentro do mesmo conjunto (os outros itens não mudam de conjunto)
+const cleanG=g=>{const s={};return g.filter(x=>{if(!x||typeof x!=='object')return true;const n=x.n&&typeof x.n==='object'?(x.n.pt||x.n.en):x.n;if('n' in x&&!n)return false;if(x.id!=null){const j=JSON.stringify(x);if(s[x.id]===j)return false;s[x.id]=j}return true})};
 const groups=t=>{if(t.G)return t.G;const it=t.items(),br=(typeof NBRK!=='undefined'&&NBRK[t.id]||[]).filter(n=>n>0&&n<it.length);
-  if(!br.length)return t.G=chunk(it,t.size);let G=[],a=0;for(const b of br.concat([it.length])){G=G.concat(chunk(it.slice(a,b),t.size));a=b}return t.G=G};
+  if(!br.length)return t.G=chunk(it,t.size).map(cleanG);let G=[],a=0;for(const b of br.concat([it.length])){G=G.concat(chunk(it.slice(a,b),t.size));a=b}return t.G=G.map(cleanG)};
 const gk=(t,g,L)=>t+'|'+g+'|'+L;
 const sk=(t,g)=>t+'|'+g;
 const START=[['rock',0]];
