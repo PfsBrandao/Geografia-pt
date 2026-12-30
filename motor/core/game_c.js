@@ -244,7 +244,13 @@ let tView=null,tPage=0,tPrev=0;let TPP=7;
 const tName=t=>typeof t.t==='function'?t.t():t.t;
 const lvName=L=>(typeof LVN==='function'?LVN():LVN)[L-1];
 const lockCells=()=>[1,2,3,4].map(()=>`<span class="cell lock" aria-label="Bloqueado">🔒</span>`).join('');
+// tema com vários conjuntos (na lista principal): as casas valem para todos os conjuntos abertos do tema
+function topicCells(tid){const ks=groups(TP[tid]).map((_,g)=>sk(tid,g)).filter(k=>S.sets[k]);const mx=Math.max(...ks.map(k=>S.sets[k].lv));
+  return [1,2,3,4].map(L=>{if(L>mx)return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`;const on=ks.some(k=>S.sets[k].sel===L);
+    return `<button class="cell ${on?'next':'open'}" data-c="@${tid}|${L}" aria-label="Nível ${L}${on?' escolhido':''}">${on?'':L}</button>`}).join('')}
 function rowHtml(label,sub,ic,key,drop){
+  if(drop&&groups(TP[drop]).some((_,g)=>S.sets[sk(drop,g)])){const on=groups(TP[drop]).some((_,g)=>(S.sets[sk(drop,g)]||{}).sel);
+    return `<div class="trow tile${on?'':' off'}"><button class="nm" data-drop="${drop}">${ic}<div><b>${esc(label)} <span class="dd">▼</span></b><small>${esc(sub)}</small></div></button>${topicCells(drop)}</div>`}
   const st=key&&S.sets[key];
   return `<div class="trow tile${st&&!st.sel?' off':''}${!st?' lkd':''}"><${drop?`button class="nm" data-drop="${drop}"`:'div class="nm"'}>${ic}<div><b>${esc(label)}${drop?' <span class="dd">▼</span>':''}</b><small>${esc(sub)}</small></div></${drop?'button':'div'}>${st?[1,2,3,4].map(L=>cellHtml(key,L)).join(''):lockCells()}</div>`;
 }
@@ -258,7 +264,7 @@ function renderTopics(){
     if($('#tHead'))$('#tHead').textContent=tName(t);
   }else{tView=null;if($('#tHead'))$('#tHead').textContent=TT('Temas','Topics');
     rows=T.map(t=>{const G=groups(t),n=G.length,k=sk(t.id,0),o=G.filter((_,g)=>S.sets[sk(t.id,g)]).length;
-      const sub=n>1?(o?`${o} de ${n} conjuntos abertos`:`Por abrir · ${n} conjuntos`):stSub(k);
+      const on=G.filter((_,g)=>(S.sets[sk(t.id,g)]||{}).sel).length;const sub=n>1?(o?`${o}/${n} abertos · `+(on?`${on} no jogo`:'fora do jogo'):`Por abrir · ${n} conjuntos`):stSub(k);
       return rowHtml(tName(t),sub,icon(t.id),S.sets[k]?k:null,n>1?t.id:null)});}
   const pages=Math.max(1,Math.ceil(rows.length/TPP));tPage=Math.min(Math.max(0,tPage),pages-1);
   const left=T.reduce((a,t)=>a+groups(t).length,0)-Object.keys(S.sets).length;
@@ -278,7 +284,11 @@ $('#tBack').onclick=()=>{if(tView){tView=null;tPage=tPrev||0;renderTopics()}else
 $('#tList').onclick=e=>{
   const d=e.target.closest('[data-drop]');if(d){tPrev=tPage;tView=d.dataset.drop;tPage=0;renderTopics();$('#tList').scrollTop=0;return}
   const pg=e.target.closest('[data-pg]');if(pg){const a=pg.dataset.pg;if(a==='up'){tView=null;tPage=tPrev||0}else if(a==='first')tPage=0;else if(a==='prev')tPage--;else if(a==='next')tPage++;else tPage=1e9;renderTopics();$('#tList').scrollTop=0;return}
-  const c=e.target.closest('[data-c]');if(!c)return;const p=c.dataset.c.split('|');const L=+p.pop(),k=p.join('|');const st=S.sets[k];
+  const c=e.target.closest('[data-c]');if(!c)return;const p=c.dataset.c.split('|');const L=+p.pop(),k=p.join('|');
+  if(k[0]==='@'){// tema inteiro: se já joga neste nível, sai do jogo; senão, todos os conjuntos abertos passam a este nível (ou ao máximo de cada um)
+    const ks=groups(TP[k.slice(1)]).map((_,g)=>sk(k.slice(1),g)).filter(x=>S.sets[x]);const on=ks.some(x=>S.sets[x].sel===L);
+    ks.forEach(x=>{const st=S.sets[x];st.sel=on?0:Math.min(L,st.lv)});save();renderTopics();return}
+  const st=S.sets[k];
   if(st.sel===L)st.sel=0;else st.sel=L;
   save();renderTopics();
 };
