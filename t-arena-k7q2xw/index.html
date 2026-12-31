@@ -1306,9 +1306,9 @@ function duelMain(){
   else if(d.status==='active'){mid=vs;line=me.n>=ARN?TT('Já jogaste. À espera do adversário.','You have played. Waiting for your opponent.'):''}
   else if(done){const w=me.pts>op.pts,t=me.pts===op.pts;mid=`<span class="arplay" style="display:grid;place-items:center;background:${t?'#c8960c':w?'var(--ok)':'var(--bad)'};font-size:18px">${t?TT('Empate','Draw'):w?TT('Vitória!','Win!'):TT('Derrota','Loss')}</span>`;line=''}
   else {mid='<span class="arplay" style="display:grid;place-items:center;background:#9aa0a8;font-size:16px">—</span>';line=TT('Duelo anulado.','Duel cancelled.')}
-  B.innerHTML=`<div class="arvs">${arCard(op,false,showOp)}${mid}${arCard(me,true,true)}</div>
+  B.innerHTML=`${d.status==='open'?`<div class="arvs">${arCard(op,false,showOp)}${mid}${arCard(me,true,true)}</div>`:arRace(d)}
    ${(d.status==='active'||d.status==='open')&&pbtn?pbtn:''}
-   ${d.status==='active'||d.status==='open'?`<p class="arline">⏱ ${TT('Tempo restante','Time left')}: <span id="duLeft">${hms(arLeft(d))}</span></p>`:''}
+   ${d.status==='open'?`<p class="arline">⏱ ${TT('Tempo restante','Time left')}: <span id="duLeft">${hms(arLeft(d))}</span></p>`:''}
    ${line?`<p class="arline">${line}</p>`:''}
    <div class="row2">${btns}<button class="b2" id="duInfo">Info</button><button class="b2" id="duLater">${done?TT('Voltar','Back'):TT('Mais tarde','Later')}</button>${done&&S.arDone[d.id]&&!S.arDone[d.id].gift?`<button class="b2 pri" id="duGift">🎁 ${TT('Prémio','Prize')}</button>`:''}</div>`;
   const pl=$('#duPlay');if(pl)pl.onclick=()=>{if(me.n<ARN)arPlay()};
@@ -1316,6 +1316,20 @@ function duelMain(){
   const cn=$('#duCancel');if(cn)cn.onclick=async()=>{const r=await arRpc('ar_cancel',{p_id:d.id}).catch(()=>null);if(r==='ok'){toast(TT('Duelo cancelado.','Duel cancelled.'));go('arena')}};
   $('#duInfo').onclick=duelInfo;$('#duLater').onclick=()=>{go('arena')};
   const gf=$('#duGift');if(gf)gf.onclick=()=>arGift(d)}
+// gráfico da corrida: pontos acumulados pergunta a pergunta dos dois (ao vivo); bolinha = errou
+function arRace(d){const A=[],Bv=[];(d.mine||[]).forEach(x=>A[x.i]=x);(d.theirs||[]).forEach(x=>Bv[x.i]=x);
+  const seq=a=>{const o=[];for(let i=0;i<ARN&&a[i];i++)o.push(a[i]);return o};const me=seq(A),op=seq(Bv);const sum=a=>a.reduce((s,x)=>s+(x.p||0),0);
+  const W=330,H=210,pad=28,mx=Math.max(1000,sum(me),sum(op))*1.08;const X=i=>pad+i/ARN*(W-pad-10),Y=v=>H-22-v/mx*(H-40);
+  const line=(a,col)=>{let v=0,d2=`M${X(0)} ${Y(0)}`,dots='';a.forEach((x,i)=>{v+=x.p||0;d2+=` L${X(i+1).toFixed(1)} ${Y(v).toFixed(1)}`;if(!x.ok)dots+=`<circle cx="${X(i+1).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4" fill="${col}" stroke="#fff" stroke-width="1.5"/>`});
+    return `<path d="${d2}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}`+(a.length?`<text x="${Math.min(W-4,X(a.length)+4)}" y="${Y(v)-7}" font-size="13" font-weight="800" fill="${col}" text-anchor="end">${fmt(v)}</text>`:'')};
+  let g='';for(let i=0;i<=ARN;i+=5)g+=`<line x1="${X(i)}" y1="14" x2="${X(i)}" y2="${H-22}" stroke="var(--track)"/><text x="${X(i)}" y="${H-6}" font-size="11" fill="var(--mute)" text-anchor="middle" font-weight="700">${i}</text>`;
+  let won=0,both=0;for(let i=0;i<ARN;i++)if(A[i]&&Bv[i]){both++;if(A[i].p>Bv[i].p)won++}
+  const fin=d.status==='done',res=fin?(d.me.pts>d.op.pts?TT('Vitória!','Win!'):d.me.pts<d.op.pts?TT('Derrota','Loss'):TT('Empate','Draw')):'';
+  return `<div class="arc" style="flex-direction:column;align-items:stretch;padding:10px">
+    <div style="display:flex;justify-content:space-between;font-weight:800;gap:8px"><span style="color:var(--ok)">● ${esc(TT('Tu','You'))} · ${d.me.n}/${ARN}</span>${res?`<span>${res}</span>`:''}<span style="color:var(--bad);text-align:right">● ${esc(d.op.nick||'?')} · ${d.op.n||0}/${ARN}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${g}${line(op,'var(--bad)')}${line(me,'var(--ok)')}</svg>
+    <small style="color:var(--mute);text-align:center;font-weight:700">${TT('Pontos acumulados pergunta a pergunta · bolinha = errou','Running points question by question · dot = wrong')}</small></div>
+   <div class="arhead"><div><b>${me.filter(x=>x.ok).length} / ${op.filter(x=>x.ok).length}</b><small>${TT('certas','correct')}</small></div><div><b id="duLeft">${fin?'—':hms(arLeft(d))}</b><small>${TT('tempo','time')}</small></div><div><b>${won}/${both}</b><small>${TT('perguntas ganhas','questions won')}</small></div></div>`}
 function duelInfo(){
   AR.view='info';const d=AR.d,B=$('#duBody');const mine={},th={};(d.mine||[]).forEach(x=>mine[x.i]=x);(d.theirs||[]).forEach(x=>th[x.i]=x);
   let wins=0,both=0;const cells=[];
