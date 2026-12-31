@@ -171,7 +171,7 @@ function lvSplit(r){if(r._sp)return;r._sp=1;let d=0,i=0,ptr='',rest='';const re=
   while(m=re.exec(r.ovl)){const top=d===0&&!m[1];if(m[1])d--;else if(!m[3])d++;
     if(top&&m[2]==='circle'&&m[3]){ptr+=m[0];rest+=r.ovl.slice(i,m.index);i=re.lastIndex}}
   rest+=r.ovl.slice(i);r.ovl=rest;
-  if(ptr)r.main+=`<g transform="translate(${r.vb[0]} ${r.vb[1]}) scale(${r.vb[2]/640})">${ptr.replace(/stroke-width="([\d.]+)"/g,(a,w)=>`stroke-width="${(w*.65).toFixed(2)}" vector-effect="non-scaling-stroke"`)}</g>`}
+  if(ptr)r.main+=`<g class="lvp" transform="translate(${r.vb[0]} ${r.vb[1]}) scale(${r.vb[2]/640})">${ptr.replace(/stroke-width="([\d.]+)"/g,(a,w)=>`stroke-width="${(w*.65).toFixed(2)}" vector-effect="non-scaling-stroke"`)}</g>`}
 function setupLive(box,ph,r0){
   // itens polares: vista de cima (circular) ou plana, à escolha (fica guardada)
   const r=r0.pol&&(r0.only==='pol'||lvPol())?r0.pol:r0,zmin=r.px?.8:.25;lvSplit(r);
@@ -212,7 +212,7 @@ function setupZoom(box){
   const svg=box.querySelector(':scope>svg');if(!svg||!svg.dataset.c)return;
   const b=svg.getAttribute('viewBox').split(' ').map(Number);const[fx,fy]=svg.dataset.c.split(' ').map(Number);let z=1,ox=0,oy=0;
   // zoom para o alvo; arrastar move o mapa (também sem zoom), até uma vez a largura do enquadramento para cada lado
-  const set=()=>{const w=b[2]/z,h=b[3]/z;let x=Math.min(Math.max(fx-w/2,b[0]),b[0]+b[2]-w),y=Math.min(Math.max(fy-h/2,b[1]),b[1]+b[3]-h);ox=Math.max(-b[2],Math.min(b[2],ox));oy=Math.max(-b[3],Math.min(b[3],oy));svg.setAttribute('viewBox',`${x+ox} ${y+oy} ${w} ${h}`);svg.classList.toggle('zd',z!==1||Math.abs(ox)>b[2]*.002||Math.abs(oy)>b[3]*.002)};
+  const set=()=>{const w=b[2]/z,h=b[3]/z;let x=Math.min(Math.max(fx-w/2,b[0]),b[0]+b[2]-w),y=Math.min(Math.max(fy-h/2,b[1]),b[1]+b[3]-h);ox=Math.max(-b[2],Math.min(b[2],ox));oy=Math.max(-b[3],Math.min(b[3],oy));svg.setAttribute('viewBox',`${x+ox} ${y+oy} ${w} ${h}`);svg.classList.toggle('zd',z!==1||Math.abs(ox)>b[2]*.002||Math.abs(oy)>b[3]*.002);const ov=box.querySelector('.svl');if(ov)ov.classList.toggle('zd',svg.classList.contains('zd'))};
   const so=svg.querySelector('.svo');
   if(so&&so.childElementCount){const ov=document.createElementNS('http://www.w3.org/2000/svg','svg');ov.setAttribute('class','nm svl');ov.setAttribute('viewBox',b.join(' '));ov.setAttribute('aria-hidden','true');ov.appendChild(so);box.appendChild(ov);
     const fit=()=>{const A=svg.getBoundingClientRect(),B=box.getBoundingClientRect();ov.style.left=(A.left-B.left-box.clientLeft)+'px';ov.style.top=(A.top-B.top-box.clientTop)+'px';ov.style.width=A.width+'px';ov.style.height=A.height+'px'};fit();
