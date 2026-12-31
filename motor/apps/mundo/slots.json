@@ -122,7 +122,7 @@
 " {id:'mon',t:'Montanhista',tp:['pico','cord','vulc'],d:'montanhas, cordilheiras e vulcões'},",
 " {id:'dem',t:'Demógrafo',tp:['popu','area','moed','ling'],d:'população, área, moedas e línguas'},",
 " {id:'arq',t:'Arquiteto',tp:['monu','unes'],d:'monumentos e Património UNESCO'},",
-" {id:'nat',t:'Naturalista',tp:['parq','dese','cata'],d:'parques nacionais, desertos, cataratas e glaciares'}"
+" {id:'nat',t:'Naturalista',tp:['parq','dese','cata'],d:'parques nacionais, desertos e cataratas'}"
 ],
 "game_c.js#5": [
 "function placeInfo(p){return `<img src=\"${photoUrl(p.id)}\" alt=\"\" style=\"width:100%;max-height:240px;object-fit:contain;border-radius:10px\"><p><b>${esc(nm(p))}</b></p><p>${esc(p.mn)} · ${esc(p.d)}</p><p class=\"muted\" style=\"font-size:12px\">Foto: ${esc(p.au||'ver no Wikimedia Commons')}${p.li?' · '+esc(p.li):''}</p>`}"

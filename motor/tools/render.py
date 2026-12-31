@@ -78,6 +78,15 @@ def target_svg(kind,T,X,Y,tol):
     return f'<path d="{d}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="{d}" fill="none" stroke="{c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+dots
   if kind=='line':return f'<path d="{svg_path(T.simplify(tol),X,Y)}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><path d="{svg_path(T.simplify(tol),X,Y)}" fill="none" stroke="{c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
   op={'sea':.75,'strait':.85,'lake':1,'desert':.7,'range':.7}.get(kind,.9)
+  if kind=='isl':
+    # ilhas: contorno vermelho mais grosso e um ponto nas ilhotas que de outra forma não se veriam
+    dots=''
+    for g in (T.geoms if hasattr(T,'geoms') else [T]):
+      if g.is_empty:continue
+      b_=g.bounds
+      if max(abs(X(b_[2])-X(b_[0])),abs(Y(b_[3])-Y(b_[1])))<4:
+        c_=g.centroid;dots+=f'<circle cx="{X(c_.x):.1f}" cy="{Y(c_.y):.1f}" r="3.2" fill="{c}"/>'
+    return f'<path d="{svg_path(T.simplify(tol),X,Y)}" fill="{c}" fill-opacity="{op}" stroke="{c}" stroke-width="2.4" stroke-linejoin="round"/>'+dots
   return f'<path d="{svg_path(T.simplify(tol),X,Y)}" fill="{c}" fill-opacity="{op}" stroke="{c}" stroke-width="1.4"/>'
 def lupa(T,kind,host,fr,pt=None):
   # círculo à volta do alvo (maior do que ele, para não o tapar) + lente ampliada no canto
@@ -89,7 +98,7 @@ def lupa(T,kind,host,fr,pt=None):
   else:
     c=pt if pt is not None else T.centroid;spx=4;rr=16
   px,py=X0(c.x),Y0(c.y);R=110
-  Z=max(2.2,min(45 if kind=='canal' else 9,(R*1.35)/spx))
+  Z=max(2.2,min(45 if kind in('canal','isl') else 9,(R*1.35)/spx))
   s2=s/Z;X=lambda x:(x-c.x)*k/s2;Y=lambda y:-(y-c.y)/s2
   win=box(c.x-R*s2/k*1.2,c.y-R*s2*1.2,c.x+R*s2/k*1.2,c.y+R*s2*1.2)
   inner=layers(win,X,Y,host,s2/k/2,rivers=True)
@@ -102,9 +111,10 @@ def lens_copy(content,b,kind,W_,H_):
   # círculo + lente para as vistas polares: cópia ampliada do próprio mapa
   R=100;cc=COL.get(kind,RED)
   cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2;spx=max(b[2]-b[0],b[3]-b[1],1)
-  rr=max(16,math.hypot(b[2]-b[0],b[3]-b[1])/2+9);Z=max(2.2,min(8,(R*1.35)/spx))
+  rr=max(16,math.hypot(b[2]-b[0],b[3]-b[1])/2+9);Z=max(2.2,min(30 if kind=='isl' else 8,(R*1.35)/spx))
   import re as _re
   content=_re.sub(r'stroke-width="([\d.]+)"',lambda m:'stroke-width="%.2f"'%(float(m.group(1))/Z),content)
+  content=_re.sub(r' r="([\d.]+)" fill="#e23b3b"',lambda m:' r="%.2f" fill="#e23b3b"'%(float(m.group(1))/Z),content)
   lx,ly=W_-R-12,H_-R-12
   if cx>W_/2 and cy>H_/2:lx=R+12
   return (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rr:.1f}" fill="none" stroke="{cc}" stroke-width="3"/>'
@@ -275,13 +285,14 @@ def render(kind,it,pad=1.8,minspan=6,host=None,extra='',fb=None):
   # alvo pequeno no ecrã → lupa
   bx=TT.bounds if not TT.is_empty else T.bounds
   # círculo/lente só nos alvos pequenos (menos de ~24 px no mapa)
-  small=max((bx[2]-bx[0])/tol,(bx[3]-bx[1])/tol)<(25 if kind=='line' else 80) or CUR.get('nm') in RIVER_LENS
+  small=max((bx[2]-bx[0])/tol,(bx[3]-bx[1])/tol)<(25 if kind in('line','lake','desert') else 80) or CUR.get('nm') in RIVER_LENS
   global LAST;LAST={'small':small,'TT':TT,'win':win,'fr':fr}
   nm_=it['n']['pt']
   if kind=='isl' and not small and not TT.is_empty and TT.area<win.area*.002:
-    # arquipélago de ilhas minúsculas: moldura à volta para se ver onde está
-    b_=TT.bounds;x0,x1=sorted((X(b_[0]),X(b_[2])));y0,y1=sorted((Y(b_[1]),Y(b_[3])))
-    s+=f'<rect x="{x0-10:.1f}" y="{y0-10:.1f}" width="{x1-x0+20:.1f}" height="{y1-y0+20:.1f}" rx="10" fill="none" stroke="{COL[kind]}" stroke-width="2.5"/>'
+    # arquipélago de ilhas minúsculas espalhadas: o mapa aproxima-se do arquipélago (com o mapa-mundo no canto)
+    X,Y,win,tol,fr=frame(TT.bounds,1.3,1.2)
+    s=layers(win,X,Y,host,tol/2)+target_svg(kind,TT.intersection(win),X,Y,tol/2)
+    LAST.update({'win':win,'fr':fr,'small':False});small=False
   if kind=='lake' and (small or nm_ in LAKE_BOX):s+=caixa(T,kind,fr)
   elif kind=='lake' and nm_ in LAKE_RING:s+=ring(T,kind,fr)
   elif small:s+=lupa(TT,kind,host,fr)

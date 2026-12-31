@@ -235,7 +235,9 @@ function askUnlock(){
     S.unl--;S.unlShown=Math.min(S.unlShown||0,S.unl);save();checkAch();if(cur==='topics')renderTopics();else renderHub()});
   $('#modal').dataset.lock=1;
 }
-const cellHtml=(key,L)=>{const st=S.sets[key];
+// temas com nível máximo abaixo de 4 (setMax): a casa a mais fica vazia, para as colunas alinharem
+const cellMax=key=>typeof setMax==='function'&&key?setMax(key):4,cellNo='<span class="cell" style="visibility:hidden" aria-hidden="true"></span>';
+const cellHtml=(key,L)=>{const st=S.sets[key];if(L>cellMax(key))return cellNo;
   if(L>st.lv)return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`;
   return `<button class="cell ${st.sel===L?'next':'open'}" data-c="${key}|${L}" aria-label="Nível ${L}${st.sel===L?' escolhido':''}">${st.sel===L?'':L}</button>`};
 @@SLOT game_c.js#9@@
@@ -243,16 +245,16 @@ const cellHtml=(key,L)=>{const st=S.sets[key];
 let tView=null,tPage=0,tPrev=0;let TPP=7;
 const tName=t=>typeof t.t==='function'?t.t():t.t;
 const lvName=L=>(typeof LVN==='function'?LVN():LVN)[L-1];
-const lockCells=()=>[1,2,3,4].map(()=>`<span class="cell lock" aria-label="Bloqueado">🔒</span>`).join('');
+const lockCells=key=>[1,2,3,4].map(L=>L>cellMax(key)?cellNo:`<span class="cell lock" aria-label="Bloqueado">🔒</span>`).join('');
 // tema com vários conjuntos (na lista principal): as casas valem para todos os conjuntos abertos do tema
-function topicCells(tid){const ks=groups(TP[tid]).map((_,g)=>sk(tid,g)).filter(k=>S.sets[k]);const mx=Math.max(...ks.map(k=>S.sets[k].lv));
-  return [1,2,3,4].map(L=>{if(L>mx)return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`;const on=ks.some(k=>S.sets[k].sel===L);
+function topicCells(tid){const ks=groups(TP[tid]).map((_,g)=>sk(tid,g)).filter(k=>S.sets[k]);const mx=Math.max(...ks.map(k=>S.sets[k].lv)),cm=cellMax(ks[0]);
+  return [1,2,3,4].map(L=>{if(L>cm)return cellNo;if(L>mx)return `<span class="cell lock" aria-label="Bloqueado">🔒</span>`;const on=ks.some(k=>S.sets[k].sel===L);
     return `<button class="cell ${on?'next':'open'}" data-c="@${tid}|${L}" aria-label="Nível ${L}${on?' escolhido':''}">${on?'':L}</button>`}).join('')}
-function rowHtml(label,sub,ic,key,drop){
+function rowHtml(label,sub,ic,key,drop,mk){
   if(drop&&groups(TP[drop]).some((_,g)=>S.sets[sk(drop,g)])){const on=groups(TP[drop]).some((_,g)=>(S.sets[sk(drop,g)]||{}).sel);
     return `<div class="trow tile${on?'':' off'}"><button class="nm" data-drop="${drop}">${ic}<div><b>${esc(label)} <span class="dd">▼</span></b><small>${esc(sub)}</small></div></button>${topicCells(drop)}</div>`}
   const st=key&&S.sets[key];
-  return `<div class="trow tile${st&&!st.sel?' off':''}${!st?' lkd':''}"><${drop?`button class="nm" data-drop="${drop}"`:'div class="nm"'}>${ic}<div><b>${esc(label)}${drop?' <span class="dd">▼</span>':''}</b><small>${esc(sub)}</small></div></${drop?'button':'div'}>${st?[1,2,3,4].map(L=>cellHtml(key,L)).join(''):lockCells()}</div>`;
+  return `<div class="trow tile${st&&!st.sel?' off':''}${!st?' lkd':''}"><${drop?`button class="nm" data-drop="${drop}"`:'div class="nm"'}>${ic}<div><b>${esc(label)}${drop?' <span class="dd">▼</span>':''}</b><small>${esc(sub)}</small></div></${drop?'button':'div'}>${st?[1,2,3,4].map(L=>cellHtml(key,L)).join(''):lockCells(mk||key)}</div>`;
 }
 function stSub(key){const st=S.sets[key];return !st?'Por abrir':st.sel?'Joga no nível '+st.sel+' · '+lvName(st.sel):'Não entra no jogo'}
 function renderTopics(){
@@ -260,12 +262,12 @@ function renderTopics(){
   $('#tGt').innerHTML=S.unl>0?`<span style="font-weight:800;font-size:14px;flex:1">Tens ${S.unl} ${S.unl>1?'escolhas':'escolha'} por fazer</span><button class="btn" style="flex:none;min-height:38px;padding:4px 12px;font-size:14px" id="tUnl">Escolher</button>`:'';
   let rows=[];
   if(tView&&TP[tView]){const t=TP[tView];const n=groups(t).length;
-    rows=groups(t).map((_,g)=>{const k=sk(t.id,g);return rowHtml(tName(t)+(g?' '+(g+1):''),stSub(k),icon(t.id),S.sets[k]?k:null,null)});
+    rows=groups(t).map((_,g)=>{const k=sk(t.id,g);return rowHtml(tName(t)+(g?' '+(g+1):''),stSub(k),icon(t.id),S.sets[k]?k:null,null,k)});
     if($('#tHead'))$('#tHead').textContent=tName(t);
   }else{tView=null;if($('#tHead'))$('#tHead').textContent=TT('Temas','Topics');
     rows=T.map(t=>{const G=groups(t),n=G.length,k=sk(t.id,0),o=G.filter((_,g)=>S.sets[sk(t.id,g)]).length;
       const on=G.filter((_,g)=>(S.sets[sk(t.id,g)]||{}).sel).length;const sub=n>1?(o?`${o}/${n} abertos · `+(on?`${on} no jogo`:'fora do jogo'):`Por abrir · ${n} conjuntos`):stSub(k);
-      return rowHtml(tName(t),sub,icon(t.id),S.sets[k]?k:null,n>1?t.id:null)});}
+      return rowHtml(tName(t),sub,icon(t.id),S.sets[k]?k:null,n>1?t.id:null,k)});}
   const pages=Math.max(1,Math.ceil(rows.length/TPP));tPage=Math.min(Math.max(0,tPage),pages-1);
   const left=T.reduce((a,t)=>a+groups(t).length,0)-Object.keys(S.sets).length;
   $('#tList').innerHTML=
@@ -316,7 +318,9 @@ $('#ngAll').onclick=()=>{Object.values(S.sets).forEach(x=>x.sel=x.lv);save();ren
 let G=null,timer=null;
 function buildQs(keys,N){
   const qs=[],seen=new Set(),bags={};let guard=0;
-  while(qs.length<N&&guard<N*40){guard++;const key=rnd(keys);const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
+  // primeiro sorteia-se o tema (todos contam o mesmo, tenham 1 ou 30 conjuntos abertos) e depois o conjunto dentro dele
+  const byT={};keys.forEach(k=>{const t=k.split('|')[0];(byT[t]=byT[t]||[]).push(k)});const tks=Object.values(byT);
+  while(qs.length<N&&guard<N*40){guard++;const key=rnd(rnd(tks));const[t,g]=key.split('|');const tp=TP[t];const grp=tp&&groups(tp)[+g];if(!grp)continue;const L=setLv(S.sets[key]||{lv:1});
     // baralho guardado por conjunto e nível: nenhum item se repete até o baralho acabar (mesmo entre jogos)
     if(!S.deck)S.deck={};const dk=key+'|'+L;let d=S.deck[dk];if(!d||d.n!==grp.length||!d.r||!d.r.length)d=S.deck[dk]={n:grp.length,r:shuf([...grp.keys()])};
     const ix=d.r.pop();const it=grp[ix];let q;try{q=tp.gen(it,L,grp)}catch(e){q=null}q=qFix(q,label);
@@ -335,8 +339,10 @@ function startTrain(qs,mode){
 }
 @@SLOT game_c.js#11@@
 const training=()=>G&&G.mode!=='play';
+// ainda dá para usar pista nesta pergunta?
+function hintLeft(q){if(q.typ){const a=label(q,q.a);return (G.typed||'').length<Math.max(1,Math.floor(a.length/2))}return $$('.opt').filter(b=>!(q.acc||[q.a]).includes(b.dataset.v)&&!b.classList.contains('gone')).length>1}
 function showQ(){
-  const q=G.qs[G.i];const L=q.L||1;
+  const q=G.qs[G.i];const L=q.L||1;G.qh=0;
   $('#quiz').classList.remove('ans');$('#qProgL').textContent=training()?TT('Treino','Practice'):TT('Pergunta','Question');$('#qProg').textContent=training()?`${G.qs.length-G.i}`:`${G.i+1}/${G.N}`;
   $('#qHintN').textContent=training()?'∞':S.hints;$('#qHint').disabled=!training()&&!S.hints;
   $('#qText').textContent=q.q;
@@ -399,7 +405,7 @@ function startTimer(sec){
   bar.style.transform='scaleX(1)';bar.style.background='var(--ok)';cl.textContent=sec;cl.classList.remove('low');
   timer=setInterval(()=>{const left=sec-(Date.now()-t0)/1000;G.left=left;const f=Math.max(0,left/sec);bar.style.transform=`scaleX(${f})`;bar.style.background=f<.2?'var(--bad)':f<.5?'var(--gold,#e0a000)':'var(--ok)';cl.textContent=Math.max(0,Math.ceil(left));cl.classList.toggle('low',left<10);if(left<=0){clearInterval(timer);answer(null)}},200);
 }
-function flyXp(x){const e=document.createElement('div');e.className='flyxp';e.textContent='+'+fmt(x)+' XP';$('#quiz').appendChild(e);setTimeout(()=>e.remove(),1200)}
+function flyXp(x,hp){const e=document.createElement('div');e.className='flyxp';e.textContent='+'+fmt(x)+' XP'+(hp?` (−${Math.round(hp*100)}% ${TT('pista','hint')})`:'');$('#quiz').appendChild(e);setTimeout(()=>e.remove(),1200)}
 @@SLOT game_c.js#14@@
 // XP por resposta certa = base do nível × (50% + 50% × tempo que sobra / 60 s) × (1 + medalha do tema)
 // nível 1: entre 600 e 1 200 XP; cada décimo de segundo vale 1 XP
@@ -416,7 +422,7 @@ const xpFor=(L,left,tid)=>Math.round(XPB[L-1]*(.5+.5*Math.max(0,Math.min(60,left
   const fb=$('#qFb');
   if(good){
     G.ok++;
-    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;S.st.ans=(S.st.ans||0)+1;if((q.L||1)===4)S.st.l4c=(S.st.l4c||0)+1;const left=60-(Date.now()-G.t0)/1000;const x=xpFor(q.L||1,left,q.tid);G.xb=(G.xb||0)+Math.round(x/(1+tBonus(q.tid)/100));G.lastXp=x;flyXp(x);G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++;}
+    if(G.mode==='play'){if(!S.tc)S.tc={};S.tc[q.tid]=(S.tc[q.tid]||0)+1;S.st.ans=(S.st.ans||0)+1;if((q.L||1)===4)S.st.l4c=(S.st.l4c||0)+1;const left=60-(Date.now()-G.t0)/1000;const hp=Math.min(3,G.qh||0)*.25;const x=Math.round(xpFor(q.L||1,left,q.tid)*(1-hp));G.xb=(G.xb||0)+Math.round(x/(1+tBonus(q.tid)/100));G.lastXp=x;flyXp(x,hp);G.xp+=x;S.st.correct++;ensureQuests();if(S.q.d.tp.includes(q.tid))S.q.d.got++;}
     if(G.mode!=='play')S.st.trc=(S.st.trc||0)+1;
     if(G.mode!=='play'||G.mode==='saved')S.err=S.err.filter(x=>x.k!==q.k);
     save();
@@ -459,10 +465,12 @@ $('#qFbRep').textContent=TT('⚑ Pergunta errada? Reportar','⚑ Wrong question?
 $('#qHint').onclick=()=>{
   if(G.lock)return;const q=G.qs[G.i];const free=training();if(!free&&!S.hints)return;
   let used=false;
-  if(q.typ){const a=label(q,q.a);const n=Math.min(a.length,Math.max(G.typed.length+1,Math.ceil(a.length/3)));if(normFull(G.typed)!==normFull(a.slice(0,n))){G.typed=a.slice(0,n);updTyped(q);used=true}}
-  else{const wrong=shuf($$('.opt').filter(b=>!(q.acc||[q.a]).includes(b.dataset.v)&&!b.classList.contains('gone')));if(wrong.length){wrong.slice(0,Math.max(1,Math.floor(wrong.length/2))).forEach(b=>b.classList.add('gone'));used=true}}
+  // as pistas nunca dão a resposta: nas de escolha ficam no mínimo a certa e uma errada; nas de escrever, no máximo metade das letras
+  if(q.typ){const a=label(q,q.a);const mx=Math.max(1,Math.floor(a.length/2));const n=Math.min(mx,Math.max(G.typed.length+1,Math.ceil(a.length/3)));if(n>G.typed.length&&normFull(G.typed)!==normFull(a.slice(0,n))){G.typed=a.slice(0,n);updTyped(q);used=true}}
+  else{const wrong=shuf($$('.opt').filter(b=>!(q.acc||[q.a]).includes(b.dataset.v)&&!b.classList.contains('gone')));if(wrong.length>1){wrong.slice(0,Math.min(wrong.length-1,Math.max(1,Math.floor(wrong.length/2)))).forEach(b=>b.classList.add('gone'));used=true}}
+  if(used){G.qh=(G.qh||0)+1}
   if(used&&!free){S.hints--;S.st.hints++;G.hu=(G.hu||0)+1;save();checkAch()}
-  $('#qHintN').textContent=free?'∞':S.hints;$('#qHint').disabled=!free&&!S.hints;
+  $('#qHintN').textContent=free?'∞':S.hints;$('#qHint').disabled=(!free&&!S.hints)||!hintLeft(q);
 };
 $('#qQuit').onclick=()=>{clearInterval(timer);
   if(G.mode==='play'){save();go('hub')}
@@ -744,7 +752,10 @@ function applyTheme(t){if(t==='light'||t==='dark')document.documentElement.datas
   const dk=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);$$('meta[name=theme-color]').forEach(m=>m.setAttribute('content',dk?'#0a1226':'#1546a0'))}
 const theme=()=>{try{return localStorage.getItem('__P___theme')||'auto'}catch(e){return'auto'}};
 applyTheme(theme());
-function renderSettings(){$$('#stTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));$('#stNick').textContent=S.nick||'Ainda sem nome'}
+function renderSettings(){$$('#stTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));
+  // tamanho da letra: o mesmo que no perfil (guardado no aparelho, vale para todos os quizzes)
+  const tk=txGet();$('#stTx').innerHTML=TXS.map((t,i)=>`<button data-tx="${t[0]}" class="${t[0]===tk?'on':''}" aria-label="${t[1]}" title="${t[1]}" style="font-size:${[13,16,19,23][i]}px;font-weight:800">A</button>`).join('');$('#stNick').textContent=S.nick||'Ainda sem nome'}
+$('#stTx').onclick=e=>{const b=e.target.closest('[data-tx]');if(!b)return;try{localStorage.setItem('q_txt',b.dataset.tx)}catch(x){}txApply(b.dataset.tx);renderSettings()};
 $('#stTheme').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;try{localStorage.setItem('__P___theme',b.dataset.th)}catch(x){}applyTheme(b.dataset.th);renderSettings()};
 $('#stNickB').onclick=()=>askNick(renderSettings);
 $('#stBack').onclick=()=>go(prevScr==='settings'?'menu':prevScr);
