@@ -783,6 +783,38 @@ function qFix(q,lab){if(q&&q.v&&q.v.u&&QBADIMG.has(q.v.u))return null;if(!q||!q.
 // nome automático para quem não escolheu nome: aparece no ranking como "Jogador 123456"
 function qAutoNick(uid,r){const h=parseInt(String(uid||'').replace(/-/g,'').slice(0,8),16);const n=r||!h?Math.floor(Math.random()*900000)+100000:h%900000+100000;return 'Jogador '+n}
 
+// ---- países dos temas de um só país (História): "França · Quem?" ----
+const QCTRY={reis:['Portugal','Portugal'],pres:['Portugal','Portugal'],gov:['Portugal','Portugal'],uk:['Reino Unido','UK'],fr:['França','France'],es:['Espanha','Spain'],usa:['EUA','USA'],ru:['Rússia','Russia'],rom:['Roma/Bizâncio','Rome/Byzantium'],de:['Alemanha/Áustria','Germany/Austria'],it:['Itália','Italy'],ot:['Império Otomano','Ottoman Empire'],cn:['China','China'],jp:['Japão','Japan']};
+// ---- barra cronológica das imagens: à direita nas imagens altas, em baixo nas largas; datas numa etiqueta ----
+function tlFix(f){if(!f||f._tl)return;const sv=f.querySelector('svg.tl'),img=f.querySelector('img');if(!sv||!img)return;
+  const lab=sv.getAttribute('aria-label')||'';if(!lab.trim()){sv.remove();f._tl=1;return}
+  const r=sv.querySelector('rect');if(!r){f._tl=1;return}
+  const P=x=>Math.min(1,Math.max(0,(x-12)/276));const ra=P(+r.getAttribute('x')),rb=P(+r.getAttribute('x')+ +r.getAttribute('width'));
+  const tk=[...sv.querySelectorAll('text')].filter(t=>t.getAttribute('font-size')==='9').map(t=>[P(+t.getAttribute('x')),t.textContent]);
+  const [d0,d1]=lab.split(' – ');f._tl={ra,rb,tk,d0,d1,lab};sv.remove();
+  const go=()=>{tlDraw(f);setTimeout(()=>tlDraw(f),400)};if(img.complete&&img.naturalWidth)go();else{img.addEventListener('load',go,{once:true});img.addEventListener('error',()=>{},{once:true})}}
+function tlDraw(f){const T=f._tl;if(!T||T===1||!f.isConnected)return;const img=f.querySelector('img');const box=f.parentElement;if(!img||!box)return;
+  f.querySelectorAll('.tlx').forEach(e=>e.remove());const H=box.clientHeight-8,BW=box.clientWidth-8;if(H<60||BW<120)return;
+  const wide=img.naturalWidth>img.naturalHeight;const lab=(x,y,a,s)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="700" fill="var(--mute)">${s}</text>`;
+  if(getComputedStyle(box).position==='static')box.style.position='relative';f.style.cssText='position:absolute;left:4px;right:4px;top:4px;bottom:4px;margin:0;display:flex;align-items:center;justify-content:center;max-width:none;max-height:none;height:auto;width:auto;flex-direction:'+(wide?'column':'row');
+  const mk=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#e23b3b" stroke="#9e1b1b"/>`;
+  let s='';
+  if(!wide){const W=104,ax=W-14,top=16,bot=H-16,L=bot-top,ya=top+T.ra*L,yb=top+T.rb*L,ym=(ya+yb)/2;
+    {const ar=img.naturalWidth/img.naturalHeight;let w=Math.min(BW-W-4,H*ar);img.style.cssText=`flex:none;width:${w}px;height:${w/ar}px;max-width:none;max-height:none;object-fit:contain;margin:0 auto`}
+    let t='';T.tk.forEach(([p,txt])=>{const y=top+p*L;t+=`<line x1="${ax-6}" y1="${y}" x2="${ax+6}" y2="${y}" stroke="var(--mute)" stroke-width="1.5"/>`+(Math.abs(y-ym)<26?'':lab(W-28,y+5,'end',txt))});
+    const pc=Math.min(H-24,Math.max(24,ym));
+    s=`<svg class="tlx" width="${W}" height="${H}" style="flex:none;width:${W}px;height:${H}px;max-width:none;max-height:none"><line x1="${ax}" y1="${top}" x2="${ax}" y2="${bot}" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>${t}${mk(ax-7,ya,14,Math.max(8,yb-ya))}<rect x="2" y="${pc-(T.d1?22:13)}" width="${W-30}" height="${T.d1?44:26}" rx="8" fill="#fff" stroke="rgba(0,0,0,.25)"/>`+(T.d1?`<text x="${(W-28)/2+2}" y="${pc-3}" text-anchor="middle" font-size="16" font-weight="800" fill="#0d2a2e">${T.d0}</text><text x="${(W-28)/2+2}" y="${pc+16}" text-anchor="middle" font-size="16" font-weight="800" fill="#0d2a2e">${T.d1}</text>`:`<text x="${(W-28)/2+2}" y="${pc+6}" text-anchor="middle" font-size="16" font-weight="800" fill="#0d2a2e">${T.d0}</text>`)+`</svg>`}
+  else{const Hh=70,ay=40,l=30,rr=BW-24,L=rr-l,xa=l+T.ra*L,xb=l+T.rb*L,xm=(xa+xb)/2;
+    {const ar=img.naturalWidth/img.naturalHeight;let w=Math.min(BW,(H-Hh)*ar);img.style.cssText=`flex:none;width:${w}px;height:${w/ar}px;max-width:none;max-height:none;object-fit:contain;margin:auto auto 0`}
+    let t='';T.tk.forEach(([p,txt])=>{const x=l+p*L;t+=`<line x1="${x}" y1="${ay-6}" x2="${x}" y2="${ay+6}" stroke="var(--mute)" stroke-width="1.5"/>`+lab(x,ay+22,'middle',txt)});
+    const pw=T.d1?124:70,px=Math.min(BW-pw/2-4,Math.max(pw/2+4,xm));
+    s=`<svg class="tlx" width="${BW}" height="${Hh}" style="flex:none;width:${BW}px;height:${Hh}px;max-width:none;max-height:none"><line x1="${l}" y1="${ay}" x2="${rr}" y2="${ay}" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>${t}${mk(xa,ay-7,Math.max(8,xb-xa),14)}<rect x="${px-pw/2}" y="2" width="${pw}" height="26" rx="8" fill="#fff" stroke="rgba(0,0,0,.25)"/><text x="${px}" y="21" text-anchor="middle" font-size="16" font-weight="800" fill="#0d2a2e">${T.lab}</text></svg>`}
+  f.insertAdjacentHTML('beforeend',s)}
+(function(){const run=()=>document.querySelectorAll('figure.tlf').forEach(f=>{if(f.closest('.vis,#qVis'))tlFix(f)});
+  const st=()=>{run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true})};
+  if(document.body)st();else addEventListener('DOMContentLoaded',st);
+  addEventListener('resize',()=>document.querySelectorAll('figure.tlf').forEach(f=>{if(f._tl&&f._tl!==1)tlDraw(f)}))})();
+
 const QAPP="gh";
 const XA={'História':'History','Sem figura favorita':'No favourite figure','A tua figura histórica favorita':'Your favourite historical figure','Imagem: o retrato da tua figura favorita':'Picture: the portrait of your favourite figure','Foto':'Portrait',
 'Cronista do reino':'Royal chronicler','Cortesão':'Courtier','Biógrafo':'Biographer','Diplomata':'Diplomat','governantes do mundo':'rulers of the world','Arqueólogo':'Archaeologist','Repórter':'Reporter','Cartógrafo':'Cartographer','Vexilologista':'Vexillologist','Navegador':'Navigator',
@@ -1001,6 +1033,8 @@ const IC={
 const icon=(id,sz)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${sz?`width="${sz}" height="${sz}"`:''}>${IC[id]||''}</svg>`;
 const QS={reis:['Rei?','King?'],pres:['Presidente?','President?'],gov:['Chefe de governo?','Head of government?'],mom:['Acontecimento?','Event?'],fig:['Quem?','Who?'],ant:['Quem?','Who?'],s20:['Quem?','Who?'],s20e:['Acontecimento?','Event?'],imp:['Império?','Empire?'],band:['País?','Country?'],uk:['Rei ou rainha?','Monarch?'],fr:['Quem?','Who?'],es:['Rei ou rainha?','Monarch?'],usa:['Presidente?','President?'],papa:['Papa?','Pope?'],ru:['Quem?','Who?'],bat:['Batalha?','Battle?'],expl:['Explorador?','Explorer?'],nav:['Navio?','Ship?'],rom:['Imperador?','Emperor?'],de:['Quem?','Who?'],it:['Quem?','Who?'],ot:['Sultão?','Sultan?'],cn:['Imperador?','Emperor?'],jp:['Quem?','Who?'],geu:['Quem?','Who?'],gas:['Quem?','Who?'],gmo:['Quem?','Who?'],gaf:['Quem?','Who?'],gam:['Quem?','Who?'],lus:['Quem?','Who?'],pen:['Quem?','Who?'],rev:['Quem?','Who?'],mil:['Quem?','Who?']};
 const QQ=id=>TT(QS[id][0],QS[id][1]);
+// temas de um só país: o país antes da pergunta ("França · Quem?")
+const CQ=(id,q)=>{const c=QCTRY[id];return c?TT(c[0],c[1])+' · '+q:q};
 const KIND={rom:'p',de:'p',it:'p',ot:'p',cn:'p',jp:'p',geu:'p',gas:'p',gmo:'p',gaf:'p',gam:'p',lus:'p',pen:'p',rev:'p',mil:'p',reis:'p',pres:'p',gov:'p',fig:'p',ant:'p',s20:'p',uk:'p',fr:'p',es:'p',usa:'p',papa:'p',ru:'p',expl:'p',imp:'imp',mom:'e',s20e:'e',bat:'e',band:'e',nav:'n'};
 // tópicos com datas onde faz sentido perguntar "Qual veio primeiro?"
 const FIRST={rom:1,de:1,it:1,ot:1,cn:1,jp:1,reis:1,pres:1,gov:1,mom:1,s20e:1,imp:1,bat:1,uk:1,fr:1,es:1,usa:1,papa:1,ru:1,band:1,ant:1};
@@ -1019,13 +1053,13 @@ function hTopic(id){const d=TOPD[id];const kind=KIND[id];return{id,t:()=>d.t,siz
   const all=ITEMS(id);const cap=years(it,kind);
   // barra cronológica: o período deste item (vermelho) no meio de todos os do tema
   const ys=all.flatMap(o=>[o.b,o.d,o.s]).filter(y=>typeof y==='number');const y0=typeof it.b==='number'?it.b:it.s,y1=typeof it.d==='number'?it.d:null;
-  const tl=kind!=='imp'&&typeof y0==='number'&&ys.length>3?[y0,y1,Math.min(...ys),Math.max(...ys)]:null;
+  const tl=cap&&kind!=='imp'&&typeof y0==='number'&&ys.length>3?[y0,y1,Math.min(...ys),Math.max(...ys)]:null;
   // nos reis de Portugal, às vezes pergunta a dinastia
   // governantes por região: às vezes pergunta onde governou (ou a dinastia, na China)
   const RQ={cn:['Dinastia?','Dynasty?'],geu:['Onde governou?','Where did they rule?'],gas:['Onde governou?','Where did they rule?'],gmo:['Onde governou?','Where did they rule?'],gaf:['Onde governou?','Where did they rule?'],gam:['Onde governou?','Where did they rule?'],lus:['País?','Country?']};
   if(RQ[id]&&it.x&&Math.random()<.3){const xs=uniq(all.map(o=>o.x).filter(x=>x&&x!==it.x));if(xs.length>=3)return mk(Math.min(L,3),TT(RQ[id][0],RQ[id][1]),{t:'img',u:img(d.f,it.id),c:cap,tl},it.x,shuf(xs),{k:'rg'+it.id,info:it.a})}
   if(id==='reis'&&it.x&&Math.random()<.25){const dn=uniq(all.map(o=>o.x).filter(Boolean));return mk(Math.min(L,2),TT('Dinastia?','Dynasty?'),{t:'img',u:img(d.f,it.id),c:cap,tl},it.x,shuf(dn.filter(x=>x!==it.x)),{k:'dn'+it.id,info:it.a})}
-  return mk(L,QQ(id),{t:'img',u:img(d.f,it.id),c:cap,m:kind==='imp'||id==='bat',tl},it.a,cands(it,g,all),{U:all.map(o=>o.a),k:id+it.id})}}}
+  return mk(L,CQ(id,QQ(id)),{t:'img',u:img(d.f,it.id),c:cap,m:kind==='imp'||id==='bat',tl},it.a,cands(it,g,all),{U:all.map(o=>o.a),k:id+it.id})}}}
 const T=['reis','pres','gov','mom','ant','rom','s20','s20e','imp','band','uk','fr','es','de','it','usa','papa','ru','ot','cn','jp','geu','gas','gmo','gaf','gam','lus','pen','rev','mil','bat','expl','nav'].filter(id=>TOPD[id]&&TOPD[id].it.length>=6).map(hTopic);
 
 // conjuntos maiores (40 perguntas); o progresso dos conjuntos antigos passa para os novos

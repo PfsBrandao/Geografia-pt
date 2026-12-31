@@ -38,6 +38,8 @@ const IC={
 const icon=(id,sz)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${sz?`width="${sz}" height="${sz}"`:''}>${IC[id]||''}</svg>`;
 const QS={reis:['Rei?','King?'],pres:['Presidente?','President?'],gov:['Chefe de governo?','Head of government?'],mom:['Acontecimento?','Event?'],fig:['Quem?','Who?'],ant:['Quem?','Who?'],s20:['Quem?','Who?'],s20e:['Acontecimento?','Event?'],imp:['Império?','Empire?'],band:['País?','Country?'],uk:['Rei ou rainha?','Monarch?'],fr:['Quem?','Who?'],es:['Rei ou rainha?','Monarch?'],usa:['Presidente?','President?'],papa:['Papa?','Pope?'],ru:['Quem?','Who?'],bat:['Batalha?','Battle?'],expl:['Explorador?','Explorer?'],nav:['Navio?','Ship?'],rom:['Imperador?','Emperor?'],de:['Quem?','Who?'],it:['Quem?','Who?'],ot:['Sultão?','Sultan?'],cn:['Imperador?','Emperor?'],jp:['Quem?','Who?'],geu:['Quem?','Who?'],gas:['Quem?','Who?'],gmo:['Quem?','Who?'],gaf:['Quem?','Who?'],gam:['Quem?','Who?'],lus:['Quem?','Who?'],pen:['Quem?','Who?'],rev:['Quem?','Who?'],mil:['Quem?','Who?']};
 const QQ=id=>TT(QS[id][0],QS[id][1]);
+// temas de um só país: o país antes da pergunta ("França · Quem?")
+const CQ=(id,q)=>{const c=QCTRY[id];return c?TT(c[0],c[1])+' · '+q:q};
 const KIND={rom:'p',de:'p',it:'p',ot:'p',cn:'p',jp:'p',geu:'p',gas:'p',gmo:'p',gaf:'p',gam:'p',lus:'p',pen:'p',rev:'p',mil:'p',reis:'p',pres:'p',gov:'p',fig:'p',ant:'p',s20:'p',uk:'p',fr:'p',es:'p',usa:'p',papa:'p',ru:'p',expl:'p',imp:'imp',mom:'e',s20e:'e',bat:'e',band:'e',nav:'n'};
 // tópicos com datas onde faz sentido perguntar "Qual veio primeiro?"
 const FIRST={rom:1,de:1,it:1,ot:1,cn:1,jp:1,reis:1,pres:1,gov:1,mom:1,s20e:1,imp:1,bat:1,uk:1,fr:1,es:1,usa:1,papa:1,ru:1,band:1,ant:1};
@@ -56,11 +58,11 @@ function hTopic(id){const d=TOPD[id];const kind=KIND[id];return{id,t:()=>d.t,siz
   const all=ITEMS(id);const cap=years(it,kind);
   // barra cronológica: o período deste item (vermelho) no meio de todos os do tema
   const ys=all.flatMap(o=>[o.b,o.d,o.s]).filter(y=>typeof y==='number');const y0=typeof it.b==='number'?it.b:it.s,y1=typeof it.d==='number'?it.d:null;
-  const tl=kind!=='imp'&&typeof y0==='number'&&ys.length>3?[y0,y1,Math.min(...ys),Math.max(...ys)]:null;
+  const tl=cap&&kind!=='imp'&&typeof y0==='number'&&ys.length>3?[y0,y1,Math.min(...ys),Math.max(...ys)]:null;
   // nos reis de Portugal, às vezes pergunta a dinastia
   // governantes por região: às vezes pergunta onde governou (ou a dinastia, na China)
   const RQ={cn:['Dinastia?','Dynasty?'],geu:['Onde governou?','Where did they rule?'],gas:['Onde governou?','Where did they rule?'],gmo:['Onde governou?','Where did they rule?'],gaf:['Onde governou?','Where did they rule?'],gam:['Onde governou?','Where did they rule?'],lus:['País?','Country?']};
   if(RQ[id]&&it.x&&Math.random()<.3){const xs=uniq(all.map(o=>o.x).filter(x=>x&&x!==it.x));if(xs.length>=3)return mk(Math.min(L,3),TT(RQ[id][0],RQ[id][1]),{t:'img',u:img(d.f,it.id),c:cap,tl},it.x,shuf(xs),{k:'rg'+it.id,info:it.a})}
   if(id==='reis'&&it.x&&Math.random()<.25){const dn=uniq(all.map(o=>o.x).filter(Boolean));return mk(Math.min(L,2),TT('Dinastia?','Dynasty?'),{t:'img',u:img(d.f,it.id),c:cap,tl},it.x,shuf(dn.filter(x=>x!==it.x)),{k:'dn'+it.id,info:it.a})}
-  return mk(L,QQ(id),{t:'img',u:img(d.f,it.id),c:cap,m:kind==='imp'||id==='bat',tl},it.a,cands(it,g,all),{U:all.map(o=>o.a),k:id+it.id})}}}
+  return mk(L,CQ(id,QQ(id)),{t:'img',u:img(d.f,it.id),c:cap,m:kind==='imp'||id==='bat',tl},it.a,cands(it,g,all),{U:all.map(o=>o.a),k:id+it.id})}}}
 const T=['reis','pres','gov','mom','ant','rom','s20','s20e','imp','band','uk','fr','es','de','it','usa','papa','ru','ot','cn','jp','geu','gas','gmo','gaf','gam','lus','pen','rev','mil','bat','expl','nav'].filter(id=>TOPD[id]&&TOPD[id].it.length>=6).map(hTopic);

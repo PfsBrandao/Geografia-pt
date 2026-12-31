@@ -318,7 +318,15 @@ function drawMap(m,L,z){
   const inset=w*.32;const loc=locatorXY('Continente',cx,cy,vb[0]+w-inset*FRAMES.Continente[2]/FRAMES.Continente[3]-4,vb[1]+4,inset);
   return svgOpen(vb,[cx,cy])+`<rect x="${vb[0]}" y="${vb[1]}" width="${w}" height="${h}" class="sea"/>${CONT.map(x=>munPath(x,x===m?'h':'l')).join('')}${small?ring(cx,cy,w*.06,w/160):''}${loc}</svg>`;
 }
-function drawShape(m){const b=m.b,p=Math.max(b[2],b[3])*.08;return `<svg viewBox="${b[0]-p} ${b[1]-p} ${b[2]+2*p} ${b[3]+2*p}" role="img" aria-label="Contorno">${STY}${munPath(m,'s')}</svg>`}
+// contorno: o distrito (Açores: o grupo de ilhas; Madeira: só a ilha) com os municípios, e o pedido pintado
+const SHG={Flores:'O',Corvo:'O','São Miguel':'R','Santa Maria':'R'},SHR=new Set(['Corvo','Lajes das Flores','Santa Cruz das Flores','Santa Cruz da Graciosa','Vila do Porto']);
+function drawShape(t){const g=m=>m.r==='Açores'?(SHG[m.i]||'C'):null;
+  let set=MUN.filter(m=>m.d===t.d);if(t.r==='Açores')set=set.filter(m=>g(m)===g(t));if(t.r==='Madeira'&&t.i==='Madeira')set=set.filter(m=>m.i==='Madeira');
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;set.filter(m=>!(t.i==='Madeira'&&m.n==='Santa Cruz')).forEach(m=>{const b=m.b;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])});
+  const w=x1-x0,h=y1-y0,S=Math.max(w,h),p=S*.05,b=t.b;
+  const st=`<style>.shl{fill:var(--land);stroke:var(--bg);stroke-width:${(S*.0025).toFixed(3)}}.shh{fill:var(--hi);stroke:#fff;stroke-width:${(S*.004).toFixed(3)}}.shr{fill:none;stroke:var(--bad);stroke-width:${(S*.008).toFixed(3)}}</style>`;
+  const ring=SHR.has(t.n)?`<circle class="shr" cx="${(b[0]+b[2]/2).toFixed(2)}" cy="${(b[1]+b[3]/2).toFixed(2)}" r="${(Math.max(b[2],b[3])/2+S*.03).toFixed(2)}"/>`:'';
+  return `<svg viewBox="${(x0-p).toFixed(2)} ${(y0-p).toFixed(2)} ${(w+2*p).toFixed(2)} ${(h+2*p).toFixed(2)}" role="img" aria-label="Contorno">${st}${set.filter(m=>m!==t).map(m=>`<path class="shl" d="${m.p}"/>`).join('')}<path class="shh" d="${t.p}"/>${ring}</svg>`}
 function drawDist(n){
   if(n.startsWith('Região')){const r=n.includes('Açores')?'Açores':'Madeira';const F=FRAMES[r];return svgOpen(F,[F[2]/2,F[3]/2])+MUN.filter(x=>x.r===r).map(x=>munPath(x,'h')).join('')+'</svg>'}
   const F=FRAMES.Continente;return svgOpen(F,[F[2]/2,F[3]/2])+DIST.map(d=>`<path d="${d.p}" class="${d.n===n?'h':'l'}"/>`).join('')+'</svg>';

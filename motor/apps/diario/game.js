@@ -132,7 +132,7 @@ async function showQ(){
   $('#quiz').classList.remove('ans');
   $('#qProg').textContent=G.mode==='train'?`${N-G.i}`:`${G.i+1}/${N}`;$('#qProgL').innerHTML=`<span class="qtag" style="background:${ap.c}">${esc(ap.n)}</span>`;
   $('#qPts').textContent=G.mode==='train'?TT('Treino','Training'):fmt(G.pts);
-  $('#qText').textContent=q.q;
+  {const c=q.app==='gh'&&QCTRY[q.t]&&!/ · |primeiro|first|governou|rule|Dinastia|Dynasty/i.test(q.q)?QCTRY[q.t][LANG==='en'?1:0]:null;$('#qText').textContent=c?c+' · '+q.q:q.q}
   const vis=$('#qVis');const lsrc=!q.aud&&q.vt==='aud'&&q.vh?((q.vh.match(/<audio[^>]*src="([^"]+)"/)||[])[1]||null):null;const h=q.aud||lsrc?audHtml():(q.vh||'');vis.innerHTML=h;vis.classList.toggle('empty',!h);vis.classList.toggle('map',!!q.vt&&!['img','photo','aud','big','tab'].includes(q.vt));
   if(q.aud)audInit(q.aud);else if(lsrc)audUrl(lsrc);else audStop();
   G.hold=G.mode==='play'&&G.day>='2026-12-27'?(q.aud?'m':lsrc?'l':null):null;
