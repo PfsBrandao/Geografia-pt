@@ -127,7 +127,7 @@ function setupZoom(box){
 }
 async function showQ(){
   let q=G.qs[G.i];q=await expand(q.app,q);G.qs[G.i]=q;
-  if(G.mode==='play'){S.cur.open=G.i;save()}
+  if(G.mode==='play'){S.cur.open=G.i;save()}else if(G.mode==='arena')arOnShow();
   const N=G.qs.length,ap=AP[q.app];
   $('#quiz').classList.remove('ans');
   $('#qProg').textContent=G.mode==='train'?`${N-G.i}`:`${G.i+1}/${N}`;$('#qProgL').innerHTML=`<span class="qtag" style="background:${ap.c}">${esc(ap.n)}</span>`;
@@ -135,7 +135,7 @@ async function showQ(){
   {const c=q.app==='gh'&&QCTRY[q.t]&&!/ · |primeiro|first|governou|rule|Dinastia|Dynasty/i.test(q.q)?QCTRY[q.t][LANG==='en'?1:0]:null;$('#qText').textContent=c?c+' · '+q.q:q.q}
   const vis=$('#qVis');const lsrc=!q.aud&&q.vt==='aud'&&q.vh?((q.vh.match(/<audio[^>]*src="([^"]+)"/)||[])[1]||null):null;const h=q.aud||lsrc?audHtml():(q.vh||'');vis.innerHTML=h;vis.classList.toggle('empty',!h);vis.classList.toggle('map',!!q.vt&&!['img','photo','aud','big','tab'].includes(q.vt));
   if(q.aud)audInit(q.aud);else if(lsrc)audUrl(lsrc);else audStop();
-  G.hold=G.mode==='play'&&G.day>='2026-12-27'?(q.aud?'m':lsrc?'l':null):null;
+  G.hold=(G.mode==='play'||G.mode==='arena')&&G.day>='2026-12-27'?(q.aud?'m':lsrc?'l':null):null;
   if(vis.classList.contains('map'))setupZoom(vis);
   $('#qFb').className='sheetfb';
   const A=$('#qAns');A.classList.toggle('grow',!!q.oh);A.classList.remove('kbd');$('#quiz').classList.toggle('novis',!h&&!q.oh);
@@ -160,7 +160,7 @@ function fitQuiz(){
 const setVH=()=>{const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--vvh',h+'px')};setVH();
 addEventListener('resize',()=>{setVH();if(cur==='quiz')fitQuiz()});
 function startTimer(sec,fresh){
-  clearInterval(timer);const bar=$('#qTimer'),cl=$('#qClock');G.lg=fresh&&G.mode==='play'?LVG(G.qs[G.i],G.day):0;if(fresh)G.ts=Date.now();G.t0=G.hold?Date.now()+1e12:Date.now()-(60-sec)*1000+G.lg*1000;const hi=G.i;if(G.hold)setTimeout(()=>{if(G&&G.i===hi)relHold(0)},10000);
+  clearInterval(timer);const bar=$('#qTimer'),cl=$('#qClock');G.lg=fresh&&(G.mode==='play'||G.mode==='arena')?LVG(G.qs[G.i],G.day):0;if(fresh)G.ts=Date.now();G.t0=G.hold?Date.now()+1e12:Date.now()-(60-sec)*1000+G.lg*1000;const hi=G.i;if(G.hold)setTimeout(()=>{if(G&&G.i===hi)relHold(0)},10000);
   bar.style.transform='scaleX(1)';bar.style.background='var(--ok)';cl.textContent=Math.min(60,sec);cl.classList.remove('low');
   timer=setInterval(()=>{const left=Math.min(sec,60-(Date.now()-G.t0)/1000);const f=G.day&&G.day>='2026-12-25'&&sec===60?Math.max(0,(PTS(left,G.day)-100)/900):Math.max(0,left/sec);bar.style.transform=`scaleX(${f})`;bar.style.background=f<.25?'var(--bad)':f<.55?'var(--hi)':'var(--ok)';cl.textContent=Math.max(0,Math.min(60,Math.ceil(left)));cl.classList.toggle('low',left<10);if(left<=0){clearInterval(timer);answer(null)}},200);
 }
@@ -179,7 +179,8 @@ function answer(v,btn){
     if(!good){const raw={...q};delete raw.n;S.err=[raw].concat(S.err.filter(x=>!(x.q===q.q&&x.a===q.a))).slice(0,80)}
     S.cur={day:G.day,i:G.i+1,pts:G.pts,ok:G.ok,res:G.res,xp:G.xp};save();
     $('#qPts').textContent=fmt(G.pts);
-  }else if(good){S.err=S.err.filter(x=>!(x.q===q.q&&x.a===q.a));save()}
+  }else if(G.mode==='arena'){arOnAnswer(q,good,left)}
+  else if(good){S.err=S.err.filter(x=>!(x.q===q.q&&x.a===q.a));save()}
   const ans=q.ol?(q.accl||[q.al]).join(TT(' ou ',' or ')):(q.acc&&q.acc.length>1?q.acc.join(TT(' ou ',' or ')):q.a);
   if(good){
     {fb.className='sheetfb on ok';$('#qFbT').textContent=TT('Certo!','Correct!');{const acc=[...new Set(q.ol?(q.accl||[q.al]):(q.acc||[q.a]))],g=normFull(lbl(q,v)),rest=acc.filter(x=>normFull(x)!==g),inf=q.i||'',dup=inf&&inf.split(/,\s*/).every(p=>acc.some(a=>normFull(a)===normFull(p)));$('#qFbI').textContent=acc.length>1&&rest.length?TT('Também se aceitava: ','Also accepted: ')+rest.join(', ')+(inf&&!dup?' · '+inf:''):inf}$('#qNext').style.display='';$('#qNext').focus({preventScroll:true})}
@@ -187,13 +188,13 @@ function answer(v,btn){
     fb.className='sheetfb on bad';$('#qFbT').textContent=(v==null?TT('Tempo esgotado','Time is up'):TT('Errado','Wrong'))+' · '+ans;$('#qFbI').textContent=q.i||'';$('#qNext').style.display='';
     if(G.mode==='train')G.qs.push(q);
   }
-  ansView(q,v,good,G.mode==='play'&&G.res.length?G.res[G.res.length-1].p:0);
+  ansView(q,v,good,(G.mode==='play'||G.mode==='arena')&&G.res.length?G.res[G.res.length-1].p:0);
 }
 function ansView(q,v,good,p){
   const lab=x=>lbl(q,x);const acc=[...new Set(q.ol?(q.accl||[q.al]):(q.acc||[q.a]).map(lab))];
   $('#quiz').classList.add('ans');const tp=document.querySelector('#qFb .tap');if(tp)tp.textContent=TT('(toca para continuar)','(tap to continue)');
   $('#qRib').textContent=good?TT('Certo!','Correct!'):v==null?TT('Tempo esgotado','Time is up'):TT('Errado','Wrong');
-  $('#qRp').textContent=good?(G.mode==='play'?`+${fmt(p||0)} ${TT('pontos','points')}`:''):(v==null?'':lab(v));
+  $('#qRp').textContent=good?(G.mode==='play'||G.mode==='arena'?`+${fmt(p||0)} ${TT('pontos','points')}`:''):(v==null?'':lab(v));
   $('#qRa').textContent=good?lab(v):acc.join(TT(' ou ',' or '));
 }
 function next(){if(G.i>=G.qs.length-1)finish();else{G.i++;showQ()}}
@@ -205,10 +206,12 @@ $('#quiz').addEventListener('click',e=>{const fb=$('#qFb');if(!fb||!fb.classList
 $('#qInfo').onclick=e=>{e.stopPropagation();if(!G||!G.qs)return;const q=G.qs[G.i];const an=q.ol?(q.accl||[q.al]).join(TT(' ou ',' or ')):(q.acc&&q.acc.length>1?q.acc.join(TT(' ou ',' or ')):q.a);const w=LANG==='en'?'en':'pt';
   modal(`<h2>${esc(an)}</h2>${q.i?`<p>${esc(q.i)}</p>`:''}<p><a class="lnk" target="_blank" rel="noopener" href="https://${w}.wikipedia.org/w/index.php?search=${encodeURIComponent(String(an).split(TT(' ou ',' or '))[0])}">Wikipédia ›</a></p><button class="btn" data-m="x">OK</button>`,()=>closeModal())};
 $('#qQuit').onclick=()=>{clearInterval(timer);audStop();
-  if(G&&G.mode==='play'&&!G.lock){modal(`<h2>${TT('Sair?','Quit?')}</h2><p>${TT('Podes continuar mais tarde, mas esta pergunta conta como errada.','You can carry on later, but this question will count as wrong.')}</p><button class="btn" data-m="x">${TT('Sair','Quit')}</button><button class="btn alt" data-m="s">${TT('Continuar a jogar','Keep playing')}</button>`,m=>{closeModal();if(m==='x'){G=null;go('menu')}else startTimer(Math.max(5,Math.ceil(60-(Date.now()-G.t0)/1000)))})}
-  else{G=null;go('menu')}};
+  const du=G&&G.mode==='arena'?G.duel:null;const out=()=>{G=null;if(du)openDuel(du);else go('menu')};
+  if(G&&(G.mode==='play'||G.mode==='arena')&&!G.lock){modal(`<h2>${TT('Sair?','Quit?')}</h2><p>${TT('Podes continuar mais tarde, mas esta pergunta conta como errada.','You can carry on later, but this question will count as wrong.')}</p><button class="btn" data-m="x">${TT('Sair','Quit')}</button><button class="btn alt" data-m="s">${TT('Continuar a jogar','Keep playing')}</button>`,m=>{closeModal();if(m==='x')out();else startTimer(Math.max(5,Math.ceil(60-(Date.now()-G.t0)/1000)))})}
+  else out()};
 function finish(){
   clearInterval(timer);audStop();
+  if(G.mode==='arena'){arFinish();return}
   if(G.mode==='train'){toast(TT('Treino concluído!','Training complete!'));G=null;go('menu');return}
   const per={};APPS.forEach(a=>per[a[0]]=[]);G.res.forEach(r=>per[r.a].push(r.ok));
   const pq={};APPS.forEach(a=>pq[a[0]]=[]);G.res.forEach(r=>pq[r.a].push(r.p||0));
@@ -326,7 +329,7 @@ function renderMenu(){
    <div><b>${ds.length}</b><small>${TT('dias jogados','days played')}</small></div><div><b>${nA?Math.round(okA/nA*100)+'%':'–'}</b><small>${TT('certas','correct')}</small></div><button data-go="prof"><b>🏅 ${S.badgeN!=null?S.badgeN:'–'}</b><small>badges</small></button></div>
    <p class="pcline" id="mLine">${y?`${TT('Ontem','Yesterday')}: ${y.ok} ${TT('de','of')} ${y.n} · ${fmt(y.pts)} ${TT('pontos','points')}`:TT('⚡ A rapidez conta muito: 1000 pontos se respondes logo.','⚡ Speed counts: 1000 points if you answer at once.')}</p></div>
    <div class="hgrid2">${main}<button class="mb2" data-go="liga">${TT('Liga','League')}</button><button class="mb2" id="mArena">⚔️ Arena</button><button class="mb2" data-go="hist">${TT('Histórico','History')}</button><button class="mb2" data-go="stats">${TT('Estatísticas','Statistics')}</button><button class="mb2" data-go="prof">${TT('Perfil','Profile')}</button><button class="mb2" id="mMenu">Menu</button><a class="mb2 w" href="../jogos/">${TT('Todos os quizzes','All quizzes')}</a></div>`;
-  $('#mArena').onclick=()=>modal(`<h2>⚔️ Arena</h2><p>${TT('Em breve: duelos por convite contra outros jogadores, com 25 a 30 perguntas e 24 horas para jogar.','Coming soon: invite-only duels against other players, with 25 to 30 questions and 24 hours to play.')}</p><button class="btn" data-m="x">OK</button>`,()=>closeModal());
+  $('#mArena').onclick=arBeta;setTimeout(()=>arBadge(),0);
   $('#mMenu').onclick=()=>modal(`<h2>Menu</h2><div style="display:flex;flex-direction:column;gap:8px"><button class="btn alt" data-m="settings">${TT('Definições','Settings')}</button><button class="btn alt" data-m="help">${TT('Ajuda','Help')}</button></div><button class="btn" data-m="x">${TT('Fechar','Close')}</button>`,k=>{closeModal();if(k==='settings'||k==='help'){const f=document.createElement('button');f.dataset.go=k;f.style.display='none';document.body.appendChild(f);f.click();f.remove()}});
   const p=$('#mPlay');if(p)p.onclick=()=>(S.cur&&S.cur.day===day)||S.noInfo?startDay():playInfo();const r=$('#mRes');if(r)r.onclick=()=>showResult(day);
   if(d)cdT=setInterval(()=>{const e=$('#mCd');if(!e||cur!=='menu'){clearInterval(cdT);return}const s=toMid();e.textContent=hms(s);if(s<=1){clearInterval(cdT);setTimeout(renderMenu,1500)}},1000);

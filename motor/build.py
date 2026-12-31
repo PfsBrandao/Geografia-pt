@@ -9,7 +9,7 @@ def build(app):
     A=f'{E}/apps/diario';src=lambda f:open(f'{A}/{f}').read();strip=lambda s:re.sub(r'</?style>','',s)
     sbk=re.search(r"SBK='([^']+)'",open(f'{E}/core/game_c.js').read()).group(1)
     css=strip(src('common.css.part'))+strip(src('quiz.css.part'))
-    game=open(f'{H}/q_shared.js').read()+'\n'+src('game.js').replace('window.__D=',src('topn.js')+'\n'+src('prof.js')+'\nwindow.__D=',1).replace('/*SBK*/',sbk)
+    game=open(f'{H}/q_shared.js').read()+'\n'+src('game.js').replace('window.__D=',src('topn.js')+'\n'+src('prof.js')+'\n'+src('arena.js')+'\nwindow.__D=',1).replace('/*SBK*/',sbk)
     t=src('head.part').replace('/*CSS*/',css).replace('</head>','<script>try{if(localStorage.getItem("gd_theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>\n</head>')+src('body.part').replace('/*COMMON*/','')
     t=t.replace('/*GAME*/',game)
     O=f'{E}/out/diario';os.makedirs(O,exist_ok=True);open(O+'/index.html','w').write(t)
