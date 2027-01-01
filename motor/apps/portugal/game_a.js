@@ -392,8 +392,8 @@ function drawVis(v,L){
 // lupa: + e − aproximam o mapa à volta do ponto assinalado
 function setupZoom(box){
   const svg=box.querySelector(':scope>svg');if(!svg||!svg.dataset.c)return;
-  const b=svg.getAttribute('viewBox').split(' ').map(Number);const[cx,cy]=svg.dataset.c.split(' ').map(Number);let z=1;
-  const set=()=>{const w=b[2]/z,h=b[3]/z;let x=Math.min(Math.max(cx-w/2,b[0]),b[0]+b[2]-w),y=Math.min(Math.max(cy-h/2,b[1]),b[1]+b[3]-h);svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`)};
+  const b=svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);const[cx,cy]=svg.dataset.c.trim().split(/[\s,]+/).map(Number);let z=1;
+  let ZC=null;const set=()=>{if(!ZC)ZC=zoomC(svg,box)||[cx,cy];const w=b[2]/z,h=b[3]/z;const zz=z>1;let x=zz?ZC[0]-w/2:b[0],y=zz?ZC[1]-h/2:b[1];svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`)};
   const d=document.createElement('div');d.className='zoom';d.innerHTML='<button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button>';
   const[p,m]=d.children;p.onclick=e=>{e.stopPropagation();z=Math.min(z*1.7,8);set()};m.onclick=e=>{e.stopPropagation();z=Math.max(z/1.7,1);set()};
   box.appendChild(d);

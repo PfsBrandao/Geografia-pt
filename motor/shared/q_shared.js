@@ -95,3 +95,8 @@ function tlDraw(f){const T=f._tl;if(!T||T===1||!f.isConnected)return;const img=f
   const st=()=>{run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true})};
   if(document.body)st();else addEventListener('DOMContentLoaded',st);
   addEventListener('resize',()=>document.querySelectorAll('figure.tlf').forEach(f=>{if(f._tl&&f._tl!==1)tlDraw(f)}))})();
+
+// ---- centro do zoom dos mapas: o sítio onde está o alvo desenhado (círculo, ponto, zona pintada), medido no ecrã ----
+function zoomC(svg,box){try{const root=box||svg.parentElement;const ok=e=>{const o=e.closest('svg');return o===svg||(o&&o.classList.contains('svl'))};// fora dos mapas pequenos de localização (svg dentro do svg)
+  let t=null;for(const q of ['.ring','.dot','.shh,.hs,.hl','path.h,circle.h,g.h','.rv']){t=[...root.querySelectorAll(q)].find(ok);if(t)break}if(!t)return null;
+  const r=t.getBoundingClientRect();if(!r.width&&!r.height)return null;const m=svg.getScreenCTM();if(!m)return null;const p=new DOMPoint(r.left+r.width/2,r.top+r.height/2).matrixTransform(m.inverse());return isFinite(p.x)&&isFinite(p.y)?[p.x,p.y]:null}catch(e){return null}}

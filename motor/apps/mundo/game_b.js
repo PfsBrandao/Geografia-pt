@@ -210,9 +210,9 @@ function setupZoom(box){
     const end=()=>{st=null;im.style.transition='transform .2s'};im.addEventListener('pointerup',end);im.addEventListener('pointercancel',end);
     box.appendChild(d);return}
   const svg=box.querySelector(':scope>svg');if(!svg||!svg.dataset.c)return;
-  const b=svg.getAttribute('viewBox').split(' ').map(Number);const[fx,fy]=svg.dataset.c.split(' ').map(Number);let z=1,ox=0,oy=0;
+  const b=svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);const[fx,fy]=svg.dataset.c.trim().split(/[\s,]+/).map(Number);let z=1,ox=0,oy=0;
   // zoom para o alvo; arrastar move o mapa (também sem zoom), até uma vez a largura do enquadramento para cada lado
-  const set=()=>{const w=b[2]/z,h=b[3]/z;let x=Math.min(Math.max(fx-w/2,b[0]),b[0]+b[2]-w),y=Math.min(Math.max(fy-h/2,b[1]),b[1]+b[3]-h);ox=Math.max(-b[2],Math.min(b[2],ox));oy=Math.max(-b[3],Math.min(b[3],oy));svg.setAttribute('viewBox',`${x+ox} ${y+oy} ${w} ${h}`);svg.classList.toggle('zd',z!==1||Math.abs(ox)>b[2]*.002||Math.abs(oy)>b[3]*.002);const ov=box.querySelector('.svl');if(ov)ov.classList.toggle('zd',svg.classList.contains('zd'))};
+  let ZC=null;const set=()=>{if(!ZC)ZC=zoomC(svg,box)||[fx,fy];const w=b[2]/z,h=b[3]/z;const zz=z>1;let x=zz?ZC[0]-w/2:b[0],y=zz?ZC[1]-h/2:b[1];ox=Math.max(-b[2],Math.min(b[2],ox));oy=Math.max(-b[3],Math.min(b[3],oy));svg.setAttribute('viewBox',`${x+ox} ${y+oy} ${w} ${h}`);svg.classList.toggle('zd',z!==1||Math.abs(ox)>b[2]*.002||Math.abs(oy)>b[3]*.002);const ov=box.querySelector('.svl');if(ov)ov.classList.toggle('zd',svg.classList.contains('zd'))};
   const so=svg.querySelector('.svo');
   if(so&&so.childElementCount){const ov=document.createElementNS('http://www.w3.org/2000/svg','svg');ov.setAttribute('class','nm svl');ov.setAttribute('viewBox',b.join(' '));ov.setAttribute('aria-hidden','true');ov.appendChild(so);box.appendChild(ov);
     const fit=()=>{const A=svg.getBoundingClientRect(),B=box.getBoundingClientRect();ov.style.left=(A.left-B.left-box.clientLeft)+'px';ov.style.top=(A.top-B.top-box.clientTop)+'px';ov.style.width=A.width+'px';ov.style.height=A.height+'px'};fit();
