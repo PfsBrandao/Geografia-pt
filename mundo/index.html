@@ -937,12 +937,12 @@ html[data-hc] .zoom button{background:#ffd400;color:#071c33;border:2px solid #07
 
 // ---- mapas em ecrã inteiro: botão ⛶ junto ao + e −; lá dentro arrasta-se e faz-se zoom (dois dedos, duplo toque, roda) ----
 (function(){
-  function openFs(box){const svg=box.querySelector(':scope>svg'),im=box.querySelector(':scope>img');if(!svg&&!im)return;
+  function openFs(box){const svg=box.querySelector(':scope>svg')||box.querySelector('.lvw svg.lv'),im=svg?null:box.querySelector(':scope>img');if(!svg&&!im)return;const live=!!svg&&svg.classList.contains('lv');
     const ov=document.createElement('div');ov.className='mfs';ov.innerHTML='<div class="mfc"></div><button class="zx" aria-label="Fechar">✕</button>';const c=ov.firstChild;
     const P=new Map();let d0=0,last=0,moved=false,m0=null;
     if(svg){const cs=getComputedStyle(box);['--land','--sea','--hi','--bg','--bad','--line','--river','--mute','--ink','--blue2','--pri'].forEach(v=>{const x=cs.getPropertyValue(v);if(x)ov.style.setProperty(v,x)});
-      const parts=[svg,...box.querySelectorAll(':scope>svg.svl')].map(s=>{const k=s.cloneNode(true);k.removeAttribute('style');k.classList.remove('zd');k.style.cssText='position:absolute;inset:0;width:100%;height:100%';c.appendChild(k);return k});
-      const b0=svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);let vb=b0.slice();const W0=b0[2];
+      const parts=[svg,...box.querySelectorAll(':scope>svg.svl,.lvw svg.lvo')].map(s=>{const k=s.cloneNode(true);k.removeAttribute('style');k.classList.remove('zd');k.style.cssText='position:absolute;inset:0;width:100%;height:100%';c.appendChild(k);return k});
+      const b0=svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);let vb=b0.slice();const W0=b0[2]*(live?4:1);
       const set=()=>{parts.forEach(k=>k.setAttribute('viewBox',vb.join(' ')))};set();
       const unit=()=>Math.max(vb[2]/c.clientWidth,vb[3]/c.clientHeight);
       const toU=(px,py)=>{const r=c.getBoundingClientRect(),u=unit();return [vb[0]+vb[2]/2+(px-r.left-r.width/2)*u,vb[1]+vb[3]/2+(py-r.top-r.height/2)*u]};
@@ -965,8 +965,9 @@ html[data-hc] .zoom button{background:#ffd400;color:#071c33;border:2px solid #07
     const close=()=>{ov.remove();if(history.state&&history.state.mfs)history.back()};ov.querySelector('.zx').onclick=e=>{e.stopPropagation();close()};
     ov._pop=()=>ov.remove();addEventListener('popstate',ov._pop,{once:true});try{history.pushState({mfs:1},'')}catch(e){}
     document.body.appendChild(ov)}
-  const add=()=>document.querySelectorAll('#qVis .zoom,.vis .zoom').forEach(z=>{if(z.querySelector('.zfs'))return;const b=document.createElement('button');b.className='zfs';b.setAttribute('aria-label','Ecrã inteiro');b.textContent='⛶';
-    b.onclick=e=>{e.stopPropagation();const box=z.closest('#qVis,.vis');if(box)openFs(box)};z.appendChild(b)});
+  const add=()=>{document.querySelectorAll('#qVis,.vis').forEach(bx=>{if(!bx.querySelector('.zoom')&&bx.querySelector(':scope>svg')&&!bx.querySelector('.mfs')){const z=document.createElement('div');z.className='zoom';bx.appendChild(z)}});
+    document.querySelectorAll('#qVis .zoom,.vis .zoom').forEach(z=>{if(z.querySelector('.zfs'))return;const b=document.createElement('button');b.className='zfs';b.setAttribute('aria-label','Ecrã inteiro');b.textContent='⛶';
+    b.onclick=e=>{e.stopPropagation();const box=z.closest('#qVis,.vis');if(box)openFs(box)};z.appendChild(b)})};
   const st=()=>{add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true})};if(document.body)st();else addEventListener('DOMContentLoaded',st);
   const css=document.createElement('style');css.textContent=`.mfs{position:fixed;inset:0;z-index:9999;background:var(--sea,#0b2540);touch-action:none;overflow:hidden}
 .mfs .mfc{position:absolute;inset:0}.mfs .mfc svg{display:block}
