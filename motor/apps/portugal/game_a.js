@@ -320,13 +320,18 @@ function drawMap(m,L,z){
 }
 // contorno: o distrito (Açores: o grupo de ilhas; Madeira: só a ilha) com os municípios, e o pedido pintado
 const SHG={Flores:'O',Corvo:'O','São Miguel':'R','Santa Maria':'R'},SHR=new Set(['Corvo','Lajes das Flores','Santa Cruz das Flores','Santa Cruz da Graciosa','Vila do Porto']);
+const SHB={};
+function shMain(m){if(SHB[m.id])return SHB[m.id];const subs=m.p.split(/(?=M)/).map(sp=>{const n=sp.match(/-?[\d.]+/g)||[];let a=0,X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;const P=[];for(let i=0;i+1<n.length;i+=2){const x=+n[i],y=+n[i+1];P.push([x,y]);X0=Math.min(X0,x);Y0=Math.min(Y0,y);X1=Math.max(X1,x);Y1=Math.max(Y1,y)}
+  for(let i=0;i<P.length;i++){const[p,q]=[P[i],P[(i+1)%P.length]];a+=p[0]*q[1]-q[0]*p[1]}return{a:Math.abs(a/2),b:[X0,Y0,X1,Y1]}});
+  const mx=Math.max(...subs.map(x=>x.a));let b=[1e9,1e9,-1e9,-1e9];subs.filter(x=>x.a>=mx*.25).forEach(x=>{b=[Math.min(b[0],x.b[0]),Math.min(b[1],x.b[1]),Math.max(b[2],x.b[2]),Math.max(b[3],x.b[3])]});return SHB[m.id]=b}
 function drawShape(t){const g=m=>m.r==='Açores'?(SHG[m.i]||'C'):null;
   let set=MUN.filter(m=>m.d===t.d);if(t.r==='Açores')set=set.filter(m=>g(m)===g(t));if(t.r==='Madeira'&&t.i==='Madeira')set=set.filter(m=>m.i==='Madeira');
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;set.filter(m=>!(t.i==='Madeira'&&m.n==='Santa Cruz')).forEach(m=>{const b=m.b;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])});
-  const w=x1-x0,h=y1-y0,S=Math.max(w,h),p=S*.05,b=t.b;
+  // enquadra só as massas principais (ilhéus como as Berlengas, as Desertas ou as Selvagens não puxam o mapa para o lado)
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;set.forEach(m=>{const b=shMain(m);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])});
+  const w=x1-x0,h=y1-y0,S=Math.max(w,h),p=S*.05,mb=shMain(t),b=[mb[0],mb[1],mb[2]-mb[0],mb[3]-mb[1]];
   const st=`<style>.shl{fill:var(--land);stroke:var(--bg);stroke-width:${(S*.0025).toFixed(3)}}.shh{fill:var(--hi);stroke:#fff;stroke-width:${(S*.004).toFixed(3)}}.shr{fill:none;stroke:var(--bad);stroke-width:${(S*.008).toFixed(3)}}</style>`;
   const ring=SHR.has(t.n)?`<circle class="shr" cx="${(b[0]+b[2]/2).toFixed(2)}" cy="${(b[1]+b[3]/2).toFixed(2)}" r="${(Math.max(b[2],b[3])/2+S*.03).toFixed(2)}"/>`:'';
-  return `<svg viewBox="${(x0-p).toFixed(2)} ${(y0-p).toFixed(2)} ${(w+2*p).toFixed(2)} ${(h+2*p).toFixed(2)}" role="img" aria-label="Contorno">${st}${set.filter(m=>m!==t).map(m=>`<path class="shl" d="${m.p}"/>`).join('')}<path class="shh" d="${t.p}"/>${ring}</svg>`}
+  return `<svg viewBox="${(x0-p).toFixed(2)} ${(y0-p).toFixed(2)} ${(w+2*p).toFixed(2)} ${(h+2*p).toFixed(2)}" data-c="${(b[0]+b[2]/2).toFixed(2)} ${(b[1]+b[3]/2).toFixed(2)}" role="img" aria-label="Contorno">${st}${set.filter(m=>m!==t).map(m=>`<path class="shl" d="${m.p}"/>`).join('')}<path class="shh" d="${t.p}"/>${ring}</svg>`}
 function drawDist(n){
   if(n.startsWith('Região')){const r=n.includes('Açores')?'Açores':'Madeira';const F=FRAMES[r];return svgOpen(F,[F[2]/2,F[3]/2])+MUN.filter(x=>x.r===r).map(x=>munPath(x,'h')).join('')+'</svg>'}
   const F=FRAMES.Continente;return svgOpen(F,[F[2]/2,F[3]/2])+DIST.map(d=>`<path d="${d.p}" class="${d.n===n?'h':'l'}"/>`).join('')+'</svg>';
