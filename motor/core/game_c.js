@@ -752,7 +752,7 @@ function applyTheme(t){if(t==='light'||t==='dark')document.documentElement.datas
   const dk=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);$$('meta[name=theme-color]').forEach(m=>m.setAttribute('content',dk?'#0a1226':'#1546a0'))}
 const theme=()=>{try{return localStorage.getItem('__P___theme')||'auto'}catch(e){return'auto'}};
 applyTheme(theme());
-function renderSettings(){$$('#stTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));
+function renderSettings(){if(window.hcMark)hcMark();$$('#stTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));
   // tamanho da letra: o mesmo que no perfil (guardado no aparelho, vale para todos os quizzes)
   const tk=txGet();$('#stTx').innerHTML=TXS.map((t,i)=>`<button data-tx="${t[0]}" class="${t[0]===tk?'on':''}" aria-label="${t[1]}" title="${t[1]}" style="font-size:${[13,16,19,23][i]}px;font-weight:800">A</button>`).join('');$('#stNick').textContent=S.nick||'Ainda sem nome'}
 $('#stTx').onclick=e=>{const b=e.target.closest('[data-tx]');if(!b)return;try{localStorage.setItem('q_txt',b.dataset.tx)}catch(x){}txApply(b.dataset.tx);renderSettings()};

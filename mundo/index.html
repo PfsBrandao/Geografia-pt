@@ -611,6 +611,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <div class="set">
   <div class="setrow tile"><span>Aspeto</span><div class="seg" id="stTheme"><button data-th="auto">Auto</button><button data-th="light">Claro</button><button data-th="dark">Escuro</button></div></div>
   <div class="setrow tile"><span>Tamanho da letra<br><small class="muted">Perguntas e opções</small></span><div class="seg" id="stTx"></div></div>
+  <div class="setrow tile"><span>Cores dos mapas<br><small class="muted">Alto contraste: mais fácil de ver</small></span><div class="seg" id="stHc"><button data-hc="0">Normal</button><button data-hc="1">Alto contraste</button></div></div>
   <div class="setrow tile"><span>Nome no ranking<br><small class="muted" id="stNick"></small></span><button class="btn" style="flex:none;min-height:40px" id="stNickB">Mudar</button></div>
   <div class="setrow tile"><span>Língua</span><div class="seg" id="stLang"><button data-lang="pt">Português</button><button data-lang="en">English</button></div></div>
   <div class="row"><button class="btn alt" id="bReset">Apagar progresso</button></div>
@@ -888,6 +889,57 @@ function tlDraw(f){const T=f._tl;if(!T||T===1||!f.isConnected)return;const img=f
 function zoomC(svg,box){try{const root=box||svg.parentElement;const ok=e=>{const o=e.closest('svg');return o===svg||(o&&o.classList.contains('svl'))};// fora dos mapas pequenos de localização (svg dentro do svg)
   let t=null;for(const q of ['.ring','.dot','.shh,.hs,.hl','path.h,circle.h,g.h','.rv']){t=[...root.querySelectorAll(q)].find(ok);if(t)break}if(!t)return null;
   const r=t.getBoundingClientRect();if(!r.width&&!r.height)return null;const m=svg.getScreenCTM();if(!m)return null;const p=new DOMPoint(r.left+r.width/2,r.top+r.height/2).matrixTransform(m.inverse());return isFinite(p.x)&&isFinite(p.y)?[p.x,p.y]:null}catch(e){return null}}
+
+// ---- mapas com alto contraste (Definições / Perfil; guardado no aparelho, vale para todas as apps) ----
+(function(){const get=()=>{try{return localStorage.getItem('q_hc')==='1'}catch(e){return false}};
+  const apply=on=>{if(on)document.documentElement.setAttribute('data-hc','');else document.documentElement.removeAttribute('data-hc');
+    document.querySelectorAll('[data-hc]').forEach(b=>{if(b===document.documentElement)return;const me=(b.dataset.hc==='1')===on;b.classList.toggle('on',me);if(b.classList.contains('b2'))b.classList.toggle('pri',me)})};
+  window.hcMark=()=>apply(get());apply(get());
+  document.addEventListener('click',()=>setTimeout(()=>apply(get()),0));
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-hc]');if(!b)return;try{localStorage.setItem('q_hc',b.dataset.hc)}catch(x){}apply(b.dataset.hc==='1')});
+  const V='--pkbg:#3d4d5c;--pkst:#f2f2f2;--land:#3d4d5c;--sea:#071c33;--bg:#f2f2f2;--hi:#ffd400;--bad:#ffd400;--line:#f2f2f2;--river:#5ec8ff;--mute:#f2f2f2;--ink:#f2f2f2;--pri:#ffd400;--blue2:#5ec8ff';
+  const st=document.createElement('style');st.textContent=`html[data-hc] #qVis,html[data-hc] .vis,html[data-hc] svg.nm{${V}}html[data-hc] .nm .lb{fill:#0b2540}html[data-hc] .nm .rc{fill:#102a44}
+html[data-hc] .nm [fill="#ece6d6"]{fill:#3d4d5c}html[data-hc] .nm [fill="#fbf8ef"]{fill:#4f6275}html[data-hc] .nm [fill="#a8d1e8"]{fill:#0e3a66}html[data-hc] .nm [fill="#cfe6f2"]{fill:#071c33}html[data-hc] .nm [fill="#e3f1f8"]{fill:#0b2540}html[data-hc] .nm [fill="#e9e2cc"]{fill:#3d4d5c}html[data-hc] .nm [fill="#e23b3b"]{fill:#ffd400}html[data-hc] .nm [fill="#1f6fb2"]{fill:#ffd400}html[data-hc] .nm [fill="#e0952b"]{fill:#ff9d2e}html[data-hc] .nm [fill="#f3efe4"]{fill:#3d4d5c}html[data-hc] .nm [stroke="#b9b09c"],html[data-hc] .lvo [stroke="#b9b09c"]{stroke:#f2f2f2}html[data-hc] .nm [stroke="#6b6250"],html[data-hc] .lvo [stroke="#6b6250"]{stroke:#f2f2f2}html[data-hc] .nm [stroke="#86b6d3"],html[data-hc] .lvo [stroke="#86b6d3"]{stroke:#5ec8ff}html[data-hc] .nm [stroke="#1f6fb2"],html[data-hc] .lvo [stroke="#1f6fb2"]{stroke:#ffd400}html[data-hc] .nm [stroke="#e23b3b"],html[data-hc] .lvo [stroke="#e23b3b"]{stroke:#ffd400}html[data-hc] .nm [stroke="#222"],html[data-hc] .lvo [stroke="#222"]{stroke:#f2f2f2}html[data-hc] .nm [stroke="#e0952b"],html[data-hc] .lvo [stroke="#e0952b"]{stroke:#ff9d2e}html[data-hc] .nm [stroke="#d6cdb8"],html[data-hc] .lvo [stroke="#d6cdb8"]{stroke:#f2f2f2}html[data-hc] .lvo [fill="#ece6d6"]{fill:#3d4d5c}html[data-hc] .lvo [fill="#fbf8ef"]{fill:#4f6275}html[data-hc] .lvo [fill="#a8d1e8"]{fill:#0e3a66}html[data-hc] .lvo [fill="#cfe6f2"]{fill:#071c33}html[data-hc] .lvo [fill="#e3f1f8"]{fill:#0b2540}html[data-hc] .lvo [fill="#e9e2cc"]{fill:#3d4d5c}html[data-hc] .lvo [fill="#e23b3b"]{fill:#ffd400}html[data-hc] .lvo [fill="#1f6fb2"]{fill:#5ec8ff}html[data-hc] .lvo [fill="#e0952b"]{fill:#ff9d2e}html[data-hc] .lvo [fill="#f3efe4"]{fill:#3d4d5c}
+html[data-hc] .zoom button{background:#ffd400;color:#071c33;border:2px solid #071c33;box-shadow:0 2px 8px rgba(0,0,0,.7);backdrop-filter:none}html[data-hc] .mfs .zx{background:#ffd400;color:#071c33;box-shadow:0 2px 8px rgba(0,0,0,.7)}`;
+  (document.head||document.documentElement).appendChild(st)})();
+
+// ---- mapas em ecrã inteiro: botão ⛶ junto ao + e −; lá dentro arrasta-se e faz-se zoom (dois dedos, duplo toque, roda) ----
+(function(){
+  function openFs(box){const svg=box.querySelector(':scope>svg'),im=box.querySelector(':scope>img');if(!svg&&!im)return;
+    const ov=document.createElement('div');ov.className='mfs';ov.innerHTML='<div class="mfc"></div><button class="zx" aria-label="Fechar">✕</button>';const c=ov.firstChild;
+    const P=new Map();let d0=0,last=0,moved=false,m0=null;
+    if(svg){const cs=getComputedStyle(box);['--land','--sea','--hi','--bg','--bad','--line','--river','--mute','--ink','--blue2','--pri'].forEach(v=>{const x=cs.getPropertyValue(v);if(x)ov.style.setProperty(v,x)});
+      const parts=[svg,...box.querySelectorAll(':scope>svg.svl')].map(s=>{const k=s.cloneNode(true);k.removeAttribute('style');k.classList.remove('zd');k.style.cssText='position:absolute;inset:0;width:100%;height:100%';c.appendChild(k);return k});
+      const b0=svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);let vb=b0.slice();const W0=b0[2];
+      const set=()=>{parts.forEach(k=>k.setAttribute('viewBox',vb.join(' ')))};set();
+      const unit=()=>Math.max(vb[2]/c.clientWidth,vb[3]/c.clientHeight);
+      const toU=(px,py)=>{const r=c.getBoundingClientRect(),u=unit();return [vb[0]+vb[2]/2+(px-r.left-r.width/2)*u,vb[1]+vb[3]/2+(py-r.top-r.height/2)*u]};
+      const zoomAt=(f,px,py)=>{const nw=Math.min(W0,Math.max(W0/16,vb[2]/f));const k=nw/vb[2];const [ux,uy]=toU(px,py);vb=[ux-(ux-vb[0])*k,uy-(uy-vb[1])*k,vb[2]*k,vb[3]*k];set()};
+      const pan=(dx,dy)=>{const u=unit();vb[0]-=dx*u;vb[1]-=dy*u;set()};
+      ov.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.25:0.8,e.clientX,e.clientY)},{passive:false});
+      ov._z=zoomAt;ov._p=pan;ov._dz=(x,y)=>zoomAt(vb[2]<W0*.9?W0/vb[2]*0.999:2.5,x,y)}
+    else{const k=im.cloneNode(true);k.removeAttribute('style');k.style.cssText='width:100%;height:100%;object-fit:contain;transform-origin:center';c.appendChild(k);let z=1,x=0,y=0;
+      const app=()=>{const mx=Math.max(0,(c.clientWidth*z-c.clientWidth)/2),my=Math.max(0,(c.clientHeight*z-c.clientHeight)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y));k.style.transform=`translate(${x}px,${y}px) scale(${z})`};
+      ov._z=(f,px,py)=>{const nz=Math.min(8,Math.max(1,z*f));const ox=px-innerWidth/2-x,oy=py-innerHeight/2-y;x-=ox*(nz/z-1);y-=oy*(nz/z-1);z=nz;if(z===1){x=0;y=0}app()};
+      ov._p=(dx,dy)=>{x+=dx;y+=dy;app()};ov._dz=(px,py)=>ov._z(z>1?1/z:2.5,px,py);
+      ov.addEventListener('wheel',e=>{e.preventDefault();ov._z(e.deltaY<0?1.25:0.8,e.clientX,e.clientY)},{passive:false})}
+    ov.addEventListener('pointerdown',e=>{if(e.target.closest('.zx'))return;ov.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=false;m0=[e.clientX,e.clientY];
+      if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+    ov.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const pv=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+      if(P.size===2){const[a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0)ov._z(d/d0,(a[0]+b[0])/2,(a[1]+b[1])/2);d0=d;moved=true}
+      else if(P.size===1){if(Math.abs(e.clientX-m0[0])+Math.abs(e.clientY-m0[1])>6)moved=true;ov._p(e.clientX-pv[0],e.clientY-pv[1])}});
+    const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);d0=0;if(P.size===0&&!moved){const t=Date.now();if(t-last<300){ov._dz(e.clientX,e.clientY);last=0}else last=t}};
+    ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
+    const close=()=>{ov.remove();if(history.state&&history.state.mfs)history.back()};ov.querySelector('.zx').onclick=e=>{e.stopPropagation();close()};
+    ov._pop=()=>ov.remove();addEventListener('popstate',ov._pop,{once:true});try{history.pushState({mfs:1},'')}catch(e){}
+    document.body.appendChild(ov)}
+  const add=()=>document.querySelectorAll('#qVis .zoom,.vis .zoom').forEach(z=>{if(z.querySelector('.zfs'))return;const b=document.createElement('button');b.className='zfs';b.setAttribute('aria-label','Ecrã inteiro');b.textContent='⛶';
+    b.onclick=e=>{e.stopPropagation();const box=z.closest('#qVis,.vis');if(box)openFs(box)};z.appendChild(b)});
+  const st=()=>{add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true})};if(document.body)st();else addEventListener('DOMContentLoaded',st);
+  const css=document.createElement('style');css.textContent=`.mfs{position:fixed;inset:0;z-index:9999;background:var(--sea,#0b2540);touch-action:none;overflow:hidden}
+.mfs .mfc{position:absolute;inset:0}.mfs .mfc svg{display:block}
+.mfs .zx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:700 22px/46px sans-serif;cursor:pointer;z-index:2}
+.zoom .zfs{font-size:18px}`;(document.head||document.documentElement).appendChild(css)})();
 
 {
 const $=s=>document.querySelector(s);
@@ -1362,7 +1414,7 @@ function liveHtml(r){
   if(r.px)return `<div class="lvw"><svg class="nm lv" viewBox="${r.vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${TT('Mapa','Map')}">${r.main.replace('@B',()=>r.B||'')}</svg><svg class="lvo" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet">${uid(r.ovl.replace('@B',()=>r.B||'').replace('@LU',()=>LU.lu||''))}</svg></div>`;
   if(!GEOALL)GEOALL=Object.values(GEO).map(g=>g.p).join('');const pk=r.st==='pk';
   // estilo dos picos: fundo creme e os outros países só em traço muito claro (aparecem ao afastar)
-  return `<div class="lvw"><svg class="nm lv" viewBox="${r.vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${TT('Mapa','Map')}"><rect x="${pk?r.vb[0]-r.vb[2]*20:-40000}" y="${pk?r.vb[1]-r.vb[3]*20:-20000}" width="${pk?r.vb[2]*41:80000}" height="${pk?r.vb[3]*41:40000}" fill="${pk?'#f3efe4':'#cfe6f2'}"/><g transform="${r.o?`translate(${-r.o[0]*r.k*r.f} ${r.o[1]*r.f}) `:''}scale(${r.k*(r.f||100)} ${r.f||100})"><path d="${GEOALL}" fill="${pk?'#f3efe4':'#ece6d6'}" stroke="${pk?'#d6cdb8':'#b9b09c'}" stroke-width=".5" vector-effect="non-scaling-stroke"/></g>${r.main}</svg><svg class="lvo" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet">${uid(r.ovl.replace('@LU2',LU.lu2||'').replace('@LU',LU.lu||''))}</svg></div>`}
+  return `<div class="lvw"><svg class="nm lv" viewBox="${r.vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${TT('Mapa','Map')}"><rect x="${pk?r.vb[0]-r.vb[2]*20:-40000}" y="${pk?r.vb[1]-r.vb[3]*20:-20000}" width="${pk?r.vb[2]*41:80000}" height="${pk?r.vb[3]*41:40000}" style="fill:${pk?'var(--pkbg,#f3efe4)':'var(--sea,#cfe6f2)'}"/><g transform="${r.o?`translate(${-r.o[0]*r.k*r.f} ${r.o[1]*r.f}) `:''}scale(${r.k*(r.f||100)} ${r.f||100})"><path d="${GEOALL}" style="fill:${pk?'var(--pkbg,#f3efe4)':'var(--land,#ece6d6)'};stroke:${pk?'var(--pkst,#d6cdb8)':'var(--bg,#b9b09c)'}" stroke-width=".5" vector-effect="non-scaling-stroke"/></g>${r.main}</svg><svg class="lvo" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet">${uid(r.ovl.replace('@LU2',LU.lu2||'').replace('@LU',LU.lu||''))}</svg></div>`}
 // o círculo que marca o alvo passa para o mapa (acompanha o arrastar e o zoom); a lupa e o mapa-mundo pequeno ficam fixos
 function lvSplit(r){if(r._sp)return;r._sp=1;let d=0,i=0,ptr='',rest='';const re=/<(\/?)(\w+)[^>]*?(\/?)>/g;let m;
   while(m=re.exec(r.ovl)){const top=d===0&&!m[1];if(m[1])d--;else if(!m[3])d++;
@@ -2189,7 +2241,7 @@ function applyTheme(t){if(t==='light'||t==='dark')document.documentElement.datas
   const dk=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);$$('meta[name=theme-color]').forEach(m=>m.setAttribute('content',dk?'#0a1226':'#1546a0'))}
 const theme=()=>{try{return localStorage.getItem('gw_theme')||'auto'}catch(e){return'auto'}};
 applyTheme(theme());
-function renderSettings(){$$('#stTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));
+function renderSettings(){if(window.hcMark)hcMark();$$('#stTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));
   // tamanho da letra: o mesmo que no perfil (guardado no aparelho, vale para todos os quizzes)
   const tk=txGet();$('#stTx').innerHTML=TXS.map((t,i)=>`<button data-tx="${t[0]}" class="${t[0]===tk?'on':''}" aria-label="${t[1]}" title="${t[1]}" style="font-size:${[13,16,19,23][i]}px;font-weight:800">A</button>`).join('');$('#stNick').textContent=S.nick||'Ainda sem nome'}
 $('#stTx').onclick=e=>{const b=e.target.closest('[data-tx]');if(!b)return;try{localStorage.setItem('q_txt',b.dataset.tx)}catch(x){}txApply(b.dataset.tx);renderSettings()};

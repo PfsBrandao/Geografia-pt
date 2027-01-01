@@ -527,6 +527,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <div class="set">
   <div class="setrow tile"><span>Aspeto</span><div class="seg" id="stTheme"><button data-th="auto">Auto</button><button data-th="light">Claro</button><button data-th="dark">Escuro</button></div></div>
   <div class="setrow tile"><span>Tamanho da letra<br><small class="muted">Perguntas e opções</small></span><div class="seg" id="stTx"></div></div>
+  <div class="setrow tile"><span>Cores dos mapas<br><small class="muted">Alto contraste: mais fácil de ver</small></span><div class="seg" id="stHc"><button data-hc="0">Normal</button><button data-hc="1">Alto contraste</button></div></div>
 @@SLOT body.part#4@@
   <div class="setrow tile"><span>Nome no ranking<br><small class="muted" id="stNick"></small></span><button class="btn" style="flex:none;min-height:40px" id="stNickB">Mudar</button></div>
 @@SLOT body.part#5@@
