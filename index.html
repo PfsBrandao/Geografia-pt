@@ -923,6 +923,38 @@ function zoomC(svg,box){try{const root=box||svg.parentElement;const ok=e=>{const
   let t=null;for(const q of ['.ring','.dot','.shh,.hs,.hl','path.h,circle.h,g.h','.rv']){t=[...root.querySelectorAll(q)].find(ok);if(t)break}if(!t)return null;
   const r=t.getBoundingClientRect();if(!r.width&&!r.height)return null;const m=svg.getScreenCTM();if(!m)return null;const p=new DOMPoint(r.left+r.width/2,r.top+r.height/2).matrixTransform(m.inverse());return isFinite(p.x)&&isFinite(p.y)?[p.x,p.y]:null}catch(e){return null}}
 
+// ---- tocar numa imagem (não mapas) abre-a em ecrã inteiro, com zoom (dois dedos, duplo toque ou roda) e arrastar ----
+(function(){let ov=null;
+  function open(src,alt){if(ov)ov.remove();ov=document.createElement('div');ov.className='zimg';
+    ov.innerHTML=`<img alt=""><button class="zx" aria-label="Fechar">✕</button><div class="zh">${(typeof TT==='function'?TT('Dois dedos ou duplo toque para ampliar','Pinch or double-tap to zoom'):'')}</div>`;
+    const im=ov.querySelector('img');im.src=src;im.alt=alt||'';document.body.appendChild(ov);
+    let z=1,x=0,y=0;const P=new Map();let d0=0,z0=1,m0=null,last=0,moved=false;
+    const lim=()=>{const r=im.getBoundingClientRect(),W=innerWidth,H=innerHeight;const bw=r.width/z*z,bh=r.height/z*z;const mx=Math.max(0,(im.offsetWidth*z-W)/2),my=Math.max(0,(im.offsetHeight*z-H)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))};
+    const app=()=>{lim();im.style.transform=`translate(${x}px,${y}px) scale(${z})`};
+    const zoomAt=(nz,cx,cy)=>{nz=Math.min(6,Math.max(1,nz));const ox=cx-innerWidth/2-x,oy=cy-innerHeight/2-y;x-=ox*(nz/z-1);y-=oy*(nz/z-1);z=nz;if(z===1){x=0;y=0}app()};
+    const close=()=>{if(!ov)return;ov.remove();ov=null;if(history.state&&history.state.zimg)history.back()};
+    ov.querySelector('.zx').onclick=e=>{e.stopPropagation();close()};
+    ov.addEventListener('pointerdown',e=>{if(e.target.closest('.zx'))return;ov.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+      if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=z;m0=[(a[0]+b[0])/2,(a[1]+b[1])/2]}else m0=[e.clientX,e.clientY]});
+    ov.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const pv=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+      if(P.size===2){const[a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true;zoomAt(z0*d/d0,(a[0]+b[0])/2,(a[1]+b[1])/2)}
+      else if(P.size===1){const dx=e.clientX-pv[0],dy=e.clientY-pv[1];if(Math.abs(e.clientX-m0[0])+Math.abs(e.clientY-m0[1])>6)moved=true;if(z>1){x+=dx;y+=dy;app()}}});
+    const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size===1){const[a]=[...P.values()];m0=a}
+      if(P.size===0&&!moved){const t=Date.now();if(t-last<300){zoomAt(z>1?1:2.5,e.clientX,e.clientY);last=0}else{last=t;const tg=e.target;setTimeout(()=>{if(last===t&&z===1&&tg!==im)close()},310)}}};
+    ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
+    ov.addEventListener('wheel',e=>{e.preventDefault();zoomAt(z*(e.deltaY<0?1.25:0.8),e.clientX,e.clientY)},{passive:false});
+    try{history.pushState({zimg:1},'')}catch(e){}
+  }
+  addEventListener('popstate',()=>{if(ov){ov.remove();ov=null}});
+  document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img');if(!im)return;const box=im.closest('#qVis,.vis');if(!box||box.classList.contains('map')||/\/map\//.test(im.getAttribute('src')||''))return;
+    if(!im.naturalWidth)return;e.stopPropagation();e.preventDefault();open(im.currentSrc||im.src,im.alt)},true);
+  const st=document.createElement('style');st.textContent=`#qVis img,.vis img{cursor:zoom-in}#qVis.map img,.vis.map img{cursor:auto}
+.zimg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+.zimg img{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;touch-action:none}
+.zimg .zx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 22px/44px sans-serif;cursor:pointer}
+.zimg .zh{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font:600 13px sans-serif;pointer-events:none}`;
+  (document.head||document.documentElement).appendChild(st)})();
+
 // ---- mapas com alto contraste (Definições / Perfil; guardado no aparelho, vale para todas as apps) ----
 (function(){const get=()=>{try{return localStorage.getItem('q_hc')==='1'}catch(e){return false}};
   const apply=on=>{if(on)document.documentElement.setAttribute('data-hc','');else document.documentElement.removeAttribute('data-hc');

@@ -621,6 +621,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <div class="set">
   <div class="setrow tile"><span>Aspeto</span><div class="seg" id="stTheme"><button data-th="auto">Auto</button><button data-th="light">Claro</button><button data-th="dark">Escuro</button></div></div>
   <div class="setrow tile"><span>Tamanho da letra<br><small class="muted">Perguntas e opções</small></span><div class="seg" id="stTx"></div></div>
+  <div class="setrow tile"><span>Cores dos mapas<br><small class="muted">Alto contraste: mais fácil de ver</small></span><div class="seg" id="stHc"><button data-hc="0">Normal</button><button data-hc="1">Alto contraste</button></div></div>
   <div class="setrow tile"><span>Nome no ranking<br><small class="muted" id="stNick"></small></span><button class="btn" style="flex:none;min-height:40px" id="stNickB">Mudar</button></div>
   <div class="setrow tile"><span>Língua</span><div class="seg" id="stLang"><button data-lang="pt">Português</button><button data-lang="en">English</button></div></div>
   <div class="row"><button class="btn alt" id="bReset">Apagar progresso</button></div>
@@ -774,6 +775,126 @@ function qFix(q,lab){if(q&&q.v&&q.v.u&&QBADIMG.has(q.v.u))return null;if(!q||!q.
   if(keep.length<3)return null;q.o=keep;return q}
 // nome automático para quem não escolheu nome: aparece no ranking como "Jogador 123456"
 function qAutoNick(uid,r){const h=parseInt(String(uid||'').replace(/-/g,'').slice(0,8),16);const n=r||!h?Math.floor(Math.random()*900000)+100000:h%900000+100000;return 'Jogador '+n}
+
+// ---- países dos temas de um só país (História): "França · Quem?" ----
+const QCTRY={reis:['Portugal','Portugal'],pres:['Portugal','Portugal'],gov:['Portugal','Portugal'],uk:['Reino Unido','UK'],fr:['França','France'],es:['Espanha','Spain'],usa:['EUA','USA'],ru:['Rússia','Russia'],rom:['Roma/Bizâncio','Rome/Byzantium'],de:['Alemanha/Áustria','Germany/Austria'],it:['Itália','Italy'],ot:['Império Otomano','Ottoman Empire'],cn:['China','China'],jp:['Japão','Japan']};
+// ---- barra cronológica das imagens: à direita nas imagens altas, em baixo nas largas; datas numa etiqueta ----
+function tlFix(f){if(!f||f._tl)return;const sv=f.querySelector('svg.tl'),img=f.querySelector('img');if(!sv||!img)return;
+  const lab=sv.getAttribute('aria-label')||'';if(!lab.trim()){sv.remove();f._tl=1;return}
+  const r=sv.querySelector('rect');if(!r){f._tl=1;return}
+  const P=x=>Math.min(1,Math.max(0,(x-12)/276));const ra=P(+r.getAttribute('x')),rb=P(+r.getAttribute('x')+ +r.getAttribute('width'));
+  const tk=[...sv.querySelectorAll('text')].filter(t=>t.getAttribute('font-size')==='9').map(t=>[P(+t.getAttribute('x')),t.textContent]);
+  const [d0,d1]=lab.split(' – ');f._tl={ra,rb,tk,d0,d1,lab};sv.remove();
+  const go=()=>{tlDraw(f);setTimeout(()=>tlDraw(f),400)};if(img.complete&&img.naturalWidth)go();else{img.addEventListener('load',go,{once:true});img.addEventListener('error',()=>{},{once:true})}}
+function tlDraw(f){const T=f._tl;if(!T||T===1||!f.isConnected)return;const img=f.querySelector('img');const box=f.parentElement;if(!img||!box)return;
+  f.querySelectorAll('.tlx').forEach(e=>e.remove());const H=box.clientHeight-8,BW=box.clientWidth-8;if(H<60||BW<120)return;
+  const wide=img.naturalWidth>img.naturalHeight;const lab=(x,y,a,s)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="700" fill="var(--mute)">${s}</text>`;
+  if(getComputedStyle(box).position==='static')box.style.position='relative';f.style.cssText='position:absolute;left:4px;right:4px;top:4px;bottom:4px;margin:0;display:flex;align-items:center;justify-content:center;max-width:none;max-height:none;height:auto;width:auto;flex-direction:'+(wide?'column':'row');
+  const mk=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#e23b3b" stroke="#9e1b1b"/>`;
+  let s='';
+  if(!wide){const W=104,ax=W-14,top=16,bot=H-16,L=bot-top,ya=top+T.ra*L,yb=top+T.rb*L,ym=(ya+yb)/2;
+    {const ar=img.naturalWidth/img.naturalHeight;let w=Math.min(BW-W-4,H*ar);img.style.cssText=`flex:none;width:${w}px;height:${w/ar}px;max-width:none;max-height:none;object-fit:contain;margin:0 auto`}
+    let t='';T.tk.forEach(([p,txt])=>{const y=top+p*L;t+=`<line x1="${ax-6}" y1="${y}" x2="${ax+6}" y2="${y}" stroke="var(--mute)" stroke-width="1.5"/>`+(Math.abs(y-ym)<26?'':lab(W-28,y+5,'end',txt))});
+    const pc=Math.min(H-24,Math.max(24,ym));
+    s=`<svg class="tlx" width="${W}" height="${H}" style="flex:none;width:${W}px;height:${H}px;max-width:none;max-height:none"><line x1="${ax}" y1="${top}" x2="${ax}" y2="${bot}" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>${t}${mk(ax-7,ya,14,Math.max(8,yb-ya))}<rect x="2" y="${pc-(T.d1?22:13)}" width="${W-30}" height="${T.d1?44:26}" rx="8" fill="#fff" stroke="rgba(0,0,0,.25)"/>`+(T.d1?`<text x="${(W-28)/2+2}" y="${pc-3}" text-anchor="middle" font-size="16" font-weight="800" fill="#0d2a2e">${T.d0}</text><text x="${(W-28)/2+2}" y="${pc+16}" text-anchor="middle" font-size="16" font-weight="800" fill="#0d2a2e">${T.d1}</text>`:`<text x="${(W-28)/2+2}" y="${pc+6}" text-anchor="middle" font-size="16" font-weight="800" fill="#0d2a2e">${T.d0}</text>`)+`</svg>`}
+  else{const Hh=70,ay=40,l=30,rr=BW-24,L=rr-l,xa=l+T.ra*L,xb=l+T.rb*L,xm=(xa+xb)/2;
+    {const ar=img.naturalWidth/img.naturalHeight;let w=Math.min(BW,(H-Hh)*ar);img.style.cssText=`flex:none;width:${w}px;height:${w/ar}px;max-width:none;max-height:none;object-fit:contain;margin:auto auto 0`}
+    let t='';T.tk.forEach(([p,txt])=>{const x=l+p*L;t+=`<line x1="${x}" y1="${ay-6}" x2="${x}" y2="${ay+6}" stroke="var(--mute)" stroke-width="1.5"/>`+lab(x,ay+22,'middle',txt)});
+    const pw=T.d1?124:70,px=Math.min(BW-pw/2-4,Math.max(pw/2+4,xm));
+    s=`<svg class="tlx" width="${BW}" height="${Hh}" style="flex:none;width:${BW}px;height:${Hh}px;max-width:none;max-height:none"><line x1="${l}" y1="${ay}" x2="${rr}" y2="${ay}" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>${t}${mk(xa,ay-7,Math.max(8,xb-xa),14)}<rect x="${px-pw/2}" y="2" width="${pw}" height="26" rx="8" fill="#fff" stroke="rgba(0,0,0,.25)"/><text x="${px}" y="21" text-anchor="middle" font-size="16" font-weight="800" fill="#0d2a2e">${T.lab}</text></svg>`}
+  f.insertAdjacentHTML('beforeend',s)}
+(function(){const run=()=>document.querySelectorAll('figure.tlf').forEach(f=>{if(f.closest('.vis,#qVis'))tlFix(f)});
+  const st=()=>{run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true})};
+  if(document.body)st();else addEventListener('DOMContentLoaded',st);
+  addEventListener('resize',()=>document.querySelectorAll('figure.tlf').forEach(f=>{if(f._tl&&f._tl!==1)tlDraw(f)}))})();
+
+// ---- centro do zoom dos mapas: o sítio onde está o alvo desenhado (círculo, ponto, zona pintada), medido no ecrã ----
+function zoomC(svg,box){try{const root=box||svg.parentElement;const ok=e=>{const o=e.closest('svg');return o===svg||(o&&o.classList.contains('svl'))};// fora dos mapas pequenos de localização (svg dentro do svg)
+  let t=null;for(const q of ['.ring','.dot','.shh,.hs,.hl','path.h,circle.h,g.h','.rv']){t=[...root.querySelectorAll(q)].find(ok);if(t)break}if(!t)return null;
+  const r=t.getBoundingClientRect();if(!r.width&&!r.height)return null;const m=svg.getScreenCTM();if(!m)return null;const p=new DOMPoint(r.left+r.width/2,r.top+r.height/2).matrixTransform(m.inverse());return isFinite(p.x)&&isFinite(p.y)?[p.x,p.y]:null}catch(e){return null}}
+
+// ---- tocar numa imagem (não mapas) abre-a em ecrã inteiro, com zoom (dois dedos, duplo toque ou roda) e arrastar ----
+(function(){let ov=null;
+  function open(src,alt){if(ov)ov.remove();ov=document.createElement('div');ov.className='zimg';
+    ov.innerHTML=`<img alt=""><button class="zx" aria-label="Fechar">✕</button><div class="zh">${(typeof TT==='function'?TT('Dois dedos ou duplo toque para ampliar','Pinch or double-tap to zoom'):'')}</div>`;
+    const im=ov.querySelector('img');im.src=src;im.alt=alt||'';document.body.appendChild(ov);
+    let z=1,x=0,y=0;const P=new Map();let d0=0,z0=1,m0=null,last=0,moved=false;
+    const lim=()=>{const r=im.getBoundingClientRect(),W=innerWidth,H=innerHeight;const bw=r.width/z*z,bh=r.height/z*z;const mx=Math.max(0,(im.offsetWidth*z-W)/2),my=Math.max(0,(im.offsetHeight*z-H)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))};
+    const app=()=>{lim();im.style.transform=`translate(${x}px,${y}px) scale(${z})`};
+    const zoomAt=(nz,cx,cy)=>{nz=Math.min(6,Math.max(1,nz));const ox=cx-innerWidth/2-x,oy=cy-innerHeight/2-y;x-=ox*(nz/z-1);y-=oy*(nz/z-1);z=nz;if(z===1){x=0;y=0}app()};
+    const close=()=>{if(!ov)return;ov.remove();ov=null;if(history.state&&history.state.zimg)history.back()};
+    ov.querySelector('.zx').onclick=e=>{e.stopPropagation();close()};
+    ov.addEventListener('pointerdown',e=>{if(e.target.closest('.zx'))return;ov.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+      if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=z;m0=[(a[0]+b[0])/2,(a[1]+b[1])/2]}else m0=[e.clientX,e.clientY]});
+    ov.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const pv=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+      if(P.size===2){const[a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true;zoomAt(z0*d/d0,(a[0]+b[0])/2,(a[1]+b[1])/2)}
+      else if(P.size===1){const dx=e.clientX-pv[0],dy=e.clientY-pv[1];if(Math.abs(e.clientX-m0[0])+Math.abs(e.clientY-m0[1])>6)moved=true;if(z>1){x+=dx;y+=dy;app()}}});
+    const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size===1){const[a]=[...P.values()];m0=a}
+      if(P.size===0&&!moved){const t=Date.now();if(t-last<300){zoomAt(z>1?1:2.5,e.clientX,e.clientY);last=0}else{last=t;const tg=e.target;setTimeout(()=>{if(last===t&&z===1&&tg!==im)close()},310)}}};
+    ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
+    ov.addEventListener('wheel',e=>{e.preventDefault();zoomAt(z*(e.deltaY<0?1.25:0.8),e.clientX,e.clientY)},{passive:false});
+    try{history.pushState({zimg:1},'')}catch(e){}
+  }
+  addEventListener('popstate',()=>{if(ov){ov.remove();ov=null}});
+  document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img');if(!im)return;const box=im.closest('#qVis,.vis');if(!box||box.classList.contains('map')||/\/map\//.test(im.getAttribute('src')||''))return;
+    if(!im.naturalWidth)return;e.stopPropagation();e.preventDefault();open(im.currentSrc||im.src,im.alt)},true);
+  const st=document.createElement('style');st.textContent=`#qVis img,.vis img{cursor:zoom-in}#qVis.map img,.vis.map img{cursor:auto}
+.zimg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+.zimg img{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;touch-action:none}
+.zimg .zx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 22px/44px sans-serif;cursor:pointer}
+.zimg .zh{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font:600 13px sans-serif;pointer-events:none}`;
+  (document.head||document.documentElement).appendChild(st)})();
+
+// ---- mapas com alto contraste (Definições / Perfil; guardado no aparelho, vale para todas as apps) ----
+(function(){const get=()=>{try{return localStorage.getItem('q_hc')==='1'}catch(e){return false}};
+  const apply=on=>{if(on)document.documentElement.setAttribute('data-hc','');else document.documentElement.removeAttribute('data-hc');
+    document.querySelectorAll('[data-hc]').forEach(b=>{if(b===document.documentElement)return;const me=(b.dataset.hc==='1')===on;b.classList.toggle('on',me);if(b.classList.contains('b2'))b.classList.toggle('pri',me)})};
+  window.hcMark=()=>apply(get());apply(get());
+  document.addEventListener('click',()=>setTimeout(()=>apply(get()),0));
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-hc]');if(!b)return;try{localStorage.setItem('q_hc',b.dataset.hc)}catch(x){}apply(b.dataset.hc==='1')});
+  const V='--pkbg:#3d4d5c;--pkst:#f2f2f2;--land:#3d4d5c;--sea:#071c33;--bg:#f2f2f2;--hi:#ffd400;--bad:#ffd400;--line:#f2f2f2;--river:#5ec8ff;--mute:#f2f2f2;--ink:#f2f2f2;--pri:#ffd400;--blue2:#5ec8ff';
+  const st=document.createElement('style');st.textContent=`html[data-hc] #qVis,html[data-hc] .vis,html[data-hc] svg.nm{${V}}html[data-hc] .nm .lb{fill:#0b2540}html[data-hc] .nm .rc{fill:#102a44}
+html[data-hc] .nm [fill="#ece6d6"]{fill:#3d4d5c}html[data-hc] .nm [fill="#fbf8ef"]{fill:#4f6275}html[data-hc] .nm [fill="#a8d1e8"]{fill:#0e3a66}html[data-hc] .nm [fill="#cfe6f2"]{fill:#071c33}html[data-hc] .nm [fill="#e3f1f8"]{fill:#0b2540}html[data-hc] .nm [fill="#e9e2cc"]{fill:#3d4d5c}html[data-hc] .nm [fill="#e23b3b"]{fill:#ffd400}html[data-hc] .nm [fill="#1f6fb2"]{fill:#ffd400}html[data-hc] .nm [fill="#e0952b"]{fill:#ff9d2e}html[data-hc] .nm [fill="#f3efe4"]{fill:#3d4d5c}html[data-hc] .nm [stroke="#b9b09c"],html[data-hc] .lvo [stroke="#b9b09c"]{stroke:#f2f2f2}html[data-hc] .nm [stroke="#6b6250"],html[data-hc] .lvo [stroke="#6b6250"]{stroke:#f2f2f2}html[data-hc] .nm [stroke="#86b6d3"],html[data-hc] .lvo [stroke="#86b6d3"]{stroke:#5ec8ff}html[data-hc] .nm [stroke="#1f6fb2"],html[data-hc] .lvo [stroke="#1f6fb2"]{stroke:#ffd400}html[data-hc] .nm [stroke="#e23b3b"],html[data-hc] .lvo [stroke="#e23b3b"]{stroke:#ffd400}html[data-hc] .nm [stroke="#222"],html[data-hc] .lvo [stroke="#222"]{stroke:#f2f2f2}html[data-hc] .nm [stroke="#e0952b"],html[data-hc] .lvo [stroke="#e0952b"]{stroke:#ff9d2e}html[data-hc] .nm [stroke="#d6cdb8"],html[data-hc] .lvo [stroke="#d6cdb8"]{stroke:#f2f2f2}html[data-hc] .lvo [fill="#ece6d6"]{fill:#3d4d5c}html[data-hc] .lvo [fill="#fbf8ef"]{fill:#4f6275}html[data-hc] .lvo [fill="#a8d1e8"]{fill:#0e3a66}html[data-hc] .lvo [fill="#cfe6f2"]{fill:#071c33}html[data-hc] .lvo [fill="#e3f1f8"]{fill:#0b2540}html[data-hc] .lvo [fill="#e9e2cc"]{fill:#3d4d5c}html[data-hc] .lvo [fill="#e23b3b"]{fill:#ffd400}html[data-hc] .lvo [fill="#1f6fb2"]{fill:#5ec8ff}html[data-hc] .lvo [fill="#e0952b"]{fill:#ff9d2e}html[data-hc] .lvo [fill="#f3efe4"]{fill:#3d4d5c}
+html[data-hc] .zoom button{background:#ffd400;color:#071c33;border:2px solid #071c33;box-shadow:0 2px 8px rgba(0,0,0,.7);backdrop-filter:none}html[data-hc] .mfs .zx{background:#ffd400;color:#071c33;box-shadow:0 2px 8px rgba(0,0,0,.7)}`;
+  (document.head||document.documentElement).appendChild(st)})();
+
+// ---- mapas em ecrã inteiro: botão ⛶ junto ao + e −; lá dentro arrasta-se e faz-se zoom (dois dedos, duplo toque, roda) ----
+(function(){
+  function openFs(box){const svg=box.querySelector(':scope>svg'),im=box.querySelector(':scope>img');if(!svg&&!im)return;
+    const ov=document.createElement('div');ov.className='mfs';ov.innerHTML='<div class="mfc"></div><button class="zx" aria-label="Fechar">✕</button>';const c=ov.firstChild;
+    const P=new Map();let d0=0,last=0,moved=false,m0=null;
+    if(svg){const cs=getComputedStyle(box);['--land','--sea','--hi','--bg','--bad','--line','--river','--mute','--ink','--blue2','--pri'].forEach(v=>{const x=cs.getPropertyValue(v);if(x)ov.style.setProperty(v,x)});
+      const parts=[svg,...box.querySelectorAll(':scope>svg.svl')].map(s=>{const k=s.cloneNode(true);k.removeAttribute('style');k.classList.remove('zd');k.style.cssText='position:absolute;inset:0;width:100%;height:100%';c.appendChild(k);return k});
+      const b0=svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);let vb=b0.slice();const W0=b0[2];
+      const set=()=>{parts.forEach(k=>k.setAttribute('viewBox',vb.join(' ')))};set();
+      const unit=()=>Math.max(vb[2]/c.clientWidth,vb[3]/c.clientHeight);
+      const toU=(px,py)=>{const r=c.getBoundingClientRect(),u=unit();return [vb[0]+vb[2]/2+(px-r.left-r.width/2)*u,vb[1]+vb[3]/2+(py-r.top-r.height/2)*u]};
+      const zoomAt=(f,px,py)=>{const nw=Math.min(W0,Math.max(W0/16,vb[2]/f));const k=nw/vb[2];const [ux,uy]=toU(px,py);vb=[ux-(ux-vb[0])*k,uy-(uy-vb[1])*k,vb[2]*k,vb[3]*k];set()};
+      const pan=(dx,dy)=>{const u=unit();vb[0]-=dx*u;vb[1]-=dy*u;set()};
+      ov.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.25:0.8,e.clientX,e.clientY)},{passive:false});
+      ov._z=zoomAt;ov._p=pan;ov._dz=(x,y)=>zoomAt(vb[2]<W0*.9?W0/vb[2]*0.999:2.5,x,y)}
+    else{const k=im.cloneNode(true);k.removeAttribute('style');k.style.cssText='width:100%;height:100%;object-fit:contain;transform-origin:center';c.appendChild(k);let z=1,x=0,y=0;
+      const app=()=>{const mx=Math.max(0,(c.clientWidth*z-c.clientWidth)/2),my=Math.max(0,(c.clientHeight*z-c.clientHeight)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y));k.style.transform=`translate(${x}px,${y}px) scale(${z})`};
+      ov._z=(f,px,py)=>{const nz=Math.min(8,Math.max(1,z*f));const ox=px-innerWidth/2-x,oy=py-innerHeight/2-y;x-=ox*(nz/z-1);y-=oy*(nz/z-1);z=nz;if(z===1){x=0;y=0}app()};
+      ov._p=(dx,dy)=>{x+=dx;y+=dy;app()};ov._dz=(px,py)=>ov._z(z>1?1/z:2.5,px,py);
+      ov.addEventListener('wheel',e=>{e.preventDefault();ov._z(e.deltaY<0?1.25:0.8,e.clientX,e.clientY)},{passive:false})}
+    ov.addEventListener('pointerdown',e=>{if(e.target.closest('.zx'))return;ov.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=false;m0=[e.clientX,e.clientY];
+      if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+    ov.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const pv=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+      if(P.size===2){const[a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0)ov._z(d/d0,(a[0]+b[0])/2,(a[1]+b[1])/2);d0=d;moved=true}
+      else if(P.size===1){if(Math.abs(e.clientX-m0[0])+Math.abs(e.clientY-m0[1])>6)moved=true;ov._p(e.clientX-pv[0],e.clientY-pv[1])}});
+    const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);d0=0;if(P.size===0&&!moved){const t=Date.now();if(t-last<300){ov._dz(e.clientX,e.clientY);last=0}else last=t}};
+    ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
+    const close=()=>{ov.remove();if(history.state&&history.state.mfs)history.back()};ov.querySelector('.zx').onclick=e=>{e.stopPropagation();close()};
+    ov._pop=()=>ov.remove();addEventListener('popstate',ov._pop,{once:true});try{history.pushState({mfs:1},'')}catch(e){}
+    document.body.appendChild(ov)}
+  const add=()=>document.querySelectorAll('#qVis .zoom,.vis .zoom').forEach(z=>{if(z.querySelector('.zfs'))return;const b=document.createElement('button');b.className='zfs';b.setAttribute('aria-label','Ecrã inteiro');b.textContent='⛶';
+    b.onclick=e=>{e.stopPropagation();const box=z.closest('#qVis,.vis');if(box)openFs(box)};z.appendChild(b)});
+  const st=()=>{add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true})};if(document.body)st();else addEventListener('DOMContentLoaded',st);
+  const css=document.createElement('style');css.textContent=`.mfs{position:fixed;inset:0;z-index:9999;background:var(--sea,#0b2540);touch-action:none;overflow:hidden}
+.mfs .mfc{position:absolute;inset:0}.mfs .mfc svg{display:block}
+.mfs .zx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:700 22px/46px sans-serif;cursor:pointer;z-index:2}
+.zoom .zfs{font-size:18px}`;(document.head||document.documentElement).appendChild(css)})();
 
 const QAPP="gc";
 const XA={'Ciências':'Science','Sem animal favorito':'No favourite animal','O teu animal favorito':'Your favourite animal','Imagem: a fotografia do teu animal favorito':'Picture: a photo of your favourite animal','Foto':'Photo',
@@ -1429,7 +1550,7 @@ function showQ(){
   $('#qHintN').textContent=training()?'∞':S.hints;$('#qHint').disabled=!training()&&!S.hints;
   $('#qText').textContent=q.q;
   const vis=$('#qVis');const h=drawVis(q.v,L);vis.innerHTML=h;vis.classList.toggle('empty',!h);vis.classList.toggle('map',!!q.v&&q.v.t!=='img'&&q.v.t!=='photo');
-  if(q.v&&(!['img','shape','photo'].includes(q.v.t)||(q.v.t==='img'&&/img\/map\//.test(q.v.u||''))))setupZoom(vis);
+  if(q.v&&(!['img','photo'].includes(q.v.t)||(q.v.t==='img'&&/img\/map\//.test(q.v.u||''))))setupZoom(vis);
   $('#qFb').className='sheetfb';
   const A=$('#qAns');A.classList.toggle('grow',!!q.oi);A.classList.toggle('kbd',!!q.typ);$('#quiz').classList.toggle('novis',!h&&!q.oi);
   G.typed='';
@@ -1838,7 +1959,7 @@ function applyTheme(t){if(t==='light'||t==='dark')document.documentElement.datas
   const dk=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);$$('meta[name=theme-color]').forEach(m=>m.setAttribute('content',dk?'#0a1226':'#1546a0'))}
 const theme=()=>{try{return localStorage.getItem('gc_theme')||'auto'}catch(e){return'auto'}};
 applyTheme(theme());
-function renderSettings(){$$('#stTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));
+function renderSettings(){if(window.hcMark)hcMark();$$('#stTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));
   // tamanho da letra: o mesmo que no perfil (guardado no aparelho, vale para todos os quizzes)
   const tk=txGet();$('#stTx').innerHTML=TXS.map((t,i)=>`<button data-tx="${t[0]}" class="${t[0]===tk?'on':''}" aria-label="${t[1]}" title="${t[1]}" style="font-size:${[13,16,19,23][i]}px;font-weight:800">A</button>`).join('');$('#stNick').textContent=S.nick||'Ainda sem nome'}
 $('#stTx').onclick=e=>{const b=e.target.closest('[data-tx]');if(!b)return;try{localStorage.setItem('q_txt',b.dataset.tx)}catch(x){}txApply(b.dataset.tx);renderSettings()};
