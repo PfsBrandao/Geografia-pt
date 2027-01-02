@@ -675,7 +675,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:min(100%,calc(100dvh - 190px));aspect-ratio:1}
 .mc{border-radius:5px;background:var(--pri);position:relative;overflow:hidden;padding:0}
 .mc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#fff;border-radius:5px}
-#mgZoom{position:fixed;left:50%;top:42%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .15s,opacity .15s;border-radius:16px;overflow:hidden;border:4px solid #fff;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff;pointer-events:none;z-index:60}#mgZoom.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#mgZoom img{width:100%;height:100%;object-fit:cover;display:block}
+#mgZoom{position:fixed;left:50%;top:42%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .15s,opacity .15s;border-radius:16px;overflow:hidden;border:4px solid #fff;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff;pointer-events:none;z-index:60}#mgZoom.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;cursor:pointer}#mgZoom img{width:100%;height:100%;object-fit:cover;display:block}
 .mc.up img,.mc.ok img{display:block}.mc.up,.mc.ok{background:var(--tile)}.mc.ok{outline:2px solid var(--ok)}
 .mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-weight:800;flex:none}
 .mhd .mgfsb{width:38px;height:38px;font-size:18px;background:var(--pri);color:#fff;border:0;border-radius:10px}
@@ -1789,7 +1789,7 @@ function mgDeal(){const ch=MG.rounds[MG.rd];MG.cards=shuf(ch.concat(ch));MG.rok=
   const g=$('#mgGrid');g.innerHTML=MG.cards.map((m,i)=>`<button class="mc" data-i="${i}" aria-label="Carta"><img src="${cleanImg(m.id,MG.k)}" alt=""></button>`).join('');
   g.dataset.cols=c;if(!$('#memo').classList.contains('mgfs'))g.style.cssText=`grid-template-columns:repeat(${c},1fr)`;else setTimeout(mgLay,30);updMemo()}
 // a carta virada aparece em grande por um instante
-function mgBig(src){let z=$('#mgZoom');if(!z){z=document.createElement('div');z.id='mgZoom';z.innerHTML='<img alt="">';$('#memo').appendChild(z)}z.querySelector('img').src=src;z.classList.add('on');clearTimeout(MG&&MG.zt);if(MG)MG.zt=setTimeout(()=>z.classList.remove('on'),900)}
+function mgBig(src){let z=$('#mgZoom');if(!z){z=document.createElement('div');z.id='mgZoom';z.innerHTML='<img alt="">';z.onclick=e=>{e.stopPropagation();z.classList.remove('on')};$('#memo').appendChild(z)}z.querySelector('img').src=src;z.classList.add('on');clearTimeout(MG&&MG.zt);if(MG)MG.zt=setTimeout(()=>z.classList.remove('on'),900)}
 function updMemo(){if(!MG)return;const s=Math.floor((Date.now()-MG.t0)/1000);$('#mgTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#mgPairs').textContent=(MG.rounds.length>1?TT('Ronda ','Round ')+(MG.rd+1)+'/'+MG.rounds.length+' · ':'')+MG.ok+' / '+MG.total+TT(' pares',' pairs')}
 $('#mgGrid').onclick=e=>{const c=e.target.closest('.mc');if(!c||!MG||MG.lock)return;const i=+c.dataset.i;if(c.classList.contains('ok')||c.classList.contains('up'))return;
   c.classList.add('up');mgBig(c.querySelector('img').src);MG.up.push(i);if(MG.up.length<2)return;
