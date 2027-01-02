@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head><meta name="robots" content="noindex,nofollow"><base href="../artes/"><script>try{if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve({update(){},addEventListener(){}})}catch(e){}</script><script>(function(){const P='tst9_',SP=Storage.prototype,g=SP.getItem,st=SP.setItem,rm=SP.removeItem;SP.getItem=function(k){return g.call(this,P+k)};SP.setItem=function(k,v){return st.call(this,P+k,v)};SP.removeItem=function(k){return rm.call(this,P+k)};
 const of=window.fetch.bind(window);window.fetch=(u,o)=>/supabase/.test(String(u&&u.url||u))?Promise.reject(new Error('teste')):of(u,o);
-addEventListener('load',()=>setTimeout(()=>{try{const S=__T.S();if(!g.call(localStorage,P+'given')){S.chests=Math.max(S.chests||0,100);st.call(localStorage,P+'given','1');__T.go('hub')}}catch(e){}},1500))})();</script>
+addEventListener('load',()=>setTimeout(()=>{try{const S=__T.S();if((S.chests||0)<100){S.chests=100;__T.go('hub')}}catch(e){}},1500))})();</script>
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width,initial-scale=1">
 <script>if(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.getElementById("vp").content="width=device-width,initial-scale=1,viewport-fit=cover"</script>
