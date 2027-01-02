@@ -694,7 +694,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="mgQuit" aria-label="Sair">✕</button><h2>Jogo de memória</h2></div></header>
  <div class="mhd"><span id="mgPairs"></span><b id="mgTime">0:00</b><button class="ib mgfsb" id="mgFs" aria-label="Cartas maiores">⛶</button></div>
  <div class="mg"><div class="mgrid" id="mgGrid"></div></div>
- <p class="muted pad" style="font-size:13px;text-align:center;padding-top:0">São 3 rondas: encontra os pares. Quanto mais depressa acabares, maior o prémio. ⛶ mostra as cartas maiores.</p>
+ <p class="muted pad" style="font-size:13px;text-align:center;padding-top:0">Encontra os 18 pares. Quanto mais depressa acabares, maior o prémio. ⛶ mostra as cartas maiores.</p>
 </section>
 <div class="modal" id="modal"><div class="mbox" id="mBox"></div></div>
 <div class="toast" id="toast"></div>
@@ -1777,10 +1777,10 @@ $('#sumOk').onclick=()=>go('hub');
 let MG=null;
 function startMemo(){
   if(S.chests<100){toast('Precisas de 100 baús para jogar. Tens '+S.chests+'.');return}
-  modal(`<h2>Jogo de memória</h2><p>${TT('Gasta <b>100 baús</b>. São 3 rondas: encontra os pares de quadros. No fim escolhes uma caixa: quanto mais rápido acabares, maior o prémio.','Costs <b>100 chests</b>. There are 3 rounds: find the pairs of paintings. At the end you pick one box: the faster you finish, the bigger the prize.')}</p><button class="btn" data-m="f">${TT('Jogar','Play')}</button><button class="btn alt" data-m="x">Agora não</button>`,k=>{
+  modal(`<h2>Jogo de memória</h2><p>${TT('Gasta <b>100 baús</b>. Encontra os 18 pares de quadros. No fim escolhes uma caixa: quanto mais rápido acabares, maior o prémio.','Costs <b>100 chests</b>. Find the 18 pairs of paintings. At the end you pick one box: the faster you finish, the bigger the prize.')}</p><button class="btn" data-m="f">${TT('Jogar','Play')}</button><button class="btn alt" data-m="x">Agora não</button>`,k=>{
     closeModal();if(k==='x')return;if(S.chests<100)return;S.chests-=100;save();
-    // 3 rondas de 18 pares (cartas grandes); com menos imagens, as rondas ficam mais pequenas
-    const ms=shuf(RANK.filter(m=>hasImg(m,k))).slice(0,54);const R=Math.max(1,Math.ceil(ms.length/18)),per=Math.ceil(ms.length/R),rounds=[];for(let i=0;i<ms.length;i+=per)rounds.push(ms.slice(i,i+per));
+    // uma ronda de 18 pares (36 cartas grandes)
+    const ms=shuf(RANK.filter(m=>hasImg(m,k))).slice(0,18);const rounds=[ms];
     MG={k,rounds,rd:0,total:ms.length,up:[],ok:0,rok:0,t0:Date.now(),lock:false};
     mgDeal();go('memo');MG.tm=setInterval(updMemo,500);
   });
@@ -1798,7 +1798,7 @@ $('#mgGrid').onclick=e=>{const c=e.target.closest('.mc');if(!c||!MG||MG.lock)ret
   else{MG.lock=true;setTimeout(()=>{ea.classList.remove('up');eb.classList.remove('up');MG.lock=false},750)}};
 function endMemo(){if($('#memo').classList.contains('mgfs'))mgFs(false);
   clearInterval(MG.tm);const s=(Date.now()-MG.t0)/1000;MG=null;S.st.memo=(S.st.memo||0)+1;save();
-  const picks=s<240?6:s<360?5:s<540?4:s<780?3:2;
+  const picks=s<90?6:s<135?5:s<195?4:s<285?3:2; // 18 pares: menos de 1½ min é o prémio máximo
   modal(`<h2>Muito bem!</h2><p>Acabaste em <b>${Math.floor(s/60)} min ${Math.round(s%60)} s</b>.</p><p>${TT('Prémios do bónus','Bonus prizes')} <b>×${picks*10}</b>.</p><button class="btn" data-m="ok">Abrir caixas</button>`,()=>{closeModal();startBonus(picks,10,'Prémio da memória')});$('#modal').dataset.lock=1;
 }
 $('#mgQuit').onclick=()=>{modal(`<h2>Sair?</h2><p>Se saíres perdes os 100 baús gastos.</p><button class="btn" data-m="x">Continuar a jogar</button><button class="btn alt" data-m="out">Sair</button>`,m=>{closeModal();if(m==='out'){clearInterval(MG&&MG.tm);MG=null;go('hub')}})};
