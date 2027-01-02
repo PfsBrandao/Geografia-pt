@@ -672,9 +672,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pst div{padding:8px 4px;text-align:center}.pst b{display:block;font:600 19px var(--fh);color:var(--ticon)}.pst span{font-size:11.5px;color:var(--mute)}
 .acct{padding:12px;flex:none;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .mg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
-.mgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,calc(100dvh - 190px));aspect-ratio:1}
+.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:min(100%,calc(100dvh - 190px));aspect-ratio:1}
 .mc{border-radius:5px;background:var(--pri);position:relative;overflow:hidden;padding:0}
-.mc img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;display:none;background:#fff;border-radius:3px}
+.mc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#fff;border-radius:5px}
+#mgZoom{position:fixed;left:50%;top:42%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .15s,opacity .15s;border-radius:16px;overflow:hidden;border:4px solid #fff;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff;pointer-events:none;z-index:60}#mgZoom.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#mgZoom img{width:100%;height:100%;object-fit:cover;display:block}
 .mc.up img,.mc.ok img{display:block}.mc.up,.mc.ok{background:var(--tile)}.mc.ok{outline:2px solid var(--ok)}
 .mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-weight:800;flex:none}
 .mhd .mgfsb{width:38px;height:38px;font-size:18px;background:var(--pri);color:#fff;border:0;border-radius:10px}
@@ -693,7 +694,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <header class="hd"><svg class="pat"><rect width="100%" height="100%" fill="url(#az)"/></svg><div class="bar"><button class="ib" id="mgQuit" aria-label="Sair">✕</button><h2>Jogo de memória</h2></div></header>
  <div class="mhd"><span id="mgPairs"></span><b id="mgTime">0:00</b><button class="ib mgfsb" id="mgFs" aria-label="Cartas maiores">⛶</button></div>
  <div class="mg"><div class="mgrid" id="mgGrid"></div></div>
- <p class="muted pad" style="font-size:13px;text-align:center;padding-top:0">Encontra os 50 pares. Quanto mais depressa acabares, maior o prémio. ⛶ mostra as cartas maiores.</p>
+ <p class="muted pad" style="font-size:13px;text-align:center;padding-top:0">São 3 rondas: encontra os pares. Quanto mais depressa acabares, maior o prémio. ⛶ mostra as cartas maiores.</p>
 </section>
 <div class="modal" id="modal"><div class="mbox" id="mBox"></div></div>
 <div class="toast" id="toast"></div>
@@ -1776,19 +1777,24 @@ $('#sumOk').onclick=()=>go('hub');
 let MG=null;
 function startMemo(){
   if(S.chests<100){toast('Precisas de 100 baús para jogar. Tens '+S.chests+'.');return}
-  modal(`<h2>Jogo de memória</h2><p>${TT('Gasta <b>100 baús</b>. Encontra os 50 pares de quadros. No fim escolhes uma caixa: quanto mais rápido acabares, maior o prémio.','Costs <b>100 chests</b>. Find the 50 pairs of paintings. At the end you pick one box: the faster you finish, the bigger the prize.')}</p><button class="btn" data-m="f">${TT('Jogar','Play')}</button><button class="btn alt" data-m="x">Agora não</button>`,k=>{
+  modal(`<h2>Jogo de memória</h2><p>${TT('Gasta <b>100 baús</b>. São 3 rondas: encontra os pares de quadros. No fim escolhes uma caixa: quanto mais rápido acabares, maior o prémio.','Costs <b>100 chests</b>. There are 3 rounds: find the pairs of paintings. At the end you pick one box: the faster you finish, the bigger the prize.')}</p><button class="btn" data-m="f">${TT('Jogar','Play')}</button><button class="btn alt" data-m="x">Agora não</button>`,k=>{
     closeModal();if(k==='x')return;if(S.chests<100)return;S.chests-=100;save();
-    const ms=shuf(RANK.filter(m=>hasImg(m,k))).slice(0,50);const cards=shuf(ms.concat(ms));
-    MG={k,cards,up:[],ok:0,t0:Date.now(),lock:false};
-    $('#mgGrid').innerHTML=cards.map((m,i)=>`<button class="mc" data-i="${i}" aria-label="Carta"><img src="${cleanImg(m.id,k)}" alt=""></button>`).join('');
-    updMemo();go('memo');MG.tm=setInterval(updMemo,500);
+    // 3 rondas de 18 pares (cartas grandes); com menos imagens, as rondas ficam mais pequenas
+    const ms=shuf(RANK.filter(m=>hasImg(m,k))).slice(0,54);const R=Math.max(1,Math.ceil(ms.length/18)),per=Math.ceil(ms.length/R),rounds=[];for(let i=0;i<ms.length;i+=per)rounds.push(ms.slice(i,i+per));
+    MG={k,rounds,rd:0,total:ms.length,up:[],ok:0,rok:0,t0:Date.now(),lock:false};
+    mgDeal();go('memo');MG.tm=setInterval(updMemo,500);
   });
 }
-function updMemo(){if(!MG)return;const s=Math.floor((Date.now()-MG.t0)/1000);$('#mgTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#mgPairs').textContent=MG.ok+' / 50 pares'}
+function mgDeal(){const ch=MG.rounds[MG.rd];MG.cards=shuf(ch.concat(ch));MG.rok=0;MG.up=[];const n=MG.cards.length,c=Math.max(4,Math.ceil(Math.sqrt(n)));
+  const g=$('#mgGrid');g.innerHTML=MG.cards.map((m,i)=>`<button class="mc" data-i="${i}" aria-label="Carta"><img src="${cleanImg(m.id,MG.k)}" alt=""></button>`).join('');
+  g.dataset.cols=c;if(!$('#memo').classList.contains('mgfs'))g.style.cssText=`grid-template-columns:repeat(${c},1fr)`;else setTimeout(mgLay,30);updMemo()}
+// a carta virada aparece em grande por um instante
+function mgBig(src){let z=$('#mgZoom');if(!z){z=document.createElement('div');z.id='mgZoom';z.innerHTML='<img alt="">';$('#memo').appendChild(z)}z.querySelector('img').src=src;z.classList.add('on');clearTimeout(MG&&MG.zt);if(MG)MG.zt=setTimeout(()=>z.classList.remove('on'),900)}
+function updMemo(){if(!MG)return;const s=Math.floor((Date.now()-MG.t0)/1000);$('#mgTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#mgPairs').textContent=(MG.rounds.length>1?TT('Ronda ','Round ')+(MG.rd+1)+'/'+MG.rounds.length+' · ':'')+MG.ok+' / '+MG.total+TT(' pares',' pairs')}
 $('#mgGrid').onclick=e=>{const c=e.target.closest('.mc');if(!c||!MG||MG.lock)return;const i=+c.dataset.i;if(c.classList.contains('ok')||c.classList.contains('up'))return;
-  c.classList.add('up');MG.up.push(i);if(MG.up.length<2)return;
+  c.classList.add('up');mgBig(c.querySelector('img').src);MG.up.push(i);if(MG.up.length<2)return;
   const[a,b]=MG.up;MG.up=[];const ea=$('#mgGrid').children[a],eb=$('#mgGrid').children[b];
-  if(MG.cards[a]===MG.cards[b]){ea.className='mc ok';eb.className='mc ok';MG.ok++;updMemo();if(MG.ok===50)endMemo()}
+  if(MG.cards[a]===MG.cards[b]){ea.className='mc ok';eb.className='mc ok';MG.ok++;MG.rok++;updMemo();if(MG.rok===MG.rounds[MG.rd].length){if(MG.rd+1>=MG.rounds.length)setTimeout(endMemo,500);else{MG.lock=true;setTimeout(()=>{MG.rd++;toast(TT('Ronda ','Round ')+(MG.rd+1)+'/'+MG.rounds.length);mgDeal();MG.lock=false},900)}}}
   else{MG.lock=true;setTimeout(()=>{ea.classList.remove('up');eb.classList.remove('up');MG.lock=false},750)}};
 function endMemo(){if($('#memo').classList.contains('mgfs'))mgFs(false);
   clearInterval(MG.tm);const s=(Date.now()-MG.t0)/1000;MG=null;S.st.memo=(S.st.memo||0)+1;save();
@@ -1798,7 +1804,7 @@ function endMemo(){if($('#memo').classList.contains('mgfs'))mgFs(false);
 $('#mgQuit').onclick=()=>{modal(`<h2>Sair?</h2><p>Se saíres perdes os 100 baús gastos.</p><button class="btn" data-m="x">Continuar a jogar</button><button class="btn alt" data-m="out">Sair</button>`,m=>{closeModal();if(m==='out'){clearInterval(MG&&MG.tm);MG=null;go('hub')}})};
 window.__inGame2=()=>cur==='memo';
 // cartas maiores: a grelha passa a ocupar o ecrã todo, com o número de colunas que deixa as cartas maiores
-function mgLay(){const g=$('#mgGrid'),m=$('#memo');if(!m.classList.contains('mgfs')){g.style.cssText='';return}const box=g.parentElement,W=box.clientWidth-8,H=box.clientHeight-8,N=g.children.length||100,gap=3;let best=[10,0];
+function mgLay(){const g=$('#mgGrid'),m=$('#memo');if(!m.classList.contains('mgfs')){g.style.cssText=`grid-template-columns:repeat(${g.dataset.cols||6},1fr)`;return}const box=g.parentElement,W=box.clientWidth-8,H=box.clientHeight-8,N=g.children.length||100,gap=3;let best=[10,0];
   for(let c=4;c<=12;c++){const r=Math.ceil(N/c),sz=Math.min((W-gap*(c-1))/c,(H-gap*(r-1))/r);if(sz>best[1])best=[c,sz]}const c=best[0],r=Math.ceil(N/c),sz=Math.floor(best[1]);
   g.style.cssText=`grid-template-columns:repeat(${c},${sz}px);grid-auto-rows:${sz}px;width:auto;aspect-ratio:auto`}
 function mgFs(on){const m=$('#memo');on=on===undefined?!m.classList.contains('mgfs'):on;m.classList.toggle('mgfs',on);$('#mgFs').textContent=on?'⤡':'⛶';
